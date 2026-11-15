@@ -13,10 +13,18 @@ requirements:
   acceptance:
   - id: AC1
     statement: 'AC1: every job in .github/workflows runs on a literal ubuntu label, no non-comment workflow line names omnibase-ci or an OMNI_*_RUNS_ON_JSON variable, the Public Runner Placement job is unconditional, hosted and carries a positive control, the pre-commit hook pins the same core release, and CI Summary requires the job -- falsifier: uv run --no-project --python 3.12 --with pyyaml --with pytest python -m pytest tests/ci/test_public_runner_placement_omn19998.py -q --noconftest -p no:cacheprovider -c /dev/null fails at the merge base, where five workflow files fall back to the fleet and neither the job nor the hook exists.'
+- id: req-omn19998-compat-removed-omnidash
+  statement: 'RULING 2026-11-15T17:59:49Z retires omnibase_compat from every repository: omnidash''s .github tree names no omnibase_compat or omnibase-compat; the retirement guards and history references stay.'
+  acceptance:
+  - id: AC2
+    statement: 'AC2: omnidash''s .github tree name no omnibase_compat or omnibase-compat outside a retirement guard -- falsifier: uv run python -c ''import pathlib,re; roots=[".github"]; skip="none"; hits=[str(p) for r in roots for p in (pathlib.Path(r).rglob("*") if pathlib.Path(r).is_dir() else [pathlib.Path(r)]) if p.is_file() and str(p) != skip and re.search(r"omnibase[_-]compat", p.read_text(errors="ignore"), re.I)]; assert not hits, hits'' fails at the merge base, where those files still name it'
 evidence_requirements:
 - kind: tests
   description: The placement tests read every workflow file, the ci.yml job, .pre-commit-config.yaml and the CI Summary script.
   command: uv run --no-project --python 3.12 --with pyyaml --with pytest python -m pytest tests/ci/test_public_runner_placement_omn19998.py -q --noconftest -p no:cacheprovider -c /dev/null
+- kind: tests
+  description: The files named by the compat-removal requirement name no omnibase_compat or omnibase-compat.
+  command: uv run python -c 'import pathlib,re; roots=[".github"]; skip="none"; hits=[str(p) for r in roots for p in (pathlib.Path(r).rglob("*") if pathlib.Path(r).is_dir() else [pathlib.Path(r)]) if p.is_file() and str(p) != skip and re.search(r"omnibase[_-]compat", p.read_text(errors="ignore"), re.I)]; assert not hits, hits'
 emergency_bypass:
   enabled: false
   justification: ''
@@ -30,3 +38,12 @@ dod_evidence:
     check_value: uv run --no-project --python 3.12 --with pyyaml --with pytest python -m pytest tests/ci/test_public_runner_placement_omn19998.py -q --noconftest -p no:cacheprovider -c /dev/null
   binds_ac:
   - AC1
+- id: dod-omn19998-compat-removed-omnidash
+  description: 'AC2: omnidash''s .github tree name no omnibase_compat or omnibase-compat'
+  source: manual
+  checks:
+  - check_type: command
+    check_value: uv run python -c 'import pathlib,re; roots=[".github"]; skip="none"; hits=[str(p) for r in roots for p in (pathlib.Path(r).rglob("*") if pathlib.Path(r).is_dir() else [pathlib.Path(r)]) if p.is_file() and str(p) != skip and re.search(r"omnibase[_-]compat", p.read_text(errors="ignore"), re.I)]; assert not hits, hits'
+    cwd: ${OMNI_HOME}/omnidash
+  binds_ac:
+  - AC2
