@@ -25,16 +25,33 @@ const BOOTSTRAP_ENV = {
   clientSecret: 'OMNIDASH_SECRET_STORE_CLIENT_SECRET',
 } as const;
 
+const IDENTITY_FIELDS = new Set<keyof SecretStoreBootstrap>(['addr', 'projectId', 'clientId', 'clientSecret']);
+const PREFIX_SUFFIX: Record<string, string> = {
+  addr: 'ADDR',
+  projectId: 'PROJECT_ID',
+  clientId: 'CLIENT_ID',
+  clientSecret: 'CLIENT_SECRET',
+};
+
+/**
+ * Address, project and machine identity come from OMNIDASH_SECRET_STORE_*; when
+ * OMNIDASH_SECRET_STORE_IDENTITY_PREFIX names an env group that already exists on
+ * the host (for example ONEX_API_INFISICAL), those four are read from
+ * <PREFIX>_ADDR, _PROJECT_ID, _CLIENT_ID, _CLIENT_SECRET so no identity is copied.
+ */
 export function loadSecretStoreBootstrap(
   env: Record<string, string | undefined> = process.env,
 ): SecretStoreBootstrap {
+  const prefix = env.OMNIDASH_SECRET_STORE_IDENTITY_PREFIX?.trim();
   const out = {} as Record<keyof SecretStoreBootstrap, string>;
-  for (const [field, name] of Object.entries(BOOTSTRAP_ENV)) {
+  for (const [field, defaultName] of Object.entries(BOOTSTRAP_ENV)) {
+    const key = field as keyof SecretStoreBootstrap;
+    const name = prefix && IDENTITY_FIELDS.has(key) ? `${prefix}_${PREFIX_SUFFIX[field]}` : defaultName;
     const value = env[name];
     if (!value || value.trim() === '') {
       throw new Error(`secret store bootstrap is missing ${name}`);
     }
-    out[field as keyof SecretStoreBootstrap] = value.trim();
+    out[key] = value.trim();
   }
   out.addr = out.addr.replace(/\/$/, '');
   return out;
