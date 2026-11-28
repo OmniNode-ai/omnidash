@@ -53,6 +53,22 @@ describe('store: secret reference', () => {
     expect(() => loadSecretStoreBootstrap(partial)).toThrow(/OMNIDASH_SECRET_STORE_ADDR/);
   });
 
+  it('an identity prefix reads the store address and identity from an existing env group, nothing copied', () => {
+    const env = {
+      OMNIDASH_SECRET_STORE_IDENTITY_PREFIX: 'ONEX_API_INFISICAL',
+      ONEX_API_INFISICAL_ADDR: 'http://grp.test:8880/',
+      ONEX_API_INFISICAL_PROJECT_ID: 'proj-g',
+      ONEX_API_INFISICAL_CLIENT_ID: 'gid',
+      ONEX_API_INFISICAL_CLIENT_SECRET: 'gsecret',
+      OMNIDASH_SECRET_STORE_ENVIRONMENT: 'dev',
+      OMNIDASH_SECRET_STORE_PATH: '/shared/env/',
+    };
+    const b = loadSecretStoreBootstrap(env);
+    expect([b.addr, b.projectId, b.clientId, b.environment]).toEqual([
+      'http://grp.test:8880', 'proj-g', 'gid', 'dev',
+    ]);
+  });
+
   it('primes a store ref through the store with the injected identity, then resolves it', async () => {
     const calls: Array<{ url: string; init?: RequestInit }> = [];
     await primeStoreSecrets(['store:KEYCLOAK_CLIENT_SECRET'], BOOT, fakeFetch(calls));
