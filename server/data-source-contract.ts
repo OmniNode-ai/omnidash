@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
+import { primeStoreSecrets, readPrimedStoreSecret } from './secret-store.js';
 
 const __dirname = resolve(fileURLToPath(import.meta.url), '..');
 const CONTRACT_PATH = resolve(__dirname, '..', 'contract.yaml');
@@ -32,6 +33,8 @@ interface RuntimeContract {
     issuer_url: string;
     audience: string;
     tenant_claim: string;
+    /** OMN-25104: secret ref (env:NAME or store:NAME) for the Keycloak client secret; empty = legacy KEYCLOAK_CLIENT_SECRET env. */
+    keycloak_client_secret_ref: string;
   };
   onboarding: {
     enabled: string;
@@ -76,6 +79,7 @@ function defaultContract(): RuntimeContract {
       issuer_url: '',
       audience: '',
       tenant_claim: 'tenant_id',
+      keycloak_client_secret_ref: '',
     },
     onboarding: {
       // OMN-10875: self-service onboarding ships disabled; the Keycloak
@@ -145,6 +149,7 @@ function parseYamlRuntimeContract(raw: string): RuntimeContractPatch {
       else if (key === 'issuer_url') result.auth.issuer_url = value;
       else if (key === 'audience') result.auth.audience = value;
       else if (key === 'tenant_claim') result.auth.tenant_claim = value;
+      else if (key === 'keycloak_client_secret_ref') result.auth.keycloak_client_secret_ref = value;
     } else if (section === 'onboarding') {
       result.onboarding ??= {};
       if (key === 'enabled') result.onboarding.enabled = value;
@@ -225,14 +230,36 @@ export interface DataSourceConfig {
   postgresDatabaseUrl: string | null;
 }
 
-function resolveSecretRef(secretRef: string): string | null {
+export function resolveSecretRef(secretRef: string): string | null {
   if (!secretRef) return null;
   const [scheme, name] = secretRef.split(':', 2);
+  if (scheme === 'store' && name) return readPrimedStoreSecret(secretRef);
   if (scheme !== 'env' || !name) {
-    throw new Error(`Unsupported data_source postgres_database_url_secret_ref: ${secretRef}`);
+    throw new Error(`Unsupported secret ref: ${secretRef}`);
   }
   const value = process.env[name];
   return value && value.trim() !== '' ? value : null;
+}
+
+/**
+ * OMN-25104: the Keycloak confidential-client secret. A declared
+ * auth.keycloak_client_secret_ref (env: or store:) wins; with none declared the
+ * legacy KEYCLOAK_CLIENT_SECRET env copy is used.
+ */
+export function loadKeycloakClientSecret(contract: RuntimeContract = loadContract()): string {
+  const ref = contract.auth.keycloak_client_secret_ref;
+  if (ref) return resolveSecretRef(ref) ?? '';
+  return process.env.KEYCLOAK_CLIENT_SECRET ?? '';
+}
+
+/** Read every store: ref the contract declares; call once at startup, before getKeycloak(). */
+export async function primeContractStoreSecrets(contract: RuntimeContract = loadContract()): Promise<void> {
+  await primeStoreSecrets([
+    contract.auth.keycloak_client_secret_ref,
+    contract.data_source.postgres_database_url_secret_ref,
+    contract.onboarding.keycloak_admin_client_secret_ref,
+    contract.onboarding.postgres_database_url_secret_ref,
+  ]);
 }
 
 export function loadDataSourceConfig(

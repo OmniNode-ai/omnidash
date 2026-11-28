@@ -3,6 +3,7 @@ import KeycloakConnect from 'keycloak-connect';
 import { decodeJwt } from 'jose';
 import type { Request } from 'express';
 import type { TenantContext } from './auth-middleware.js';
+import { loadKeycloakClientSecret } from './data-source-contract.js';
 
 function realm(): string {
   // KEYCLOAK_ISSUER = https://auth.omninode.ai/realms/omninode
@@ -33,7 +34,7 @@ export function getKeycloak(store?: KeycloakConnect.KeycloakOptions['store']) {
         resource: clientId(),
         // keycloak-connect's KeycloakConfig type omits credentials; cast to satisfy
         // the confidential-client secret requirement at runtime.
-        ...({ credentials: { secret: process.env.KEYCLOAK_CLIENT_SECRET ?? '' } } as object),
+        ...({ credentials: { secret: loadKeycloakClientSecret() } } as object),
         'ssl-required': 'external',
         'confidential-port': 0,
       } as KeycloakConnect.KeycloakConfig,
