@@ -166,6 +166,9 @@ auth:
   #                (bootstrap env), never from this file.
   # Empty keeps the legacy KEYCLOAK_CLIENT_SECRET env copy.
   keycloak_client_secret_ref: ""
+  # OMN-25104: ref for the Keycloak client id, same schemes. Empty keeps
+  # KEYCLOAK_CLIENT_ID, then "omnidash".
+  keycloak_client_id_ref: ""
 
 command_topics:
   # OMN-14974: action-specific commands go through the generic runtime edge.

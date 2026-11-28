@@ -2,6 +2,7 @@ import { jwtVerify, createRemoteJWKSet } from 'jose';
 import type { Request, Response, NextFunction } from 'express';
 import { tenantFromSession } from './keycloak.js';
 import { runWithTenantContext } from './auth/tenant-context.js';
+import { loadKeycloakClientId } from './data-source-contract.js';
 
 export interface TenantContext {
   tenant_id: string;
@@ -18,7 +19,7 @@ declare module 'express-serve-static-core' {
 
 // Read env vars lazily so tests can set them in beforeEach without module reload.
 function issuer() { return process.env.KEYCLOAK_ISSUER ?? ''; }
-function clientId() { return process.env.KEYCLOAK_CLIENT_ID ?? 'omnidash'; }
+function clientId() { return loadKeycloakClientId(); }
 
 // JWKS set is cached after first successful creation — jose internally caches
 // key material so subsequent calls are cheap. Cache is keyed on the issuer URL
