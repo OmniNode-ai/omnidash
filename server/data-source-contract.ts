@@ -35,6 +35,8 @@ interface RuntimeContract {
     tenant_claim: string;
     /** OMN-25104: secret ref (env:NAME or store:NAME) for the Keycloak client secret; empty = legacy KEYCLOAK_CLIENT_SECRET env. */
     keycloak_client_secret_ref: string;
+    /** OMN-25104: ref (env:NAME or store:NAME) for the Keycloak client id; empty = KEYCLOAK_CLIENT_ID env, then 'omnidash'. */
+    keycloak_client_id_ref: string;
   };
   onboarding: {
     enabled: string;
@@ -80,6 +82,7 @@ function defaultContract(): RuntimeContract {
       audience: '',
       tenant_claim: 'tenant_id',
       keycloak_client_secret_ref: '',
+      keycloak_client_id_ref: '',
     },
     onboarding: {
       // OMN-10875: self-service onboarding ships disabled; the Keycloak
@@ -150,6 +153,7 @@ function parseYamlRuntimeContract(raw: string): RuntimeContractPatch {
       else if (key === 'audience') result.auth.audience = value;
       else if (key === 'tenant_claim') result.auth.tenant_claim = value;
       else if (key === 'keycloak_client_secret_ref') result.auth.keycloak_client_secret_ref = value;
+      else if (key === 'keycloak_client_id_ref') result.auth.keycloak_client_id_ref = value;
     } else if (section === 'onboarding') {
       result.onboarding ??= {};
       if (key === 'enabled') result.onboarding.enabled = value;
@@ -252,10 +256,22 @@ export function loadKeycloakClientSecret(contract: RuntimeContract = loadContrac
   return process.env.KEYCLOAK_CLIENT_SECRET ?? '';
 }
 
+/**
+ * OMN-25104: the Keycloak client id the dashboard signs in as. A declared
+ * auth.keycloak_client_id_ref (env: or store:) wins; with none declared the
+ * KEYCLOAK_CLIENT_ID env value is used, then 'omnidash'.
+ */
+export function loadKeycloakClientId(contract: RuntimeContract = loadContract()): string {
+  const ref = contract.auth.keycloak_client_id_ref;
+  if (ref) return resolveSecretRef(ref) ?? '';
+  return process.env.KEYCLOAK_CLIENT_ID ?? 'omnidash';
+}
+
 /** Read every store: ref the contract declares; call once at startup, before getKeycloak(). */
 export async function primeContractStoreSecrets(contract: RuntimeContract = loadContract()): Promise<void> {
   await primeStoreSecrets([
     contract.auth.keycloak_client_secret_ref,
+    contract.auth.keycloak_client_id_ref,
     contract.data_source.postgres_database_url_secret_ref,
     contract.onboarding.keycloak_admin_client_secret_ref,
     contract.onboarding.postgres_database_url_secret_ref,

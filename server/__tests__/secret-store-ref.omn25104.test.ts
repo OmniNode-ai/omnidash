@@ -13,6 +13,7 @@ import {
   loadDataSourceConfig,
   resolveSecretRef,
   loadKeycloakClientSecret,
+  loadKeycloakClientId,
 } from '../data-source-contract.js';
 import {
   loadSecretStoreBootstrap,
@@ -45,6 +46,7 @@ describe('store: secret reference', () => {
   afterEach(() => {
     resetStoreSecretCache();
     delete process.env.KEYCLOAK_CLIENT_SECRET;
+    delete process.env.KEYCLOAK_CLIENT_ID;
   });
 
   it('bootstrap is read from the environment and refuses a missing field', () => {
@@ -112,6 +114,23 @@ describe('store: secret reference', () => {
       await primeStoreSecrets([contract.auth.keycloak_client_secret_ref], BOOT, fakeFetch([]));
       expect(loadKeycloakClientSecret(contract)).toBe('the-client-secret');
       expect(loadDataSourceConfig(base, overlay).mode).toBeTruthy();
+    });
+
+    it('auth.keycloak_client_id_ref selects the client id from the store; with none the env value, then omnidash', async () => {
+      dir = mkdtempSync(join(tmpdir(), 'omn25104-'));
+      const base = join(dir, 'contract.yaml');
+      const overlay = join(dir, 'contract.local.yaml');
+      writeFileSync(base, 'auth:\n  tenant_mode: "disabled"\n');
+      writeFileSync(overlay, 'auth:\n  keycloak_client_id_ref: "store:OMNIDASH_CLIENT_ID"\n');
+      process.env.KEYCLOAK_CLIENT_ID = 'onex-api';
+      const contract = loadRuntimeContract(base, overlay);
+      expect(contract.auth.keycloak_client_id_ref).toBe('store:OMNIDASH_CLIENT_ID');
+      await primeStoreSecrets([contract.auth.keycloak_client_id_ref], BOOT, fakeFetch([]));
+      expect(loadKeycloakClientId(contract)).toBe('the-client-secret');
+      const none = loadRuntimeContract(base, '/nonexistent');
+      expect(loadKeycloakClientId(none)).toBe('onex-api');
+      delete process.env.KEYCLOAK_CLIENT_ID;
+      expect(loadKeycloakClientId(none)).toBe('omnidash');
     });
 
     it('with no ref declared the legacy env copy is used', () => {

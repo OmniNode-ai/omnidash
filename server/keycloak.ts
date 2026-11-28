@@ -3,7 +3,7 @@ import KeycloakConnect from 'keycloak-connect';
 import { decodeJwt } from 'jose';
 import type { Request } from 'express';
 import type { TenantContext } from './auth-middleware.js';
-import { loadKeycloakClientSecret } from './data-source-contract.js';
+import { loadKeycloakClientId, loadKeycloakClientSecret } from './data-source-contract.js';
 
 function realm(): string {
   // KEYCLOAK_ISSUER = https://auth.omninode.ai/realms/omninode
@@ -19,7 +19,7 @@ function authServerUrl(): string {
 }
 
 function clientId(): string {
-  return process.env.KEYCLOAK_CLIENT_ID ?? 'omnidash';
+  return loadKeycloakClientId();
 }
 
 let _keycloak: InstanceType<typeof KeycloakConnect> | null = null;
