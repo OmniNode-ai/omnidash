@@ -1368,6 +1368,8 @@
 :is(.local-dashboard-page, .ev-root) .local-overview-surface:has([data-component="overview-quality"]) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .local-overview-insights { display: grid; grid-column: 1 / -1; gap: 16px; min-width: 0; }
 :is(.local-dashboard-page, .ev-root) .local-overview-surface > .local-overview-summary { grid-column: 1; grid-row: 1; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 0; }
+/* OMN-25104 AC6: A summary row after another one takes the next grid row instead of row 1, so Work cards no longer cover headline cards. */
+:is(.local-dashboard-page, .ev-root) .local-overview-surface > .local-overview-summary ~ .local-overview-summary { grid-row: auto; }
 :is(.local-dashboard-page, .ev-root) .local-overview-surface > .local-overview-focus.local-overview-focus { grid-column: 1; grid-row: 2; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 :is(.local-dashboard-page, .ev-root) .local-overview-focus .local-latest-primary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 :is(.local-dashboard-page, .ev-root) .local-overview-focus .local-latest-primary > div:not(#ds-important) { grid-column: auto; }
