@@ -71,7 +71,6 @@ requirements:
           the run facts by a divider shown only when both share a line -- falsifier: npx playwright test
           tests/e2e/overview-status-chips.omn25104.spec.ts, which fails on dev
           a2ed4d06b2ddb7187a67bb2dd2882c71a5414e4d.
-          53b8ffa96968e81a56e303c4d53ae1dc6a555e77 because a CSS rule puts both summary rows in grid row 1.
   - id: "req-omnidash-1118"
     statement: "omnidash releases 1.1.18 so the bundle an install serves carries the Overview overlap fix (omnidash#550)."
     acceptance:
@@ -191,6 +190,7 @@ dod_evidence:
     checks:
       - check_type: "test_passes"
         check_value: "npm ci --prefer-offline --no-audit --no-fund && npx playwright test tests/e2e/overview-status-chips.omn25104.spec.ts --project=chromium --workers=1 --retries=0"
+        cwd: "${OMNI_HOME}/omnidash"
   - id: "dod-omn25104-release-1118-version"
     description: >-
       AC8 (version part): tests/ci/test_release_version_omn21469.py pins package.json version, package-lock.json version
