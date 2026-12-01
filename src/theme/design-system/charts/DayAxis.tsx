@@ -50,6 +50,16 @@ export function placeDayLabels(axisWidth: number, centres: readonly number[], wi
 const DAY_MIN = 24;
 const DAY_DRAWN = 26;
 
+/** Scrolls a chart sideways, and only sideways, until a focused day and 4px for its focus ring are in view. */
+function showDay(box: HTMLElement | null, day: Element) {
+  if (!box) return;
+  const ring = 4;
+  const seen = box.getBoundingClientRect();
+  const at = day.getBoundingClientRect();
+  if (at.left - ring < seen.left) box.scrollLeft -= seen.left - at.left + ring;
+  else if (at.right + ring > seen.right) box.scrollLeft += at.right + ring - seen.right;
+}
+
 /**
  * OMN-25104 AC12 (Lakshman 2026-12-01, "B"): a day chart whose days would be under 24px scrolls sideways in the kit's
  * scroll container, its day labels with it, opening at the newest day. With room it draws exactly what it drew before
@@ -82,7 +92,7 @@ export function DayScroll({ days, axis, children }: { days: number; axis?: React
   }, [scrolls, days]);
   return (
     <div ref={outer} className={scrolls ? 'ds-chart-scroll ds-day-scroll' : 'ds-day-fits'}
-      onFocus={scrolls ? event => event.target.scrollIntoView({ block: 'nearest', inline: 'nearest' }) : undefined}>
+      onFocus={scrolls ? event => showDay(outer.current, event.target) : undefined}>
       <div className={scrolls ? 'ds-day-scroll-plot' : 'ds-day-fits'} style={scrolls ? { width: need } : undefined}>
         {children}{scrolls && axis}
       </div>

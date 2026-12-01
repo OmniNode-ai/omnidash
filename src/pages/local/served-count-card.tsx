@@ -1,7 +1,7 @@
 // OMN-25104 AC3, OMN-25103 AC2/AC3: a headline figure that is a count of the rows one served projection holds.
 // The figure comes from the served rows alone; the card keeps no list or count of its own. A read that failed, or
 // served no rows, shows Not measured with the reason, never 0: an unread or empty store is not a measured zero.
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { NOT_MEASURED } from '@/theme/format';
 import { Flag, Zap } from '@/theme/design-system/icons';
 import { ColumnTip } from '@/theme/design-system/components';
@@ -34,6 +34,11 @@ const IDENTITY = {
   Running: { id: 'overview-running', tone: 'execution', Icon: Zap, counts: 'Counts merged changes whose newest reading says running.' },
 } as const;
 
+/** The chip's accessible name already holds what the tooltip says, so the tooltip's own description is dropped: said once. */
+function ChipButton({ 'aria-describedby': _said, ...rest }: ComponentProps<'button'>) {
+  return <button type="button" {...rest} />;
+}
+
 export function ServedCountCard({ label, rows, failure, count, pending = false, emptyCaption = 'The read returned no rows.', truncated = false }: {
   label: keyof typeof IDENTITY;
   rows: ServedRows;
@@ -59,7 +64,7 @@ export function ServedCountCard({ label, rows, failure, count, pending = false, 
   return (
     <span className="local-work-figure" data-component={id} aria-busy={pending}>
       <ColumnTip tone={tone} tip={explain}>
-        <button type="button" className="local-status-chip" data-tone={tone} data-measured={!pending && reason === null}
+        <ChipButton className="local-status-chip" data-tone={tone} data-measured={!pending && reason === null}
           aria-label={`${label}: ${figure}${/[.…]$/.test(figure) ? '' : '.'} ${explain}`}>
           <Icon size={14} aria-hidden="true" data-semantic-concept={`status:${tone}`} />
           <span>
@@ -67,7 +72,7 @@ export function ServedCountCard({ label, rows, failure, count, pending = false, 
             <span data-part="figure" data-measured={!pending && reason === null}>{figure}</span>
           </span>
           {reason !== null && <>{' '}<span className="local-visually-hidden" data-part="reason">{reason}</span></>}
-        </button>
+        </ChipButton>
       </ColumnTip>
     </span>
   );
