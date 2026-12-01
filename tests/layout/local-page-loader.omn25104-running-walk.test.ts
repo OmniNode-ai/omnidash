@@ -8,8 +8,8 @@
 //   R3  a walk page that fails leaves the read marked truncated (never presented as the whole store)
 //   R4  a store that fits one page sends no since request
 import { describe, expect, it } from 'vitest';
-import type { ProjectionSnapshot, ProtocolSnapshotSource } from '../data-source/protocol-snapshot-source';
-import { DONE_TOPIC, FLOOR_INTEGRATION_ROWS_TOPIC, loadLocalPageConfig, loadLocalPageSnapshots } from './local-page-loader';
+import type { ProjectionSnapshot, ProtocolSnapshotSource } from '@/data-source/protocol-snapshot-source';
+import { DONE_TOPIC, FLOOR_INTEGRATION_ROWS_TOPIC, loadLocalPageConfig, loadLocalPageSnapshots } from '@/layout/local-page-loader';
 
 const page = loadLocalPageConfig('overview');
 const PAGE_SIZE = 500;

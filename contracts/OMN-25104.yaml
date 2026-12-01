@@ -94,5 +94,5 @@ dod_evidence:
     binds_ac: ["AC3"]
     checks:
       - check_type: "test_passes"
-        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run src/layout/local-page-loader.omn25104-running-walk.test.ts"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/layout/local-page-loader.omn25104-running-walk.test.ts"
         cwd: "${OMNI_HOME}/omnidash"
