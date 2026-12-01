@@ -22,6 +22,15 @@ requirements:
           with the reason for a failed or empty read, never 0, and no dashboard code reads work_ledger_rows
           -- falsifier: npx vitest run -t done_figure_from_served_projection, which fails on dev
           8c242112ca302691004579aded22417226c195bc because the card does not exist
+  - id: "req-overview-rows-no-overlap"
+    statement: "On the Overview page the Runtime summary row and the Work summary row each take their own grid row, so no two cards overlap."
+    acceptance:
+      - id: "AC6"
+        statement: >-
+          AC6: on the omnidash Overview page no two cards overlap at 400, 800, 1280 and 1890 px, with both card rows present and
+          every card taller than 0 -- falsifier: npx playwright test
+          tests/e2e/overview-summary-rows-no-overlap.omn25104.spec.ts, which fails on dev
+          53b8ffa96968e81a56e303c4d53ae1dc6a555e77 because a CSS rule puts both summary rows in grid row 1.
 evidence_requirements:
   - kind: "tests"
     description: "The Done figure tests."
@@ -54,3 +63,23 @@ dod_evidence:
     checks:
       - check_type: "test_passes"
         check_value: "npm test -- --run tests/pages/local/overview-done.omn25104.test.tsx"
+  - id: "dod-omn25104-ac6"
+    description: >-
+      AC6 in overview-summary-rows-no-overlap.omn25104.spec.ts. At 400, 800, 1280 and 1890 px it waits for the cards'
+      own data (no busy card and no Loading text inside the summary), then requires both the Runtime summary and Work
+      summary rows, each with at least one card; every row and card taller than 0; the Runtime row ending above the Work
+      row; no two cards on either row intersecting, two cards in the same row included; the two rows in different grid
+      rows; and no summary card covering the first panel below the summary. Measured 2026-11-30 with 10 repeats per
+      width, one worker and no retries: on dev 53b8ffa96968e81a56e303c4d53ae1dc6a555e77 CSS 40 of 40 fail, where both
+      rows take grid row 1, and with the fix 40 of 40 pass, on the dev server and on a production build alike. Planted
+      faults each fail 4 of 4: the Work row hidden, the Work row removed, two Runtime cards moved onto each other, the
+      Work row pushed onto the panel below, the panel below hidden, and every data response delayed 8 seconds, which the
+      earlier version of the test passed without waiting. Evidence: records/evidence/OMN-25104/ac6-overlap/, folders
+      v6-red-green-x10 (dev server, this version of the test), faults-v6 (all six planted faults, this version) and
+      v5-red-green-x10 (production build, the version before the panel height check).
+    source: "manual"
+    binds_ac: ["AC6"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx playwright test tests/e2e/overview-summary-rows-no-overlap.omn25104.spec.ts --project=chromium --workers=1 --retries=0"
+        cwd: "${OMNI_HOME}/omnidash"
