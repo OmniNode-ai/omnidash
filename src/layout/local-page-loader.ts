@@ -278,6 +278,11 @@ export const LOCAL_ENVIRONMENT_TOPIC = 'onex.snapshot.projection.local-environme
 /** done-items.v1 feeds the Overview Done count card (OMN-25104); its rows are tickets, not delegation runs. */
 export const DONE_TOPIC = 'onex.snapshot.projection.done-items.v1';
 
+/** OMN-25104: floor-integration-rows.v1, the Overview Running count's source; each row is one merged change. */
+export const FLOOR_INTEGRATION_TOPIC = 'onex.snapshot.projection.floor-integration-rows.v1';
+/** OMN-25104: the topics the Overview counts, each walked page by page, and the field that keys a row across pages. */
+const SERVED_COUNT_KEYS: ReadonlyMap<string, string> = new Map([[DONE_TOPIC, 'ticket'], [FLOOR_INTEGRATION_TOPIC, 'key']]);
+
 const pageFiles = import.meta.glob('../pages/local/*.page.yaml', {
   eager: true,
   query: '?raw',
@@ -435,6 +440,36 @@ export async function loadLocalPageSnapshots(
     const { truncated: _truncated, nextCursor: _next, ...rest } = first;
     return complete ? { ...rest, rows, rowCount: rows.length } : { ...rest, rows, rowCount: rows.length, truncated: true, nextCursor: cursor };
   };
+  /**
+   * OMN-25104: floor-integration-rows.v1 and done-items.v1 are counted by the Overview figures, so a count of one page
+   * of a longer list would be short. When the first page is truncated and names a cursor, every `since` page is read and
+   * merged by the row's key; a failed page, a cursor that does not move, a row with no key or the page bound leaves the
+   * read marked truncated (the card then shows Not measured) with the rows read so far.
+   */
+  const walkServedRows = async (topic: string, keyField: string, first: BoundProjectionSnapshot): Promise<BoundProjectionSnapshot> => {
+    if (first.failure || first.truncated !== true || typeof first.nextCursor !== 'string') return first;
+    const byKey = new Map<string, unknown>();
+    const add = (rows: readonly unknown[]) => rows.every(row => {
+      const key = isRecord(row) ? row[keyField] : undefined;
+      if (typeof key !== 'string' || key.length === 0) return false;
+      byKey.set(key, row);
+      return true;
+    });
+    if (!add(first.rows)) return first;
+    let cursor: string = first.nextCursor;
+    let complete = false;
+    for (let pages = 0; pages < DECISIONS_WALK_MAX_PAGES; pages += 1) {
+      if (options.isCurrent?.() === false) break;
+      const next = await readTopicResult(topic, { since: cursor });
+      if (next.failure || !add(next.rows)) break;
+      if (next.truncated !== true) { complete = true; break; }
+      if (typeof next.nextCursor !== 'string' || next.nextCursor === cursor) break;
+      cursor = next.nextCursor;
+    }
+    const rows = [...byKey.values()];
+    const { truncated: _truncated, nextCursor: _next, ...rest } = first;
+    return complete ? { ...rest, rows, rowCount: rows.length } : { ...rest, rows, rowCount: rows.length, truncated: true, nextCursor: cursor };
+  };
   const readTopic = async (topic: string, params?: Readonly<Record<string, string>>) => {
     // OMN-24458: the decisions list names its window; a windowed page has no cursor, so it is never walked.
     const readParams = topic === DELEGATION_DECISIONS_TOPIC && params === undefined && options.decisionsRouteWindow !== undefined
@@ -449,7 +484,9 @@ export async function loadLocalPageSnapshots(
         await readRun(newestRunId(page, [late]));
       }
     });
-    const snapshot = topic === DELEGATION_DECISIONS_TOPIC && params === undefined ? await walkDecisions(read) : read;
+    const servedKey = params === undefined ? SERVED_COUNT_KEYS.get(topic) : undefined;
+    const snapshot = topic === DELEGATION_DECISIONS_TOPIC && params === undefined ? await walkDecisions(read)
+      : servedKey !== undefined ? await walkServedRows(topic, servedKey, read) : read;
     // Per-run reads need their correlation attached before they can be published.
     if (!isPerRunTopic(topic)) publish(snapshot);
     return snapshot;
