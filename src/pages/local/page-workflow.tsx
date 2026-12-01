@@ -247,7 +247,7 @@ export function RunTimeline({ steps, run, stepText }: {
                 {at ? <span data-waterfall-bar data-instant={at.end === at.start ? 'true' : undefined}
                   data-field-tone={String(row.outcome) === 'failed' ? undefined : STEP_CONCEPTS[kind] ?? 'step-other'} title={`${duration(row.duration_ms)} from ${duration(at.start - origin)}`}
                   style={{ '--wf-left': `${((at.start - origin) / span) * 100}%`, '--wf-width': `${((at.end - at.start) / span) * 100}%` } as CSSProperties} />
-                  : <span className="local-run-waterfall-missing" aria-hidden="true" />}
+                  : null /* OMN-25104 AC14: nothing to draw; the line below says what is not measured. */}
               </div>;
             })()}
             {missingFacts.length > 0 && <p className="local-run-step-missing local-dashboard-caption" data-not-recorded>

@@ -19,27 +19,27 @@ describe('OMN-25103 Running figure from floor-integration-rows.v1', () => {
       { key: 'omnibase_infra#3', state: 'running' },
       { key: 'omnidash#4', state: 'unintegrated' },
     ]);
-    expect(container.querySelector('.local-dashboard-metric')?.textContent).toBe('2');
+    expect(container.querySelector('[data-part="figure"]')?.textContent).toBe('2');
   });
 
   it('running_figure_from_served_projection served rows with none running are a measured 0', () => {
     const container = card([{ key: 'omnimarket#1', state: 'merged' }, { key: 'omnimarket#2', state: 'merged' }]);
-    const figure = container.querySelector('.local-dashboard-metric');
+    const figure = container.querySelector('[data-part="figure"]');
     expect(figure?.textContent).toBe('0');
     expect(figure?.getAttribute('data-measured')).toBe('true');
   });
 
   it('running_figure_unavailable failed read', () => {
     const container = card([], { reason: 'projection_unavailable' });
-    expect(container.querySelector('.local-dashboard-metric')?.textContent).toBe('Not measured');
-    expect(container.querySelector('.local-dashboard-caption')?.textContent).toContain('projection_unavailable');
+    expect(container.querySelector('[data-part="figure"]')?.textContent).toBe('Not measured');
+    expect(container.querySelector('[data-part="reason"]')?.textContent).toContain('projection_unavailable');
   });
 
   it('running_figure_unavailable empty read', () => {
     const container = card([]);
     expect(runningRowsCount([])).toBeNull();
-    expect(container.querySelector('.local-dashboard-metric')?.textContent).toBe('Not measured');
-    expect(container.querySelector('.local-dashboard-caption')?.textContent).toContain('no rows');
+    expect(container.querySelector('[data-part="figure"]')?.textContent).toBe('Not measured');
+    expect(container.querySelector('[data-part="reason"]')?.textContent).toContain('no rows');
   });
 
   it('running_figure_unavailable row without state', () => {
@@ -51,8 +51,8 @@ describe('OMN-25103 Running figure from floor-integration-rows.v1', () => {
     for (const rows of cases) {
       const container = card(rows);
       expect(runningRowsCount(rows)).toBeNull();
-      expect(container.querySelector('.local-dashboard-metric')?.textContent).toBe('Not measured');
-      expect(container.querySelector('.local-dashboard-caption')?.textContent).toContain('missing the field');
+      expect(container.querySelector('[data-part="figure"]')?.textContent).toBe('Not measured');
+      expect(container.querySelector('[data-part="reason"]')?.textContent).toContain('missing the field');
       cleanup();
     }
   });

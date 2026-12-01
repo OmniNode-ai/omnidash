@@ -1,6 +1,6 @@
 import { useId, Fragment } from 'react';
 import { fixed as fmtFixed } from '@/theme/format';
-import { isTodayInProgress } from './DayAxis';
+import { DayAxis, DayScroll, isTodayInProgress } from './DayAxis';
 import { ChartTable } from './frame';
 /**
  * OMN-22168 AC3: the line chart of the local pages (Pass rate per day). Moved from src/pages/local/insight-charts.tsx.
@@ -199,7 +199,9 @@ function MultiLinePlotPlot({ label, lines, keys, labels, hover, onHover, focus =
 /** OMN-23330 AC37: the chart, with its "Show as table" toggle over the same rows and values. */
 export function LinePlot(props: Parameters<typeof LinePlotPlot>[0]) {
   return <ChartTable label={props.label} shape="line" columns={['Day', props.label]} rows={props.keys.map((key, index) => [key, props.values[index] ?? null])}>
-    <LinePlotPlot {...props} />
+    <DayScroll days={props.keys.length} axis={<DayAxis days={props.keys} place="point" />}>
+      <LinePlotPlot {...props} />
+    </DayScroll>
   </ChartTable>;
 }
 
@@ -207,6 +209,8 @@ export function LinePlot(props: Parameters<typeof LinePlotPlot>[0]) {
 export function MultiLinePlot(props: Parameters<typeof MultiLinePlotPlot>[0]) {
   return <ChartTable label={props.label} shape="lines" columns={['Day', ...props.lines.map(line => line.key)]}
     rows={props.keys.map((key, index) => [key, ...props.lines.map(line => line.values[index] ?? null)])}>
-    <MultiLinePlotPlot {...props} />
+    <DayScroll days={props.keys.length} axis={<DayAxis days={props.keys} place="point" />}>
+      <MultiLinePlotPlot {...props} />
+    </DayScroll>
   </ChartTable>;
 }

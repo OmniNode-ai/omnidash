@@ -47,7 +47,7 @@
 /* Selected and not selected must read apart at a glance in both themes (operator review 2026-11-11): the chosen view is
    a solid pill in its own colour with surface-coloured text and icon (measured 4.6:1 to 8.7:1 across both views and
    both themes); the other view is neutral text with only its icon in its colour, and tints on hover. */
-.ds-chart-view { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; font: inherit; font-size: 12px; font-weight: 600;
+.ds-chart-view { display: inline-flex; align-items: center; gap: 6px; box-sizing: border-box; min-height: 26px; padding: 4px 12px; font: inherit; font-size: 12px; font-weight: 600;
   line-height: 1.3; color: var(--ds-ink-2); background: transparent; border: 0; border-radius: 999px; cursor: pointer;
   transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease; }
 /* Outranks the page-wide icon rule (:is(.local-dashboard-page, ...) svg.lucide:not(#ds-important)) by one class. */
@@ -96,3 +96,10 @@
 [data-theme="dark"] .ds-chart-table-wrap { --row-mix: 75%; }
 .ds-chart-table-swatch { display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 3px; background: var(--row-ink); vertical-align: 0; }
 .ds-chart-table tbody th[scope="row"] { white-space: normal; overflow-wrap: anywhere; text-align: left; }
+
+/* OMN-25104 AC12: a day chart with room has no box of its own; one without room scrolls with its labels. The page's own
+   labels under a line plot give way to the ones that scroll with it. */
+.ds-day-fits { display: contents; }
+.ds-day-scroll { min-width: 0; scroll-padding-inline: 4px; }
+html body .ds-day-scroll :is(.ins-hit, .ins-bar.gdb-day):focus-visible:not(#ds-important):not(#ds-important) { outline-offset: -2px; }
+.ds-chart-table-frame:has(.ds-day-scroll) ~ .ds-day-axis { display: none; }

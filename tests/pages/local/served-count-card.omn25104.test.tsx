@@ -18,7 +18,7 @@ describe('ServedCountCard', () => {
     const { container } = render(
       <ServedCountCard label="Done" rows={rows} failure={null} count={doneItemsCount(rows)} />
     );
-    const figure = container.querySelector('.local-dashboard-metric');
+    const figure = container.querySelector('[data-part="figure"]');
     expect(figure?.textContent).toBe('3');
   });
 
@@ -31,9 +31,9 @@ describe('ServedCountCard', () => {
     const { container } = render(
       <ServedCountCard label="Done" rows={rows} failure={failure} count={doneItemsCount(rows)} />
     );
-    const figure = container.querySelector('.local-dashboard-metric');
+    const figure = container.querySelector('[data-part="figure"]');
     expect(figure?.textContent).toBe('Not measured');
-    const caption = container.querySelector('.local-dashboard-caption');
+    const caption = container.querySelector('[data-part="reason"]');
     expect(caption?.textContent).toContain('projection_table_missing');
     expect(figure?.textContent).not.toBe('0');
   });
@@ -45,9 +45,9 @@ describe('ServedCountCard', () => {
       <ServedCountCard label="Done" rows={rows} failure={null} count={doneItemsCount(rows)}
         emptyCaption="The read returned no rows: no done items were served." />
     );
-    const figure = container.querySelector('.local-dashboard-metric');
+    const figure = container.querySelector('[data-part="figure"]');
     expect(figure?.textContent).toBe('Not measured');
-    const caption = container.querySelector('.local-dashboard-caption');
+    const caption = container.querySelector('[data-part="reason"]');
     expect(caption?.textContent).toContain('no done items were served');
     expect(figure?.textContent).not.toBe('0');
   });
@@ -62,8 +62,8 @@ describe('ServedCountCard', () => {
       const { container } = render(
         <ServedCountCard label="Done" rows={rows} failure={null} count={doneItemsCount(rows)} />
       );
-      expect(container.querySelector('.local-dashboard-metric')?.textContent).toBe('Not measured');
-      expect(container.querySelector('.local-dashboard-caption')?.textContent).toContain('missing the field');
+      expect(container.querySelector('[data-part="figure"]')?.textContent).toBe('Not measured');
+      expect(container.querySelector('[data-part="reason"]')?.textContent).toContain('missing the field');
       cleanup();
     }
   });

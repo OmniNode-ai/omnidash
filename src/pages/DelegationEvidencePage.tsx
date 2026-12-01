@@ -499,14 +499,14 @@ export function FailureTriage({ decisions, available, complete = false }: { deci
     <DashboardTabs label="Failure triage" param="triage" tabs={[
       { id: 'category', label: 'By category', tone: 'var(--ds-field-failures)', icon: <TriangleAlert size={18} />,
         hint: failedReadReason(qualityQ.data, qualityQ.error) !== null ? 'Quality data is unavailable.'
-          : failedChecks === null ? 'Failed checks not measured' : `${formatDashboardCount(failedChecks)} failed checks`,
+          : failedChecks === null ? 'Failed checks not measured' : `${formatDashboardCount(failedChecks)} failed ${failedChecks === 1 ? 'check' : 'checks'}`,
         panel: () => <div className="ev-triage-panel">
         {qualityQ.isLoading ? <EvEmpty title="Loading data…" /> : !quality
           ? (failedReadReason(qualityQ.data, qualityQ.error) !== null
             ? <EvEmpty title="Quality data is unavailable." reason={failedReadReason(qualityQ.data, qualityQ.error)} />
             : <EvEmpty title="No quality-gate rows" note="The runtime served no quality-gate row." />)
           : <>
-            <p className="note">All-time quality checks · {failedChecks === null ? 'Failed checks not measured' : `${formatDashboardCount(failedChecks)} failed checks`}</p>
+            <p className="note">All-time quality checks · {failedChecks === null ? 'Failed checks not measured' : `${formatDashboardCount(failedChecks)} failed ${failedChecks === 1 ? 'check' : 'checks'}`}</p>
             <p className="note">Served runs do not record their failure category; a category opens every failed run.</p>
             <div className="section-label">Failure categories</div>
             {categories === null ? <p className="note">Categories not measured</p> : <TriageRows rows={categories} denominator={failedChecks} kind="category" />}
@@ -519,14 +519,14 @@ export function FailureTriage({ decisions, available, complete = false }: { deci
           </>}
       </div> },
       { id: 'model', label: 'By model', tone: 'var(--ds-field-model)', icon: <Bot size={18} />,
-        hint: available ? `${formatDashboardCount(failed.length)} failed runs` : 'Not measured',
+        hint: available ? `${formatDashboardCount(failed.length)} failed ${failed.length === 1 ? 'run' : 'runs'}` : 'Not measured',
         panel: () => <div className="ev-triage-panel">
         <p className="note">{sampleLine}</p>
         {available ? <TriageRows rows={grouped('model')} denominator={failed.length} kind="model" />
           : <EvEmpty title="Failed runs not measured" note="The latest decisions could not be read." />}
       </div> },
       { id: 'task', label: 'By task', tone: 'var(--ds-field-task)', icon: <ListChecks size={18} />,
-        hint: available ? `${formatDashboardCount(failed.length)} failed runs` : 'Not measured',
+        hint: available ? `${formatDashboardCount(failed.length)} failed ${failed.length === 1 ? 'run' : 'runs'}` : 'Not measured',
         panel: () => <div className="ev-triage-panel">
         <p className="note">{sampleLine}</p>
         {available ? <TriageRows rows={grouped('task')} denominator={failed.length} kind="task" />
@@ -1018,7 +1018,7 @@ export function DelegationEvidencePage() {
           lines: meteringFailure !== null ? [failedLine('Metering', meteringFailure)] : headline.runsSub ? String(headline.runsSub).split(' \u00b7 ') : [] },
         { label: 'Quality pass', value: summary ? passRate(summary.qualityGatePassRate) : 'Not measured', unavailable: !summary,
           accent: 'var(--ds-field-pass)', concept: 'pass',
-          lines: [summaryFailure !== null ? failedLine('Summary', summaryFailure) : withFixtureNotice('deterministic gate', fixtureNotice)] },
+          lines: [summaryFailure !== null ? failedLine('Summary', summaryFailure) : withFixtureNotice('Checked by fixed rules', fixtureNotice)] },
         { label: 'Savings (modelled)', value: headline.savings, accent: 'var(--ds-field-savings)', concept: 'savings',
           lines: [meteringFailure !== null ? failedLine('Metering', meteringFailure) : moneyBasis(headline.money)] },
         { label: 'Tokens', value: headline.tokens, accent: 'var(--ds-field-tokens)', concept: 'tokens',

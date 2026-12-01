@@ -962,8 +962,7 @@ main :is(.ev-title-icon, .local-dashboard-page-icon) svg:not(#ds-important),
 .local-run-waterfall [data-waterfall-bar] { position: absolute; top: 0; bottom: 0; left: var(--wf-left); width: var(--wf-width);
   background: var(--ds-ink-3); border-radius: 2px; }
 .local-dashboard-steps > li[data-outcome="failed"] .local-run-waterfall [data-waterfall-bar] { background: var(--ds-bad); }
-.local-run-waterfall[data-positioned="false"] { height: auto; background: none; }
-.local-run-waterfall-missing { font-size: 12px; color: var(--ds-ink-3); border: 1px dashed var(--ds-line); border-radius: 4px; padding: 1px 6px; }
+.local-run-waterfall[data-positioned="false"] { height: 0; margin: 0; background: none; }
 /* Chrome review on Lakshman's data: the group-by control stays above the table (the shared filter bar's own ordering does
    not apply here), row names read as names, not column headers, and the table fits the panel without sideways scroll. */
 .usage-analysis > * { order: 0; }
@@ -1583,7 +1582,7 @@ html body .local-dashboard-page section.workflow-record-group[data-field-tone] >
    the fold, never inside it. */
 .local-dashboard-page .workflow-answer-view { display: grid; gap: 8px; }
 .local-dashboard-page .workflow-answer-switch { display: inline-flex; justify-self: start; border: 1px solid var(--ds-line); border-radius: 8px; overflow: hidden; }
-.local-dashboard-page .workflow-answer-switch button { padding: 3px 10px; font-size: 12px; background: transparent; color: var(--ds-ink-3); border: 0; cursor: pointer; }
+.local-dashboard-page .workflow-answer-switch button { min-height: 26px; padding: 3px 10px; font-size: 12px; background: transparent; color: var(--ds-ink-3); border: 0; cursor: pointer; }
 .local-dashboard-page .workflow-answer-switch button[aria-pressed="true"] { background: var(--ds-surface-2); color: var(--ds-ink); font-weight: 600; }
 .local-dashboard-page .workflow-answer-switch button:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: -2px; }
 .local-dashboard-page .workflow-answer-markdown { max-height: 480px; overflow: auto; overflow-wrap: anywhere; font-size: 13px; line-height: 1.6; color: var(--ds-ink); }
@@ -1601,7 +1600,7 @@ html body .local-dashboard-page section.workflow-record-group[data-field-tone] >
 .local-dashboard-page .workflow-answer-codeblock { margin: 8px 0; border: 1px solid var(--ds-line); border-radius: 8px; background: var(--ds-inset); overflow: hidden; }
 .local-dashboard-page .workflow-answer-codebar { display: flex; align-items: center; justify-content: space-between; padding: 3px 8px 3px 12px;
   border-bottom: 1px solid var(--ds-line); background: var(--ds-surface-2); font-family: var(--ds-font-mono); font-size: 11.5px; color: var(--ds-ink-3); }
-.local-dashboard-page .workflow-answer-copy { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; font-size: 12px; background: transparent; color: var(--ds-ink-2); border: 1px solid var(--ds-line); border-radius: 6px; cursor: pointer; }
+.local-dashboard-page .workflow-answer-copy { display: inline-flex; align-items: center; gap: 5px; min-height: 26px; padding: 2px 8px; font-size: 12px; background: transparent; color: var(--ds-ink-2); border: 1px solid var(--ds-line); border-radius: 6px; cursor: pointer; }
 .local-dashboard-page .workflow-answer-copy:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
 .local-dashboard-page .workflow-answer-code { margin: 0; padding: 10px 12px; overflow: auto; font-family: var(--ds-font-mono); font-size: 12.5px; line-height: 1.55; white-space: pre; }
 .local-dashboard-page .workflow-answer-diagram { margin: 8px 0; overflow: auto; }

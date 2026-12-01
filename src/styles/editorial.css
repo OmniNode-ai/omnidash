@@ -360,8 +360,19 @@ html body .local-dashboard-page--runs .local-recent-switch[data-field-tone] inpu
 
 /* The status line is its own row at the foot of the header, so the title and the window control keep one centre line. */
 /* The header is a grid: the status line spans every column on a row of its own. */
-.local-dashboard-page .local-dashboard-header:has(> .local-overview-status) { row-gap: 6px; }
-.local-dashboard-page .local-dashboard-header > .local-overview-status { grid-column: 1 / -1; order: 99; margin: 0; }
+.local-dashboard-page .local-dashboard-header:has(> .local-overview-statusline) { row-gap: 6px; }
+.local-dashboard-page .local-dashboard-header > .local-overview-statusline { grid-column: 1 / -1; order: 99; }
+.local-dashboard-page .local-overview-statusline > .local-overview-status { margin: 0; }
+/* OMN-25104 AC10: the work figures follow the run facts on the same line and wrap under them when it is narrow. */
+.local-overview-statusline, .local-work-figures { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; min-width: 0; }
+.local-work-figure { display: inline-flex; min-width: 0; max-width: 100%; }
+/* AC15: a hairline in the gap before the figures, taking no room; a figure that is not measured is quieter than one that is. */
+.local-work-figures { position: relative; }
+.local-dashboard-page .local-overview-statusline { column-gap: 21px; }
+.local-work-divider { position: absolute; left: -11px; top: 5px; width: 1px; height: 18px; background: var(--ds-ink-3); opacity: 0.6; }
+html body .local-dashboard-page .local-work-figure .local-status-chip [data-part="figure"] { font-weight: 600; font-variant-numeric: tabular-nums; }
+html body .local-dashboard-page .local-work-figure .local-status-chip[data-measured="false"] { border-style: dashed; background: transparent; }
+html body .local-dashboard-page .local-work-figure .local-status-chip[data-measured="false"] [data-part="figure"] { font-weight: 500; color: var(--ds-ink-3); }
 .local-dashboard-page .local-trend .ins-plot path { stroke-width: 3; }
 
 /* OMN-22168 (Lakshman 2026-11-04, "give heading to line chart and bar chart and each tab colourful modern"). The tabbed
@@ -509,6 +520,10 @@ html body .local-dashboard-page [aria-selected="true"] > .local-tab-chip svg.luc
 .local-status-chip[data-tone="blue"] { --chip-tone: var(--ds-hue-blue); }
 .local-status-chip[data-tone="purple"] { --chip-tone: var(--ds-hue-purple); }
 .local-status-chip[data-tone="amber"] { --chip-tone: var(--ds-hue-amber); }
+.local-status-chip[data-tone="completion"] { --chip-tone: var(--ds-field-completion); }
+.local-status-chip[data-tone="execution"] { --chip-tone: var(--ds-field-execution); }
+button.local-status-chip { font-family: inherit; cursor: pointer; }
+button.local-status-chip:focus-visible { outline: 2px solid var(--chip-tone); outline-offset: 2px; }
 html body .local-dashboard-page .local-status-chip svg.lucide:not(#ds-important) { color: var(--chip-tone); }
 .local-overview-status[data-state="running"] > strong { color: var(--ds-hue-green); }
 .local-overview-status > span[aria-hidden="true"]:not(.local-overview-status-dot) { display: none; }
@@ -912,3 +927,21 @@ html body main.local-dashboard-page .local-run-tag:not(#ds-important) { font-siz
    after the last value, never between two columns. */
 html body .local-dashboard-page .local-runs-wrap:not(.local-runs-wrap--all) :is(th[data-column="duration"], td[data-label="Duration"]),
 html body .local-dashboard-page .local-runs-wrap.local-runs-wrap--all :is(th[data-column="score"], td[data-label="Score"]) { text-align: left; }
+
+/* OMN-25104 AC12: small text controls answer to at least 24px of pointer area. The area is drawn by ::after, which takes
+   no room, so no row or line moves. */
+:is(.local-overview-status a.local-overview-status-link,
+  .local-dashboard-page .local-runs-wrap :is(a.ds-run-link, .local-cell-filter, .local-sort-header),
+  .local-dashboard-page .usage-analysis table thead button) { position: relative; }
+:is(.local-overview-status a.local-overview-status-link,
+  .local-dashboard-page .local-runs-wrap :is(a.ds-run-link, .local-cell-filter, .local-sort-header),
+  .local-dashboard-page .usage-analysis table thead button)::after { content: ''; position: absolute; inset: -4px 0; }
+/* The run link clips its own overflow, so its area is padding taken back by an equal margin. */
+html body .local-dashboard-page .local-runs-wrap a.ds-run-link { padding-block: 4px; margin-block: -4px; }
+
+/* OMN-25104 AC11: one headline card height on Overview, Runs and Usage (146, 160 and 143px before), inside AC86's 150px.
+   Runs and Usage keep their two-line label room and give up 5px of padding above and below. From 1101px the cards fit. */
+@media (min-width: 1101px) {
+  html body .local-dashboard-page:is(.local-dashboard-page--overview, .local-dashboard-page--runs, .local-dashboard-page--usage) .local-overview-summary > *:not(#ds-important) { box-sizing: border-box; min-height: 150px; }
+  html body .local-dashboard-page:is(.local-dashboard-page--runs, .local-dashboard-page--usage) .local-overview-summary > *:not(#ds-important):not(#ds-important) { padding-block: 11px; }
+}
