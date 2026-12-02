@@ -48,14 +48,14 @@ for (const name of ['overview', 'runs', 'usage']) {
       const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
       while (walk.nextNode()) {
         const host = walk.currentNode.parentElement!;
-        if (!walk.currentNode.textContent!.trim() || host.closest('.local-visually-hidden, .sr-only, svg') || !host.checkVisibility()) continue;
+        if (!walk.currentNode.textContent!.trim() || host.closest('.local-visually-hidden, .sr-only, svg') || !host.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
         range.selectNodeContents(walk.currentNode);
         const b = range.getBoundingClientRect();
         // What is drawn: a caption is cut to two lines inside its own box, and a note for screen readers is a 1px box.
         let bottom = b.bottom;
         let seen = b.width > 1 && b.height > 0;
         for (let up: HTMLElement | null = host; up && up !== el; up = up.parentElement) {
-          if (getComputedStyle(up).overflow === 'visible') continue;
+          if (getComputedStyle(up).overflowY === 'visible') continue;
           const box = up.getBoundingClientRect();
           bottom = Math.min(bottom, box.bottom);
           if (box.width <= 1 || box.height <= 1) seen = false;
@@ -64,7 +64,8 @@ for (const name of ['overview', 'runs', 'usage']) {
       }
       return { top: Math.round(r.top), height: Math.round(r.height * 10) / 10, cut: Math.round(Math.max(0, low - r.bottom) * 10) / 10 };
     }));
-    const hold = async (what: string) => {
+    const hold = async (what: string, caption?: string) => {
+      if (caption) expect(await cards.first().locator('.local-dashboard-caption').first().textContent(), `${what}: the long caption is still there`).toBe(caption);
       const list = await read();
       for (const top of new Set(list.map(c => c.top))) {
         expect(new Set(list.filter(c => c.top === top).map(c => c.height)).size, `${what}: row at ${top} ${JSON.stringify(list)}`).toBe(1);
@@ -76,10 +77,11 @@ for (const name of ['overview', 'runs', 'usage']) {
       await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
       await hold(`${width}px`);
     }
-    await cards.first().locator('.local-dashboard-caption').first().evaluate(el => { el.textContent = 'A caption long enough to need several lines in a card of any width used here. '.repeat(3); });
+    const long = 'A caption long enough to need several lines in a card of any width used here. '.repeat(3);
+    await cards.first().locator('.local-dashboard-caption').first().evaluate((el, t) => { el.textContent = t; }, long);
     for (const width of [1440, 1200, 1101, 1100, 800]) {
       await page.setViewportSize({ width, height: 900 });
-      await hold(`long caption at ${width}px`);
+      await hold(`long caption at ${width}px`, long);
     }
   });
 }
@@ -96,7 +98,7 @@ for (const [url, title] of [['/runs', 'Pass rate per day'], ['/overview', 'Runs 
     const names = () => group.evaluate(el => [...el.children].map(k => k.getAttribute('aria-label') ?? k.textContent));
     const wide = await names();
     await page.setViewportSize({ width: 400, height: 900 });
-    const box = page.locator('main .ds-day-scroll').first();
+    const box = group.locator('xpath=ancestor::*[contains(concat(" ", normalize-space(@class), " "), " ds-day-scroll ")][1]');
     await expect(box).toBeVisible();
     expect(await names()).toEqual(wide);
     expect(wide.length, 'control: days were read').toBeGreaterThan(10);
