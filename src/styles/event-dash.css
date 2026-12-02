@@ -527,7 +527,8 @@ html body main.ev-root .dt-head .local-table-head { display: inline-flex; align-
 html body main.ev-root .ev-quality-categories > li { display: grid; grid-template-columns: minmax(0, 1fr) 96px auto; gap: 10px; align-items: center; }
 html body main.ev-root .ev-quality-name { font-family: var(--ds-font-sans); font-size: 12.5px; line-height: 1.35; color: var(--ds-ink);
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
-html body main.ev-root .ev-triage-rows a { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+/* The click area grows by border, not padding: overflow clips at the padding edge, so padding would show a third line. */
+html body main.ev-root .ev-triage-rows a { border-block: 2px solid transparent; margin-block: -2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
 html body main.ev-root .ev-more-rows > summary { list-style: none; display: inline-flex; align-items: center; gap: 8px; margin: 10px 0 6px; padding: 6px 12px;
   border: 1px solid var(--ds-line); border-radius: 999px; font-size: 13px; color: var(--ds-ink-2); cursor: pointer; }
 html body main.ev-root .ev-more-rows > summary::-webkit-details-marker { display: none; }

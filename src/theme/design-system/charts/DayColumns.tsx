@@ -7,7 +7,7 @@
  * A column is a button: pointer and keyboard both point at it, and a click may open the day.
  */
 import { useRef, type CSSProperties } from 'react';
-import { DayAxis, isTodayInProgress } from './DayAxis';
+import { DayAxis, DayScroll, isTodayInProgress } from './DayAxis';
 import { ChartTable } from './frame';
 
 export interface DayBarValue { key: string; value: number | null; color: string; label: string }
@@ -56,7 +56,7 @@ function DayColumnsPlot({ label, days, max, hover, onHover, onOpen, describedBy,
   const plot = useRef<HTMLDivElement>(null);
   // OMN-23330 AC31: the day labels are the kit's one DayAxis, placed under each column's measured centre (AC5).
   const ticks = new Set(days.flatMap((day, index) => (day.tick ? [index] : [])));
-  return (<>
+  return (<DayScroll days={days.length}>
     <div ref={plot} className="ins-bars gdb-plot" role="group" aria-label={label} onMouseLeave={() => onHover(null)}
       onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) onHover(null); }}>
       {days.map((day, index) => (
@@ -69,7 +69,7 @@ function DayColumnsPlot({ label, days, max, hover, onHover, onOpen, describedBy,
       ))}
     </div>
     <DayAxis days={days.map(day => day.key)} ticks={ticks} columns={plot} format={dayLabel} />
-  </>);
+  </DayScroll>);
 }
 
 export interface HistogramBucket { key: string; ariaLabel: string; value: number | null }

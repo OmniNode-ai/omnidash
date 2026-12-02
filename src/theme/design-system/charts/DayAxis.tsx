@@ -11,8 +11,9 @@
  * each day's element (one child per day, in order) for charts whose columns are not equal slots. The labels are
  * decoration (aria-hidden): every chart names each day in its own accessible labels.
  */
-import { useLayoutEffect, useRef, type RefObject } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import './day-axis.css';
+import './chart-scroll.css';
 import { localeDate as fmtLocaleDate } from '@/theme/format';
 
 const DEFAULT_FORMAT = (day: string) =>
@@ -43,6 +44,60 @@ export function placeDayLabels(axisWidth: number, centres: readonly number[], wi
   }
   if (last > 0) lefts[last] = clamped[last]!;
   return lefts;
+}
+
+/** OMN-25104 AC12: a day drawn narrower than 24px scrolls, and is then 26px so a fractional position still gives 24. */
+const DAY_MIN = 24;
+const DAY_DRAWN = 26;
+
+/** Scrolls a chart sideways, and only sideways, until a focused day and 4px for its focus ring are in view. */
+function showDay(box: HTMLElement | null, day: Element) {
+  if (!box) return;
+  const ring = 4;
+  const seen = box.getBoundingClientRect();
+  const at = day.getBoundingClientRect();
+  if (at.left - ring < seen.left) box.scrollLeft -= seen.left - at.left + ring;
+  else if (at.right + ring > seen.right) box.scrollLeft += at.right + ring - seen.right;
+}
+
+/**
+ * OMN-25104 AC12 (Lakshman 2026-12-01, "B"): a day chart whose days would be under 24px scrolls sideways in the kit's
+ * scroll container, its day labels with it, opening at the newest day. With room it draws exactly what it drew before
+ * (the two boxes are display: contents). `axis` is drawn only while it scrolls.
+ */
+export function DayScroll({ days, axis, children }: { days: number; axis?: ReactNode; children: ReactNode }) {
+  const outer = useRef<HTMLDivElement>(null);
+  const [need, setNeed] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const parent = outer.current?.parentElement;
+    if (!parent) return undefined;
+    const measure = () => {
+      const row = outer.current?.querySelector<HTMLElement>('.ins-hits, .ins-bars');
+      if (!row || parent.clientWidth === 0) return;
+      const style = getComputedStyle(row);
+      // A gap of "normal" is no length, so it adds nothing to the space between days.
+      const spaces = [style.paddingLeft, style.paddingRight, ...Array<string>(Math.max(0, days - 1)).fill(style.columnGap)];
+      const rest = spaces.map(parseFloat).filter(Number.isFinite).reduce((sum, size) => sum + size, 0);
+      setNeed(parent.clientWidth < days * DAY_MIN + rest ? days * DAY_DRAWN + rest : null);
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(measure);
+    observer.observe(parent);
+    return () => observer.disconnect();
+  }, [days]);
+  const scrolls = need !== null;
+  useLayoutEffect(() => {
+    if (scrolls && outer.current) outer.current.scrollLeft = outer.current.scrollWidth;
+  }, [scrolls, days]);
+  return (
+    <div ref={outer} className={scrolls ? 'ds-chart-scroll ds-day-scroll' : 'ds-day-fits'}
+      onFocus={scrolls ? event => showDay(outer.current, event.target) : undefined}>
+      <div className={scrolls ? 'ds-day-scroll-plot' : 'ds-day-fits'} style={scrolls ? { width: need } : undefined}>
+        {children}{scrolls && axis}
+      </div>
+    </div>
+  );
 }
 
 /** The centre of each day as a share of the axis width, before any measuring. */

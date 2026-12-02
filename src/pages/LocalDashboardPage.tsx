@@ -41,7 +41,7 @@ import { WorkflowRun } from '@/pages/local/page-workflow';
 import { NoRunsYet } from '@/pages/local/page-runs';
 import { NoProviderKeys } from '@/pages/local/page-settings';
 import { OverviewStatusStrip } from '@/pages/local/page-overview';
-import { ServedCountCard, type ServedRows, doneItemsCount, runningRowsCount } from '@/pages/local/served-count-card';
+import { ServedCountCard, WorkFigures, type ServedRows, doneItemsCount, runningRowsCount } from '@/pages/local/served-count-card';
 import { DelegationQualitySection } from '@/pages/local/delegation-quality';
 
 // OMN-23330 AC24: the page's parts live in src/pages/local/page-*.tsx; every name this module exported is still exported
@@ -370,28 +370,6 @@ export function LocalDashboardPage({ pageName, syncUrl = false, navigationCache,
     const readContent = <>
         {pending ? <p className="local-dashboard-caption" role="status">Loading data…</p>
           : unbound && component.component_kind !== 'metric_card' ? <PendingState componentId={component.component_id} />
-          // OMN-25104 AC3: the Done figure is the count of rows done-items.v1 serves; a read that is not served, failed
-          // or returned no rows shows Not measured with its reason, never 0.
-          : component.component_id === 'overview-done' ? (() => {
-            const read = snapshots.find(snapshot => snapshot.topic === component.data_bindings?.[0]?.projection_topic);
-            // An exposure the catalogue does not serve yet has not failed: it says so once, beside the one Not measured.
-            const failure = !notServed && read?.failure ? { reason: read.failure.message } : null;
-            const served = notServed ? [] : rows as ServedRows;
-            return <ServedCountCard label="Done" rows={served} failure={failure} count={doneItemsCount(served)}
-              truncated={!notServed && read?.truncated === true}
-              emptyCaption={notServed ? 'Done items are not served yet.' : undefined} />;
-          })()
-          // OMN-25103 AC2/AC3: the Running figure is the number of rows floor-integration-rows.v1 serves marked running;
-          // served rows with none running are a measured 0, and a read that is not served, failed or returned no rows
-          // shows Not measured with its reason, never 0.
-          : component.component_id === 'overview-running' ? (() => {
-            const read = snapshots.find(snapshot => snapshot.topic === component.data_bindings?.[0]?.projection_topic);
-            const failure = !notServed && read?.failure ? { reason: read.failure.message } : null;
-            const served = notServed ? [] : rows as ServedRows;
-            return <ServedCountCard label="Running" rows={served} failure={failure} count={runningRowsCount(served)}
-              truncated={!notServed && read?.truncated === true}
-              emptyCaption={notServed ? 'Running changes are not served yet.' : undefined} />;
-          })()
           : component.component_id === 'workflow-run-path' ? (
             <WorkflowRun component={component} snapshots={snapshots} requested={requestedRunId} onOpen={openRun} />
           ) : tokenFallback ? <DailyMeteringTokens data={tokenFallback} />
@@ -474,9 +452,22 @@ export function LocalDashboardPage({ pageName, syncUrl = false, navigationCache,
   };
   const overviewGroups = {
     summary: ['overview-spend', 'overview-savings', 'overview-measured', 'overview-tokens'],
-    // OMN-25104 AC3 (Lakshman 2026-11-19: a new row under the top cards): the work figures, Done first, then Running
-    // (OMN-25103).
-    work: ['overview-done', 'overview-running'],
+  };
+  // OMN-25104 AC3 and OMN-25103 AC2/AC3: Done is the count of rows done-items.v1 serves, Running the rows
+  // floor-integration-rows.v1 serves marked running. A read that is not served, failed, empty or one page of a longer list
+  // shows Not measured with its reason, never 0; served rows with none running are a measured 0.
+  const renderWorkFigure = (id: 'overview-done' | 'overview-running') => {
+    const component = page?.components.find(candidate => candidate.component_id === id);
+    if (!component) return null;
+    const read = snapshots.find(snapshot => snapshot.topic === component.data_bindings?.[0]?.projection_topic);
+    // An exposure the catalogue does not serve yet has not failed: it says so once, beside the one Not measured.
+    const notServed = notServedTopic(component, snapshots) !== null;
+    const rows = notServed ? [] : rowsForLocalComponent(component, snapshots) as ServedRows;
+    const done = id === 'overview-done';
+    return <ServedCountCard label={done ? 'Done' : 'Running'} pending={read === undefined} rows={rows}
+      failure={!notServed && read?.failure ? { reason: read.failure.message } : null}
+      count={done ? doneItemsCount(rows) : runningRowsCount(rows)} truncated={!notServed && read?.truncated === true}
+      emptyCaption={notServed ? (done ? 'Done items are not served yet.' : 'Running changes are not served yet.') : undefined} />;
   };
   const renderGroup = (ids: string[], meteringView: 'all' | 'kpis' | 'daily' = 'all') => ids.map(id => {
     const component = page?.components.find(candidate => candidate.component_id === id);
@@ -554,13 +545,21 @@ export function LocalDashboardPage({ pageName, syncUrl = false, navigationCache,
           // As TableComponent reads it (OMN-21970 AC3): the decisions read is complete when it walked every page.
           const walk = snapshots.find(snapshot => snapshot.topic === DELEGATION_DECISIONS_TOPIC);
           const meteringRead = snapshots.find(snapshot => snapshot.topic === METERING_SUMMARY_TOPIC);
-          return <OverviewStatusStrip env={record(rawRowsFor(status, snapshots, 0)[0])} now={now} window={overviewWindow}
+          return <div className="local-overview-statusline">
+          <OverviewStatusStrip env={record(rawRowsFor(status, snapshots, 0)[0])} now={now} window={overviewWindow}
             metering={meteringRead && !meteringRead.failure ? meteringRead.rows : null}
             complete={walk !== undefined && !walk.failure && walk.truncated !== true} decisions={walk?.rows ?? []}
             statusFailed={bindingFailedEmpty(status, snapshots)}
             decisionsRead={walk === undefined ? 'loading' : walk.failure ? 'failed' : 'served'}
             routing={usage ? record(rawRowsFor(usage, snapshots, 0)[0]) : null}
-            routingFailed={Boolean(usage && snapshots.find(snapshot => snapshot.topic === usage.data_bindings?.[0]?.projection_topic)?.failure)} />;
+            routingFailed={Boolean(usage && snapshots.find(snapshot => snapshot.topic === usage.data_bindings?.[0]?.projection_topic)?.failure)} />
+          {/* OMN-25104 AC10: the work figures, beside the run facts but outside their live region, so a refresh does not
+              announce them again. They read no day rows, so the time window never changes them. */}
+          <WorkFigures>
+            {renderWorkFigure('overview-done')}
+            {renderWorkFigure('overview-running')}
+          </WorkFigures>
+          </div>;
         })()}
       </header>}
       {loading && <p role="status">Loading runtime exposures…</p>}
@@ -595,10 +594,6 @@ export function LocalDashboardPage({ pageName, syncUrl = false, navigationCache,
                   const quality = page.components.find(candidate => candidate.component_id === 'overview-quality');
                   return quality ? renderComponent(quality, 'all', { key: 'card', title: 'Delegation Quality', concept: 'quality' }) : null;
                 })()}
-              </section>
-              {/* Same five columns as the row above, so each work figure sits under a headline card at its width. */}
-              <section className="local-overview-summary" aria-label="Work summary" style={{ '--kpi-count': 5 } as CSSProperties}>
-                {renderGroup(overviewGroups.work)}
               </section>
             </div>
             <div className="maple-grid">

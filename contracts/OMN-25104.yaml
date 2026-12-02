@@ -27,10 +27,50 @@ requirements:
     acceptance:
       - id: "AC6"
         statement: >-
-          AC6: on the omnidash Overview page no two cards overlap at 400, 800, 1280 and 1890 px, with both card rows present and
-          every card taller than 0 -- falsifier: npx playwright test
+          AC6 (amended in spec revision 8): on the omnidash Overview page, at 400, 800, 1280 and 1890 px, no two headline
+          cards overlap, no status chip overlaps another chip or a card, nothing covers the panel below, and every card
+          and chip is taller than 0 -- falsifier: npx playwright test
           tests/e2e/overview-summary-rows-no-overlap.omn25104.spec.ts, which fails on dev
-          53b8ffa96968e81a56e303c4d53ae1dc6a555e77 because a CSS rule puts both summary rows in grid row 1.
+          a2ed4d06b2ddb7187a67bb2dd2882c71a5414e4d, where the Done and Running chips do not exist.
+      - id: "AC10"
+        statement: >-
+          AC10: the Overview status line shows a Done chip and a Running chip after the run facts, each showing the figure
+          its served projection gives, or Not measured with its reason reachable by hover, keyboard focus, tap and screen
+          reader; an unread or empty read never shows 0, and served rows with none running are a measured 0; the Work
+          summary row is gone; another time window changes neither chip -- falsifier: npx playwright test
+          tests/e2e/overview-status-chips.omn25104.spec.ts, which fails on dev
+          a2ed4d06b2ddb7187a67bb2dd2882c71a5414e4d.
+      - id: "AC11"
+        statement: >-
+          AC11: the headline cards of Overview, Runs and Usage are one height at 1440 px and equal within a
+          row at 800 px, with no text cut -- falsifier: npx playwright test
+          tests/e2e/headline-card-height.omn25104.spec.ts, which fails on dev
+          a2ed4d06b2ddb7187a67bb2dd2882c71a5414e4d.
+      - id: "AC12"
+        statement: >-
+          AC12 (amended in spec revision 10): every button, link and summary inside main on six pages
+          answers to 24 by 24 px of pointer area at 1440 and 400 px; and a day chart whose days would be
+          under 24 px scrolls sideways with its labels, opens at the newest day, keeps its place and follows
+          focus; a chart with room does not change; rows grow 2 px at most and no focus ring is cut beyond
+          those dev cuts -- falsifier: npx playwright test tests/e2e/click-targets.omn25104.spec.ts
+          tests/e2e/phone-chart-scroll.omn25104.spec.ts, which fails on dev
+          a2ed4d06b2ddb7187a67bb2dd2882c71a5414e4d.
+      - id: "AC13"
+        statement: >-
+          AC13: Delegation Evidence writes one and many in the right form and says what a deterministic gate
+          is in plain words -- falsifier: npx playwright test tests/e2e/pages-polish.omn25104.spec.ts, which
+          fails on dev a2ed4d06b2ddb7187a67bb2dd2882c71a5414e4d.
+      - id: "AC14"
+        statement: >-
+          AC14: Workflow draws no empty dashed box -- falsifier: npx playwright test
+          tests/e2e/pages-polish.omn25104.spec.ts, which fails on dev
+          a2ed4d06b2ddb7187a67bb2dd2882c71a5414e4d.
+      - id: "AC15"
+        statement: >-
+          AC15: the Done and Running labels name their figure, carry what they count, and are parted from
+          the run facts by a divider shown only when both share a line -- falsifier: npx playwright test
+          tests/e2e/overview-status-chips.omn25104.spec.ts, which fails on dev
+          a2ed4d06b2ddb7187a67bb2dd2882c71a5414e4d.
   - id: "req-omnidash-1118"
     statement: "omnidash releases 1.1.18 so the bundle an install serves carries the Overview overlap fix (omnidash#550)."
     acceptance:
@@ -75,23 +115,81 @@ dod_evidence:
         check_value: "npm test -- --run tests/pages/local/overview-done.omn25104.test.tsx"
   - id: "dod-omn25104-ac6"
     description: >-
-      AC6 in overview-summary-rows-no-overlap.omn25104.spec.ts. At 400, 800, 1280 and 1890 px it waits for the cards'
-      own data (no busy card and no Loading text inside the summary), then requires both the Runtime summary and Work
-      summary rows, each with at least one card; every row and card taller than 0; the Runtime row ending above the Work
-      row; no two cards on either row intersecting, two cards in the same row included; the two rows in different grid
-      rows; and no summary card covering the first panel below the summary. Measured 2026-11-30 with 10 repeats per
-      width, one worker and no retries: on dev 53b8ffa96968e81a56e303c4d53ae1dc6a555e77 CSS 40 of 40 fail, where both
-      rows take grid row 1, and with the fix 40 of 40 pass, on the dev server and on a production build alike. Planted
-      faults each fail 4 of 4: the Work row hidden, the Work row removed, two Runtime cards moved onto each other, the
-      Work row pushed onto the panel below, the panel below hidden, and every data response delayed 8 seconds, which the
-      earlier version of the test passed without waiting. Evidence: records/evidence/OMN-25104/ac6-overlap/, folders
-      v6-red-green-x10 (dev server, this version of the test), faults-v6 (all six planted faults, this version) and
-      v5-red-green-x10 (production build, the version before the panel height check).
+      AC6 in overview-summary-rows-no-overlap.omn25104.spec.ts. At 400, 800, 1280 and 1890 px it waits for the cards' and
+      chips' own data, then requires the five headline cards, the Done and Running chips and the panel below, each taller
+      than 0, and no two of them overlapping. Planted overlaps of two cards, two chips, a chip on a card and a card on
+      the panel below are each seen. On dev a2ed4d06b2ddb7187a67bb2dd2882c71a5414e4d 4 of 4 fail.
     source: "manual"
     binds_ac: ["AC6"]
     checks:
       - check_type: "test_passes"
         check_value: "npm ci --prefer-offline --no-audit --no-fund && npx playwright test tests/e2e/overview-summary-rows-no-overlap.omn25104.spec.ts --project=chromium --workers=1 --retries=0"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn25104-ac10-chips"
+    description: >-
+      AC10 in overview-status-chips.omn25104.spec.ts, light and dark at 400 and 1440 px: served figures, an unserved
+      exposure, no rows, a failed read and a truncated read; the reason by hover, focus, tap and accessible name; contrast
+      4.5 or more with a planted failure seen; the chips outside the live status region; and the time window changing
+      neither figure while the run count beside them does change. On dev a2ed4d06b2ddb7187a67bb2dd2882c71a5414e4d 33 of 33 fail
+      (AC15's tests included).
+    source: "manual"
+    binds_ac: ["AC10"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx playwright test tests/e2e/overview-status-chips.omn25104.spec.ts --project=chromium --workers=1 --retries=0"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn25104-ac11-cards"
+    description: >-
+      AC11 in headline-card-height.omn25104.spec.ts: measured and unmeasured figures; every card read; a card
+      made taller by the test is seen. On dev a2ed4d06b2ddb7187a67bb2dd2882c71a5414e4d 2 of 4 fail.
+    source: "manual"
+    binds_ac: ["AC11"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx playwright test tests/e2e/headline-card-height.omn25104.spec.ts --project=chromium --workers=1 --retries=0"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn25104-ac12-targets"
+    description: >-
+      AC12 in click-targets.omn25104.spec.ts: the area is read by hit testing 11.9 px out from the centre, so a
+      covered area fails; a planted 20 px button is seen. Links inside a recorded answer are outside it. On dev
+      a2ed4d06b2ddb7187a67bb2dd2882c71a5414e4d 10 of 12 fail.
+    source: "manual"
+    binds_ac: ["AC12"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx playwright test tests/e2e/click-targets.omn25104.spec.ts --project=chromium --workers=1 --retries=0"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn25104-ac12-charts"
+    description: >-
+      AC12 in phone-chart-scroll.omn25104.spec.ts: Overview, Runs, Usage and Delegation Evidence at 400 and 1440
+      px; labels within 1 px of their day; a planted cut ring is seen. Focus rings that dev already cuts are
+      listed in the file. On dev a2ed4d06b2ddb7187a67bb2dd2882c71a5414e4d 3 of 20 fail.
+    source: "manual"
+    binds_ac: ["AC12"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx playwright test tests/e2e/phone-chart-scroll.omn25104.spec.ts --project=chromium --workers=1 --retries=0"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn25104-ac13-ac14-polish"
+    description: >-
+      AC13 and AC14 in pages-polish.omn25104.spec.ts: AC13 at 0, 1 and 2; AC14 keeps the text and the 0 ms
+      marker. Its control tests pass on dev by design. On dev a2ed4d06b2ddb7187a67bb2dd2882c71a5414e4d 3 of 6
+      fail.
+    source: "manual"
+    binds_ac: ["AC13", "AC14"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx playwright test tests/e2e/pages-polish.omn25104.spec.ts --project=chromium --workers=1 --retries=0"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn25104-ac15-labels"
+    description: >-
+      AC15 in overview-status-chips.omn25104.spec.ts: the AC15 tests of the chips file, beside the AC10 ones;
+      the divider absent when the labels wrap. On dev a2ed4d06b2ddb7187a67bb2dd2882c71a5414e4d 33 of 33 fail.
+    source: "manual"
+    binds_ac: ["AC15"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx playwright test tests/e2e/overview-status-chips.omn25104.spec.ts --project=chromium --workers=1 --retries=0"
         cwd: "${OMNI_HOME}/omnidash"
   - id: "dod-omn25104-release-1118-version"
     description: >-
