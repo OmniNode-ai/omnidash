@@ -202,3 +202,16 @@ dod_evidence:
       - check_type: "test_passes"
         check_value: "uv run --no-project --python 3.12 --with pytest python -m pytest tests/ci/test_release_version_omn21469.py -q --noconftest -p no:cacheprovider -c /dev/null"
         cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn25104-ac3-walk"
+    description: >-
+      AC3 on the Overview page's Running and Done reads, in local-page-loader.omn25104-running-walk.test.ts: the loader
+      follows the since-pages of done-items.v1 and floor-integration-rows.v1, so 600 served rows read as 600 distinct
+      rows and complete; a failing walk page leaves the read truncated with the rows read so far; a one-page store
+      sends no since request. The file fails on dev 53b8ffa96968e81a56e303c4d53ae1dc6a555e77, where only decisions.v1
+      is walked and the two figures read Not measured on one truncated page.
+    source: "manual"
+    binds_ac: ["AC3"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/layout/local-page-loader.omn25104-running-walk.test.ts"
+        cwd: "${OMNI_HOME}/omnidash"
