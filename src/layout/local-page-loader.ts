@@ -279,12 +279,12 @@ export const LOCAL_ENVIRONMENT_TOPIC = 'onex.snapshot.projection.local-environme
 export const DONE_TOPIC = 'onex.snapshot.projection.done-items.v1';
 /** floor-integration-rows.v1 feeds the Overview Running count card (OMN-25103); one row per merged change. */
 export const FLOOR_INTEGRATION_ROWS_TOPIC = 'onex.snapshot.projection.floor-integration-rows.v1';
-/** OMN-25104: the served-count topics whose first page is followed through its since-pages like the decisions walk. */
 /**
  * OMN-25104: the key column each walked count topic serves its rows by (omnimarket node_projection_done_items and
  * node_projection_floor_integration key_columns). Their rows carry no projection_cursor, id or correlation_id.
  */
 const WALKED_COUNT_KEY_COLUMN: ReadonlyMap<string, string> = new Map([[DONE_TOPIC, 'ticket'], [FLOOR_INTEGRATION_ROWS_TOPIC, 'key']]);
+/** OMN-25104: the served-count topics whose first page is followed through its since-pages like the decisions walk. */
 const WALKED_COUNT_TOPICS: ReadonlySet<string> = new Set(WALKED_COUNT_KEY_COLUMN.keys());
 
 /** A walked count row's key: its topic's key column, else the run key; null when it has neither. */
