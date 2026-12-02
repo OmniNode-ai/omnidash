@@ -280,7 +280,22 @@ export const DONE_TOPIC = 'onex.snapshot.projection.done-items.v1';
 /** floor-integration-rows.v1 feeds the Overview Running count card (OMN-25103); one row per merged change. */
 export const FLOOR_INTEGRATION_ROWS_TOPIC = 'onex.snapshot.projection.floor-integration-rows.v1';
 /** OMN-25104: the served-count topics whose first page is followed through its since-pages like the decisions walk. */
-const WALKED_COUNT_TOPICS: ReadonlySet<string> = new Set([DONE_TOPIC, FLOOR_INTEGRATION_ROWS_TOPIC]);
+/**
+ * OMN-25104: the key column each walked count topic serves its rows by (omnimarket node_projection_done_items and
+ * node_projection_floor_integration key_columns). Their rows carry no projection_cursor, id or correlation_id.
+ */
+const WALKED_COUNT_KEY_COLUMN: ReadonlyMap<string, string> = new Map([[DONE_TOPIC, 'ticket'], [FLOOR_INTEGRATION_ROWS_TOPIC, 'key']]);
+const WALKED_COUNT_TOPICS: ReadonlySet<string> = new Set(WALKED_COUNT_KEY_COLUMN.keys());
+
+/** A walked count row's key: its topic's key column, else the run key; null when it has neither. */
+function countRowKey(topic: string, row: unknown): string | null {
+  const column = WALKED_COUNT_KEY_COLUMN.get(topic);
+  if (column !== undefined && isRecord(row)) {
+    const value = row[column];
+    if ((typeof value === 'number' && Number.isFinite(value)) || (typeof value === 'string' && value !== '')) return `${column}:${value}`;
+  }
+  return runKey(row);
+}
 
 const pageFiles = import.meta.glob('../pages/local/*.page.yaml', {
   eager: true,
@@ -448,7 +463,7 @@ export async function loadLocalPageSnapshots(
     if (first.failure || first.truncated !== true || typeof first.nextCursor !== 'string') return first;
     const byKey = new Map<string, unknown>();
     const add = (rows: readonly unknown[]) => rows.every(row => {
-      const key = runKey(row);
+      const key = countRowKey(topic, row);
       if (key === null) return false;
       byKey.set(key, row);
       return true;
