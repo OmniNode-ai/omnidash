@@ -19,7 +19,7 @@ import {
   loadSecretStoreBootstrap,
   primeStoreSecrets,
   resetStoreSecretCache,
-} from '../secret-store.js';
+} from '../../src/handlers/secret-store.js';
 
 const BOOT = {
   OMNIDASH_SECRET_STORE_ADDR: 'http://store.test:8080',

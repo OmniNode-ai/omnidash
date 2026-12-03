@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { primeStoreSecrets, readPrimedStoreSecret } from './secret-store.js';
+import { primeStoreSecrets, readPrimedStoreSecret } from '../src/handlers/secret-store.js';
 
 const __dirname = resolve(fileURLToPath(import.meta.url), '..');
 const CONTRACT_PATH = resolve(__dirname, '..', 'contract.yaml');
