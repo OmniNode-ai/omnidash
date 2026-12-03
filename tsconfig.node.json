@@ -19,6 +19,7 @@
     "vite.env-guard.ts",
     "vite.proxy-config.ts",
     "server",
+    "src/handlers/secret-store.ts",
     "shared/types/command-topics.ts",
     "shared/types/web-renderer-capability.ts"
   ]

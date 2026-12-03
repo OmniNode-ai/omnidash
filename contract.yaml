@@ -159,6 +159,16 @@ auth:
   issuer_url: ""
   audience: ""
   tenant_claim: "tenant_id"
+  # OMN-25104: secret ref for the Keycloak confidential-client secret.
+  #   "env:NAME"   read process.env.NAME
+  #   "store:NAME" read NAME from the settings store (Infisical); the store
+  #                address and identity come from OMNIDASH_SECRET_STORE_*
+  #                (bootstrap env), never from this file.
+  # Empty keeps the legacy KEYCLOAK_CLIENT_SECRET env copy.
+  keycloak_client_secret_ref: ""
+  # OMN-25104: ref for the Keycloak client id, same schemes. Empty keeps
+  # KEYCLOAK_CLIENT_ID, then "omnidash".
+  keycloak_client_id_ref: ""
 
 command_topics:
   # OMN-14974: action-specific commands go through the generic runtime edge.

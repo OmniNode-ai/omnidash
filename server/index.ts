@@ -14,6 +14,7 @@ import {
 } from './auth-navigation.js';
 import {
   loadAuthConfig,
+  primeContractStoreSecrets,
   loadCapabilityHeartbeatConfig,
   loadOnboardingConfig,
 } from './data-source-contract.js';
@@ -134,6 +135,8 @@ app.use(sessionMiddleware);
 
 // Keycloak middleware — handles OAuth callback, /logout, and backchannel
 // /k_logout. Must run after session middleware.
+// OMN-25104: read store: secret refs from the settings store before keycloak is built.
+await primeContractStoreSecrets();
 const keycloak = getKeycloak(getStore());
 app.use(keycloak.middleware({ logout: '/logout' }));
 
