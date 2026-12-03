@@ -220,10 +220,11 @@ dod_evidence:
       A store: secret reference resolves the Keycloak client secret from the settings store, with the store address and
       identity read from OMNIDASH_SECRET_STORE_* bootstrap env and nothing hard-coded, in
       server/__tests__/secret-store-ref.omn25104.test.ts. The file fails on dev
-      53b8ffa96968e81a56e303c4d53ae1dc6a555e77, where server/secret-store.ts does not exist. This is the Lab line's
+      53b8ffa96968e81a56e303c4d53ae1dc6a555e77, where src/handlers/secret-store.ts does not exist. This is the Lab line's
       known-bad (invalid_client with the stale env copy) versus known-good (signed in) change; it binds no AC line.
     source: "manual"
     binds_ac: []
     checks:
       - check_type: "test_passes"
-        check_value: "npx vitest run server/__tests__/secret-store-ref.omn25104.test.ts"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run server/__tests__/secret-store-ref.omn25104.test.ts"
+        cwd: "${OMNI_HOME}/omnidash"
