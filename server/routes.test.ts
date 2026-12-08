@@ -11,7 +11,7 @@ import type { AddressInfo } from 'node:net';
 // auth boundary (auth-middleware.ts) sets it; these route tests stand in for that
 // boundary with a fixed tenant, taken from the same module instance routes.js uses
 // (vi.resetModules gives each load a fresh one). The signed-out and cross-tenant
-// cases are in server/__tests__/tenant-scoped-bridge.test.ts.
+// cases are in tests/server/tenant-scoped-bridge.omn27016.test.ts.
 const TEST_TENANT = 'tenant-test';
 
 async function loadRoutes() {

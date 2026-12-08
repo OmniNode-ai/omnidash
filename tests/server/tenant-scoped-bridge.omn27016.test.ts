@@ -14,6 +14,9 @@
  * JWKS; the projection API is a local HTTP server that records every request
  * the bridge makes. Nothing in the read path is mocked.
  *
+ * It lives under tests/ so the shared evidence check (omnibase_core
+ * receipt-gate.yml) counts it as a test change (OMN-27016 spec revision 4).
+ *
  * Failure modes this file is written against:
  * - the bridge reads without a tenant (the bug);
  * - a caller names another tenant in the query or a header and it wins;
@@ -103,8 +106,8 @@ async function token(claims: Record<string, unknown>): Promise<string> {
  */
 async function buildApp(session?: Record<string, unknown>) {
   vi.resetModules();
-  const { authMiddleware } = await import('../auth-middleware.js');
-  const routes = (await import('../routes.js')).default;
+  const { authMiddleware } = await import('../../server/auth-middleware.js');
+  const routes = (await import('../../server/routes.js')).default;
   const app = express();
   app.use(express.json());
   app.use(rateLimit({ windowMs: 60_000, limit: 1_000, skipSuccessfulRequests: true }));
@@ -123,7 +126,7 @@ async function buildApp(session?: Record<string, unknown>) {
 /** The routes alone, as if mounted without the auth boundary. */
 async function buildUnguardedApp() {
   vi.resetModules();
-  const routes = (await import('../routes.js')).default;
+  const routes = (await import('../../server/routes.js')).default;
   const app = express();
   app.use(routes);
   return app;
