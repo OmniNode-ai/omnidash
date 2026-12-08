@@ -25,6 +25,7 @@
  */
 import { describe, it, expect, beforeAll, afterAll, beforeEach, afterEach, vi } from 'vitest';
 import express from 'express';
+import rateLimit from 'express-rate-limit';
 import request from 'supertest';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -96,16 +97,21 @@ async function token(claims: Record<string, unknown>): Promise<string> {
     .sign(privateKey);
 }
 
-/** The server's own order: session, then the auth boundary, then the routes (server/index.ts). */
+/**
+ * The server's own order: session, the failed-auth rate limit, the auth boundary,
+ * then the routes (server/index.ts).
+ */
 async function buildApp(session?: Record<string, unknown>) {
   vi.resetModules();
   const { authMiddleware } = await import('../auth-middleware.js');
   const routes = (await import('../routes.js')).default;
   const app = express();
   app.use(express.json());
+  app.use(rateLimit({ windowMs: 60_000, limit: 1_000, skipSuccessfulRequests: true }));
   if (session) {
     app.use((req, _res, next) => {
-      (req as express.Request & { session?: Record<string, unknown> }).session = session;
+      // What keycloak-connect stores for a signed-in browser (server/keycloak.ts tenantFromSession).
+      (req as unknown as { session?: Record<string, unknown> }).session = session;
       next();
     });
   }
