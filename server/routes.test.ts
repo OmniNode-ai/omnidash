@@ -7,10 +7,21 @@ import { tmpdir } from 'node:os';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 
+// OMN-27016 A1: a projection read is made for a signed-in tenant. In the server the
+// auth boundary (auth-middleware.ts) sets it; these route tests stand in for that
+// boundary with a fixed tenant, taken from the same module instance routes.js uses
+// (vi.resetModules gives each load a fresh one). The signed-out and cross-tenant
+// cases are in server/__tests__/tenant-scoped-bridge.test.ts.
+const TEST_TENANT = 'tenant-test';
+
 async function loadRoutes() {
   vi.resetModules();
   const mod = await import('./routes.js');
-  return mod.default;
+  const { runWithTenantContext } = await import('./auth/tenant-context.js');
+  const signedIn = express.Router();
+  signedIn.use((_req, _res, next) => runWithTenantContext({ tenantId: TEST_TENANT, subject: null }, () => next()));
+  signedIn.use(mod.default);
+  return signedIn;
 }
 
 function buildApp(routes: express.Router) {
@@ -483,7 +494,7 @@ describe('server projection routes — OMNIDASH_DATA_SOURCE=http (bridge -> adap
     // projection-api received exactly one GET /projection/<topic>.
     expect(received).toHaveLength(1);
     expect(received[0].method).toBe('GET');
-    expect(received[0].url).toBe(`/projection/${encodeURIComponent(topic)}`);
+    expect(received[0].url).toBe(`/projection/${encodeURIComponent(topic)}?tenant=${TEST_TENANT}`);
   });
 
   it('surfaces a projection-api upstream error as HTTP 500 (upstream read, not a local DB read)', async () => {
@@ -564,7 +575,7 @@ describe('specialized read routes route through projection-api in http mode (OMN
     // The read flowed to the projection-api's canonical topic endpoint.
     expect(received).toHaveLength(1);
     expect(received[0].method).toBe('GET');
-    expect(received[0].url).toBe('/projection/onex.snapshot.projection.swarm.runs.v1');
+    expect(received[0].url).toBe(`/projection/onex.snapshot.projection.swarm.runs.v1?tenant=${TEST_TENANT}`);
   });
 
   it('GET /api/projections/log-entries proxies the query to the projection-api (not 503)', async () => {
@@ -589,10 +600,11 @@ describe('specialized read routes route through projection-api in http mode (OMN
 
     expect(res.status).toBe(200);
     expect(res.body).toEqual(entries);
-    // The bridge proxied the same path + query verbatim to the projection-api.
+    // The bridge proxied the same path + query to the projection-api, plus the
+    // signed-in tenant (OMN-27016 A1).
     expect(received).toHaveLength(1);
     expect(received[0].method).toBe('GET');
-    expect(received[0].url).toBe('/api/projections/log-entries?correlation_id=c1&limit=25');
+    expect(received[0].url).toBe(`/api/projections/log-entries?correlation_id=c1&limit=25&tenant=${TEST_TENANT}`);
   });
 
   it('GET /api/projections/traces proxies the query to the projection-api (not 503)', async () => {
@@ -619,7 +631,7 @@ describe('specialized read routes route through projection-api in http mode (OMN
     expect(res.body).toEqual(traces);
     expect(received).toHaveLength(1);
     expect(received[0].method).toBe('GET');
-    expect(received[0].url).toBe('/api/projections/traces?running_only=1&limit=10');
+    expect(received[0].url).toBe(`/api/projections/traces?running_only=1&limit=10&tenant=${TEST_TENANT}`);
   });
 });
 
