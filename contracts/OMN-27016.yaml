@@ -1,0 +1,61 @@
+# SPDX-FileCopyrightText: 2026 OmniNode.ai Inc.
+# SPDX-License-Identifier: MIT
+schema_version: "1.0.0"
+ticket_id: "OMN-27016"
+title: "dash.omninode.ai shows each signed-in customer only their own runs, read through the cloud projection API and never the database"
+summary: >-
+  Acceptance for the omnidash half of OMN-27016, from the approved spec (revision 3). AC1 is bound to the vitest file
+  that carries its falsifier, run through the server's own auth boundary against a local issuer and a recording
+  projection API. AC2's server half (no dashboard route opens a database connection in http mode) is bound to the
+  vitest file that boots the server with a resolving database URL. Both files are new on this branch, so each check
+  fails at the merge base (no test file found) and passes at the head. AC2's deployment half (the onex-dev OmniDash
+  overlay), AC3 (the dashboard role) and AC4 (two tenants on dev.dash.omninode.ai) are outside this repository.
+is_seam_ticket: false
+interface_change: false
+interfaces_touched: []
+requirements:
+  - id: "req-omn27016-tenant-scoped-reads"
+    statement: >-
+      Every read OmniDash's server makes from the projection API for a request carries that request's signed-in tenant
+      and only that tenant, and in http mode the server opens no database connection.
+    acceptance:
+      - id: "AC1"
+        statement: >-
+          every dashboard read is sent to the projection API with the signed-in user's tenant id, and a request with no
+          tenant id, or one that names a different tenant, is refused or overridden before it reaches the projection API
+          -- falsifier: tests/server/tenant-scoped-bridge.omn27016.test.ts fails if a read with a token for tenant A forwards
+          any tenant other than A, if a read with no tenant is forwarded, or if a query or header naming tenant B
+          overrides A
+      - id: "AC2"
+        statement: >-
+          in http mode no dashboard route opens a database connection, even with a database URL that resolves --
+          falsifier: server/__tests__/http-mode-no-database.test.ts boots the server in http mode with DATABASE_URL set
+          and fails on any pg pool, client or connect; its positive control sees a pool built in postgres mode
+evidence_requirements: []
+emergency_bypass:
+  enabled: false
+  justification: ""
+  follow_up_ticket_id: ""
+dod_evidence:
+  - id: "dod-omn27016-ac1-tenant-scoped-bridge"
+    description: >-
+      AC1: nine cases through the real auth boundary: the token tenant is forwarded, a caller-named tenant never wins,
+      log-entries and traces keep their filters and carry the signed-in tenant, two customers read concurrently,
+      the browser-session path, a signed-out read (401) and a token without tenant_id (403) never reach the
+      projection API, a read with no signed-in tenant is refused, and the exposure catalogue is still read.
+    source: "manual"
+    binds_ac: ["AC1"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/server/tenant-scoped-bridge.omn27016.test.ts"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn27016-ac2-http-mode-no-database"
+    description: >-
+      AC2, server half: the positive control boots in postgres mode and sees a pool; booting in http mode builds no pool
+      or client, and the dashboard's reads in http mode open no database connection.
+    source: "manual"
+    binds_ac: ["AC2"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run server/__tests__/http-mode-no-database.test.ts"
+        cwd: "${OMNI_HOME}/omnidash"

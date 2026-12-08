@@ -12,6 +12,7 @@ import {
   RuntimeEdgeError,
 } from './runtime-skill-client.js';
 import { sanitizeForLog, describeError } from './projection-utils.js';
+import { getActiveTenantId } from './auth/tenant-context.js';
 import delegateSkillTaskTypeContract from '../shared/contracts/delegation-task-types.json';
 
 const router = Router();
@@ -76,6 +77,40 @@ class SqliteReaderRetiredError extends Error {
     super('sqlite mode no longer reads the store by hand-written SQL; serve its exposures with onex dashboard (OMN-19976) and run OmniDash in http mode');
     this.name = 'SqliteReaderRetiredError';
   }
+}
+
+/**
+ * OMN-27016 A1: a projection read made for a request carries that request's
+ * signed-in tenant, and only that tenant. The auth boundary (auth-middleware.ts)
+ * puts the tenant from the browser session or the verified bearer token into the
+ * request's async context; the projection API filters every tenant-scoped
+ * exposure by `?tenant=`. A read with no signed-in tenant is refused rather than
+ * sent unscoped.
+ */
+class TenantContextMissingError extends Error {
+  readonly code = 'tenant_context_missing';
+  constructor() {
+    super('no signed-in tenant for this projection read');
+    this.name = 'TenantContextMissingError';
+  }
+}
+
+/** The read's query with the signed-in tenant set; any caller-supplied tenant is dropped. */
+function tenantScopedQuery(query: Record<string, unknown> = {}): Record<string, unknown> {
+  const tenant = getActiveTenantId();
+  if (!tenant) throw new TenantContextMissingError();
+  const scoped: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(query)) {
+    if (key.toLowerCase() !== 'tenant') scoped[key] = value;
+  }
+  scoped.tenant = tenant;
+  return scoped;
+}
+
+function refuseWithoutTenant(err: unknown, res: import('express').Response): boolean {
+  if (!(err instanceof TenantContextMissingError)) return false;
+  res.status(401).json({ error: err.code, detail: err.message });
+  return true;
 }
 
 // Only instantiate when mode=postgres AND the contract/overlay resolves the
@@ -155,7 +190,7 @@ export async function checkProjectionReachable(): Promise<boolean> {
 }
 
 async function readProjectionViaHttp(topic: string): Promise<unknown> {
-  return readViaHttp(`/projection/${encodeURIComponent(topic)}`);
+  return readViaHttp(`/projection/${encodeURIComponent(topic)}`, tenantScopedQuery());
 }
 
 // Normalize a projection read result to a plain row array. The projection-api
@@ -428,6 +463,7 @@ router.get('/api/swarm-runs', async (_req, res) => {
     const result = await readProjection('onex.snapshot.projection.swarm.runs.v1');
     res.json({ rows: extractRows(result) });
   } catch (err) {
+    if (refuseWithoutTenant(err, res)) return;
     console.error('[routes] /api/swarm-runs error:', err);
     res.status(500).json({ error: 'swarm runs read failed' });
   }
@@ -469,6 +505,7 @@ router.get('/projection/:topic', async (req, res) => {
       res.status(503).json({ error: err.code, detail: err.message });
       return;
     }
+    if (refuseWithoutTenant(err, res)) return;
     console.error('[routes] /projection/:topic error:', describeError(err));
     res.status(500).json({ error: 'projection read failed' });
   }
@@ -613,8 +650,9 @@ router.get('/api/projections/log-entries', async (req, res) => {
   }
   if (dsConfig.mode === 'http') {
     try {
-      res.json(await readViaHttp('/api/projections/log-entries', req.query));
+      res.json(await readViaHttp('/api/projections/log-entries', tenantScopedQuery(req.query)));
     } catch (err) {
+      if (refuseWithoutTenant(err, res)) return;
       console.error('[routes] /api/projections/log-entries error:', err);
       res.status(500).json({ error: 'log entries query failed' });
     }
@@ -642,8 +680,9 @@ router.get('/api/projections/traces', async (req, res) => {
   }
   if (dsConfig.mode === 'http') {
     try {
-      res.json(await readViaHttp('/api/projections/traces', req.query));
+      res.json(await readViaHttp('/api/projections/traces', tenantScopedQuery(req.query)));
     } catch (err) {
+      if (refuseWithoutTenant(err, res)) return;
       console.error('[routes] /api/projections/traces error:', err);
       res.status(500).json({ error: 'traces query failed' });
     }
