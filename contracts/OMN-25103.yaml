@@ -98,3 +98,17 @@ dod_evidence:
       - check_type: "test_passes"
         check_value: "npm test -- --run tests/ci/ws-patched.omn25103.test.ts -t ws_patched_for_image_scan"
         cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn25103-ac2-cloud-paging"
+    description: >-
+      AC2 on cloud OmniDash, in tests/server/projection-paging-since.omn25103.test.ts: the browser walks
+      floor-integration-rows.v1 page by page with ?since=<next_cursor>, and OmniDash's GET /projection/:topic reads the
+      projection API for it. The server now forwards since, limit, order and order_by, nothing else, and still sets
+      only the signed-in tenant. A walk over two served pages through the server reaches both pages and counts 2
+      running. The file fails on omnidash dev c449ab67c329dbd09501c6d424336d29fddcd74f, where the server sent only the
+      tenant, so every next-page read got page 1 again.
+    source: "manual"
+    binds_ac: ["AC2"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm test -- --run tests/server/projection-paging-since.omn25103.test.ts -t projection_paging"
+        cwd: "${OMNI_HOME}/omnidash"
