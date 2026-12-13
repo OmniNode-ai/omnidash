@@ -194,18 +194,19 @@ export async function checkProjectionReachable(): Promise<boolean> {
 // long list with `?since=<next_cursor>`; without these the bridge answered every
 // page with page 1 and the Running figure stayed Not measured. Nothing else in
 // the caller's query is forwarded, and tenantScopedQuery still sets the tenant.
-const PROJECTION_PAGING_PARAMS = ['since', 'limit', 'order', 'order_by'] as const;
-
+// Each name is written as a literal, so no property name comes from the request
+// (CodeQL js/remote-property-injection), and the signed-in tenant is spread last.
 function projectionPagingQuery(query: Record<string, unknown>): Record<string, unknown> {
-  const paging: Record<string, unknown> = {};
-  for (const key of PROJECTION_PAGING_PARAMS) {
-    if (query[key] !== undefined) paging[key] = query[key];
-  }
-  return paging;
+  return {
+    ...(query.since !== undefined ? { since: query.since } : {}),
+    ...(query.limit !== undefined ? { limit: query.limit } : {}),
+    ...(query.order !== undefined ? { order: query.order } : {}),
+    ...(query.order_by !== undefined ? { order_by: query.order_by } : {}),
+  };
 }
 
 async function readProjectionViaHttp(topic: string, query: Record<string, unknown> = {}): Promise<unknown> {
-  return readViaHttp(`/projection/${encodeURIComponent(topic)}`, tenantScopedQuery(projectionPagingQuery(query)));
+  return readViaHttp(`/projection/${encodeURIComponent(topic)}`, { ...projectionPagingQuery(query), ...tenantScopedQuery() });
 }
 
 // Normalize a projection read result to a plain row array. The projection-api
