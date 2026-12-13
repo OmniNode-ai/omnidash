@@ -189,8 +189,23 @@ export async function checkProjectionReachable(): Promise<boolean> {
   }
 }
 
-async function readProjectionViaHttp(topic: string): Promise<unknown> {
-  return readViaHttp(`/projection/${encodeURIComponent(topic)}`, tenantScopedQuery());
+// OMN-25103 AC2: the values the projection API pages a topic by (omnimarket
+// src/omnimarket/projection/api_server.py projection_query). The browser walks a
+// long list with `?since=<next_cursor>`; without these the bridge answered every
+// page with page 1 and the Running figure stayed Not measured. Nothing else in
+// the caller's query is forwarded, and tenantScopedQuery still sets the tenant.
+const PROJECTION_PAGING_PARAMS = ['since', 'limit', 'order', 'order_by'] as const;
+
+function projectionPagingQuery(query: Record<string, unknown>): Record<string, unknown> {
+  const paging: Record<string, unknown> = {};
+  for (const key of PROJECTION_PAGING_PARAMS) {
+    if (query[key] !== undefined) paging[key] = query[key];
+  }
+  return paging;
+}
+
+async function readProjectionViaHttp(topic: string, query: Record<string, unknown> = {}): Promise<unknown> {
+  return readViaHttp(`/projection/${encodeURIComponent(topic)}`, tenantScopedQuery(projectionPagingQuery(query)));
 }
 
 // Normalize a projection read result to a plain row array. The projection-api
@@ -204,7 +219,7 @@ function extractRows(result: unknown): unknown[] {
   return [];
 }
 
-async function readProjection(topic: string): Promise<unknown> {
+async function readProjection(topic: string, query: Record<string, unknown> = {}): Promise<unknown> {
   if (pgReader) {
     return pgReader.readProjection(topic);
   }
@@ -220,7 +235,7 @@ async function readProjection(topic: string): Promise<unknown> {
   }
 
   if (dsConfig.mode === 'http') {
-    return readProjectionViaHttp(topic);
+    return readProjectionViaHttp(topic, query);
   }
 
   if (dsConfig.mode !== 'file') {
@@ -494,7 +509,7 @@ router.get('/projections', async (_req, res) => {
 // projection-topic snapshots; it must not query Postgres directly.
 router.get('/projection/:topic', async (req, res) => {
   try {
-    res.json(await readProjection(req.params.topic));
+    res.json(await readProjection(req.params.topic, req.query));
   } catch (err) {
     // OMN-17188 (CodeQL #10 js/log-injection): the format string here was
     // already constant, but `err` is the taint carrier -- errors raised below
