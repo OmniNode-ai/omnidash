@@ -7,7 +7,6 @@ summary: >-
   AC1 and AC2 of OMN-27474, each bound to the vitest file that carries its falsifier; both files are new on this branch,
   so each check fails at the merge base and passes at the head. AC3 is left unbound: its falsifier includes a read of
   the installed store for the 0.0.4 runs, which was not available to this change.
-delivers: ["AC1", "AC2"]
 is_seam_ticket: false
 interface_change: false
 interfaces_touched: []
