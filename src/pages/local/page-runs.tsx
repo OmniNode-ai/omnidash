@@ -621,7 +621,7 @@ export function RunsTable({ decisions, sessions, now = Date.now(), pageSize = 25
                   </th>
                   {plainHeader('baseline', 'Baseline model', true)}{plainHeader('basis', 'Basis', true)}
                   {sortHeader('duration', 'Duration', 'duration')}
-                  {plainHeader('task', 'Task type', true)}{plainHeader('tokens-completion', 'Tokens to compliance', true)}
+                  {plainHeader('task', 'Task type')}{plainHeader('tokens-completion', 'Tokens to compliance', true)}
                   {plainHeader('tier', 'Route tier', true)}{plainHeader('score', 'Quality score', true)}
                 </tr>
               </thead>
@@ -681,7 +681,7 @@ export function RunsTable({ decisions, sessions, now = Date.now(), pageSize = 25
                   <td data-label="Baseline model" className="local-dashboard-cell-token" data-extra="">{recorded(baselineOf(run))}</td>
                   <td data-label="Basis" data-extra="">{recorded(basis)}</td>
                   <td data-label="Duration" data-num="" title={exactMs(runDurationOf(run))}>{duration(runDurationOf(run))}</td>
-                  <td data-label="Task type" data-extra="">{isMissing(run.task_type) ? recorded(run.task_type) : <span className="local-task-cell"><TaskIcon task={String(run.task_type)} />{taskLabel(run.task_type)}</span>}</td>
+                  <td data-label="Task type">{isMissing(run.task_type) ? recorded(run.task_type) : <span className="local-task-cell"><TaskIcon task={String(run.task_type)} />{taskLabel(run.task_type)}</span>}</td>
                   <td data-label="Tokens to compliance" data-extra="" data-num="" title={tokensTitle(run.tokens_to_compliance)}>{recordedTokens(run.tokens_to_compliance)}</td>
                   <td data-label="Route tier" data-extra="">{tierOf(run)}</td>
                   {/* Item 7: one form for every score, two decimals; the served value is in the title. */}
@@ -903,8 +903,9 @@ export function runModelColumnWidth(runs: readonly Row[]): number {
 }
 /** The dialog's first fact, a failed run's cause, which goes with its status at the dialog's head. */
 const RUN_OUTCOME_FACT = 'outcome-cause';
-const RUN_DEFAULT_COLUMNS = ['identity', 'age', 'run-outcome', 'model', 'tokens', 'cost', 'savings', 'duration'];
-const RUN_EXTRA_COLUMNS = ['backend', 'host', 'baseline', 'basis', 'task', 'tokens-completion', 'tier', 'score'];
+// OMN-26623 AC8 (Jonah, #standups 2026-12-06): the task type is a default column, not an all-fields extra.
+const RUN_DEFAULT_COLUMNS = ['identity', 'age', 'run-outcome', 'model', 'tokens', 'cost', 'savings', 'duration', 'task'];
+const RUN_EXTRA_COLUMNS = ['backend', 'host', 'baseline', 'basis', 'tokens-completion', 'tier', 'score'];
 const RUN_ROUTING_COLUMNS = ['routing-model', 'completion', 'escalated'];
 
 /** What each run table column holds, shown when its header is hovered or focused (keyed by the header's concept). */
