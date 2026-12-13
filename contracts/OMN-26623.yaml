@@ -4,7 +4,7 @@ schema_version: "1.0.0"
 ticket_id: "OMN-26623"
 title: "The local onex dashboard shows delegation quality each week by task type and model"
 summary: >-
-  Acceptance for OMN-26623 in omnidash: the Delegation quality section on the Usage page, last eight ISO weeks, task type and model filters, read from delegation.quality-weekly.v1. It shows first-try pass rate and moves down the chain (figures 1 and 2); the third figure, ended with Claude, is not built, so AC3 is bound to what is built and is not met in full. AC1 and AC2 are proved in omnimarket and are not listed here. The checks serve the recorded row through route-mocked projection responses, not a running dashboard process.
+  Acceptance for OMN-26623 in omnidash: the Delegation quality section on the Usage page, last eight ISO weeks, task type and model filters, read from delegation.quality-weekly.v1. It shows first-try pass rate and moves down the chain (figures 1 and 2); the third figure, ended with Claude, is not built, so AC3 is bound to what is built and is not met in full. AC1 and AC2 are proved in omnimarket and are not listed here. AC8 (added 2026-12-06 under YES OMN-26623-AC8) moves the task type into the Runs page's default columns. The checks serve the recorded row through route-mocked projection responses, not a running dashboard process.
 is_seam_ticket: false
 interface_change: false
 interfaces_touched: []
@@ -19,6 +19,13 @@ requirements:
       - id: "AC4"
         statement: >-
           AC4: no figure, word or colour is written in page code -- falsifier: the dashboard's literal scan with a planted-word positive control finds one
+  - id: "req-omn26623-runs-task-type-default"
+    statement: >-
+      The Runs page names each run's task type in its default columns, without opening the run or turning on Show all fields.
+    acceptance:
+      - id: "AC8"
+        statement: >-
+          AC8: the Runs page shows each run's task type in its default columns, without opening the run or turning on Show all fields; a run with no recorded task type reads "not recorded", never blank -- falsifier: a Playwright check of /runs, served rows of two task types plus one without, fails if the Task type header or any row's value is missing from the default view, or if the runs-columns width check (runs-columns.omn23330) stops passing
 evidence_requirements: []
 emergency_bypass:
   enabled: false
@@ -42,4 +49,13 @@ dod_evidence:
     checks:
       - check_type: "test_passes"
         check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run src/pages/local/delegation-quality.literals.omn26623.test.ts"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn26623-ac8-runs-task-type"
+    description: >-
+      AC8: tests/e2e/runs-task-type-default.omn26623.spec.ts serves three runs (summarization, code_generation, no task type) and fails if the Task type header or a row's value is missing from the default Runs view, or if the run without one does not read Not recorded; red on omnidash dev c449ab67 (the header is not drawn), green on the branch. runs-columns.omn23330.spec.ts runs with it and must still pass.
+    source: "manual"
+    binds_ac: ["AC8"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx playwright test tests/e2e/runs-task-type-default.omn26623.spec.ts tests/e2e/runs-columns.omn23330.spec.ts --project=chromium --workers=1 --retries=0"
         cwd: "${OMNI_HOME}/omnidash"
