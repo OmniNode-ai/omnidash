@@ -77,3 +77,17 @@ dod_evidence:
       - check_type: "test_passes"
         check_value: "npm test -- --run tests/pages/local/overview-running.omn25103.test.tsx -t running_figure_unavailable"
         cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn25103-ws-image-scan"
+    description: >-
+      The OmniDash image that carries the Running figure (AC2) to cloud dev is built by the omninode_infra
+      build-and-push-omnidash-staging workflow. Its Trivy scan fails on any fixed HIGH or CRITICAL finding. Run
+      49020203728 stopped there on ws 8.21.3 (CVE-2026-140009, fixed in 8.23.0). The file
+      tests/ci/ws-patched.omn25103.test.ts checks that every ws copy in package-lock.json resolves to 8.23.0 or later,
+      and that the package.json range starts at 8.23.0 or later. It fails on omnidash dev
+      bce5e93a8952f581873e4322f9f77d1998537ddc, where ws is 8.21.3 with the range ^8.21.0.
+    source: "manual"
+    binds_ac: []
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm test -- --run tests/ci/ws-patched.omn25103.test.ts -t ws_patched_for_image_scan"
+        cwd: "${OMNI_HOME}/omnidash"
