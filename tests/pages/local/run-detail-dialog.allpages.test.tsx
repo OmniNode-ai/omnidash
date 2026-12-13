@@ -43,7 +43,8 @@ describe('OMN-23330: a run row opens a centred dialog with the full run', () => 
     const dialog = screen.getByRole('dialog', { name: 'Selected run' });
     expect(dialog.getAttribute('aria-modal')).toBe('true');
     expect(dialog.textContent).toContain('ab728126-ec55-473c-b544-cd206379fa32');
-    expect(terms(dialog)).toEqual(['Cause', 'Model', 'Tokens in', 'Tokens out', 'Cost', 'Modelled saving', 'Duration']);
+    // OMN-26623 AC8: the task type is a default column, so its field follows Duration.
+    expect(terms(dialog)).toEqual(['Cause', 'Model', 'Tokens in', 'Tokens out', 'Cost', 'Modelled saving', 'Duration', 'Task']);
     for (const [term, value] of [['Model', 'Qwen3.8-27B'], ['Duration', '1.8 s'], ['Tokens in', '604'], ['Tokens out', '102']] as const) {
       expect(within(dialog).getByText(term, { selector: 'dt' }).closest('div')!.textContent, term).toContain(value);
     }
@@ -55,8 +56,8 @@ describe('OMN-23330: a run row opens a centred dialog with the full run', () => 
     fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
     fireEvent.click(screen.getByRole('checkbox', { name: 'Show all run fields' }));
     fireEvent.click(screen.getAllByRole('row').slice(1)[0]!.cells[2]!);
-    expect(terms(screen.getByRole('dialog'))).toEqual(['Cause', 'Model', 'Tokens in', 'Tokens out', 'Cost', 'Modelled saving', 'Duration',
-      'Backend', 'Host', 'Baseline model', 'Basis', 'Task', 'Tokens to compliance', 'Route tier', 'Quality score', 'Required bar']);
+    expect(terms(screen.getByRole('dialog'))).toEqual(['Cause', 'Model', 'Tokens in', 'Tokens out', 'Cost', 'Modelled saving', 'Duration', 'Task',
+      'Backend', 'Host', 'Baseline model', 'Basis', 'Tokens to compliance', 'Route tier', 'Quality score', 'Required bar']);
     fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
     fireEvent.click(screen.getByRole('checkbox', { name: 'Routing columns' }));
     fireEvent.click(screen.getAllByRole('row').slice(1)[0]!.cells[2]!);
@@ -66,7 +67,7 @@ describe('OMN-23330: a run row opens a centred dialog with the full run', () => 
     fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
     fireEvent.click(screen.getByRole('checkbox', { name: 'Show all run fields' }));
     fireEvent.click(screen.getAllByRole('row').slice(1)[0]!.cells[2]!);
-    expect(terms(screen.getByRole('dialog'))).toEqual(['Cause', 'Model', 'Tokens in', 'Tokens out', 'Cost', 'Modelled saving', 'Duration',
+    expect(terms(screen.getByRole('dialog'))).toEqual(['Cause', 'Model', 'Tokens in', 'Tokens out', 'Cost', 'Modelled saving', 'Duration', 'Task',
       'Requested model', 'Finish reason', 'Escalations']);
   });
 
