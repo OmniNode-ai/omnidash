@@ -26,6 +26,13 @@ requirements:
         statement: >-
           AC3 (card logic part): a failed or empty read shows Not measured with the reason, never 0 -- falsifier: npx vitest run -t
           running_figure_unavailable, which fails on dev 8c242112ca302691004579aded22417226c195bc
+  - id: "req-image-scan"
+    statement: "The OmniDash image that carries the Running figure to cloud dev passes the build's security scan."
+    acceptance:
+      - id: "AC8"
+        statement: >-
+          AC8: every ws the app installs, and the ws range in package.json, is 8.23.0 or later -- falsifier: npm test
+          -- --run tests/ci/ws-patched.omn25103.test.ts, which fails on omnidash dev bce5e93a, where ws is 8.21.3
 evidence_requirements:
   - kind: "tests"
     description: "The Running figure tests."
@@ -76,4 +83,18 @@ dod_evidence:
     checks:
       - check_type: "test_passes"
         check_value: "npm test -- --run tests/pages/local/overview-running.omn25103.test.tsx -t running_figure_unavailable"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn25103-ws-image-scan"
+    description: >-
+      The OmniDash image that carries the Running figure (AC2) to cloud dev is built by the omninode_infra
+      build-and-push-omnidash-staging workflow. Its Trivy scan fails on any fixed HIGH or CRITICAL finding. Run
+      49020203728 stopped there on ws 8.21.3 (CVE-2026-140009, fixed in 8.23.0). The file
+      tests/ci/ws-patched.omn25103.test.ts checks that every ws copy in package-lock.json resolves to 8.23.0 or later,
+      and that the package.json range starts at 8.23.0 or later. It fails on omnidash dev
+      bce5e93a8952f581873e4322f9f77d1998537ddc, where ws is 8.21.3 with the range ^8.21.0.
+    source: "manual"
+    binds_ac: ["AC8"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm test -- --run tests/ci/ws-patched.omn25103.test.ts -t ws_patched_for_image_scan"
         cwd: "${OMNI_HOME}/omnidash"
