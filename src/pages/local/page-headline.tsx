@@ -26,6 +26,7 @@ import { TierLegend, useModelColor, useModelIdentityStyle } from '@/components/d
 import { fixed as fmtFixed, localeDate as fmtLocaleDate, localeString as fmtLocaleString } from '@/theme/format';
 import { type Row, asRecord, asRecords, countOf, isMissing, recordedCount, servedBoolean, timeOf, utcDay } from '@/pages/local/page-shared';
 import { NoRunsYet } from '@/pages/local/page-runs';
+import { tileReason } from '@/pages/local/tile-reason';
 // OMN-23330 AC25: this file's fixed inline styles are classes in page-headline.static.css.
 import './page-headline.static.css';
 
@@ -744,33 +745,6 @@ export function headlineHoverLines(componentId: string, row: Row, pctLine: strin
   return lines.filter((line): line is string => line !== null);
 }
 
-/**
- * OMN-27474 AC2: the one sentence a Saved or Measured tile gives when it has no figure, naming the input the served row
- * lacks. Read from the row's own run classes (runs_total, runs_measured, runs_unknown_spend, runs_unknown_tokens);
- * null when the tile has a figure or the row serves no class to name.
- */
-export function tileReason(componentId: string, row: Row): string | null {
-  const num = (value: unknown) => (isMissing(value) || !Number.isFinite(Number(value)) ? null : Number(value));
-  const runs = (n: number) => `${formatFullCount(String(n))} ${n === 1 ? 'run' : 'runs'}`;
-  const unknownSpend = num(row.runs_unknown_spend);
-  const unknownTokens = num(row.runs_unknown_tokens);
-  const price = isMissing(row.pricing_manifest_version) ? 'the pricing manifest' : `pricing ${pricingLabel(row.pricing_manifest_version)}`;
-  if (componentId === 'overview-savings') {
-    if (!isMissing(row.savings_usd)) return null;
-    if (unknownSpend !== null && unknownSpend > 0) return `Saved is not measured: ${runs(unknownSpend)} used a model with no price in ${price}.`;
-    if (unknownTokens !== null && unknownTokens > 0) return `Saved is not measured: ${runs(unknownTokens)} recorded no token counts to price.`;
-    return 'Saved is not measured: the metering summary served no savings figure for this window.';
-  }
-  if (componentId === 'overview-measured') {
-    const measured = num(row.runs_measured);
-    if (measured === null || measured > 0) return null;
-    if (unknownSpend !== null && unknownSpend > 0) return `No run is measured: ${runs(unknownSpend)} has no spend because its model has no price.`;
-    if (unknownTokens !== null && unknownTokens > 0) return `No run is measured: ${runs(unknownTokens)} recorded no token counts.`;
-    return null;
-  }
-  return null;
-}
-
 export function MeteringTotalCard({ component, config, rows, window = 'all', now }: {
   component: LocalPageDocument['components'][number];
   config: MetricCardConfig;
@@ -831,7 +805,7 @@ export function MeteringTotalCard({ component, config, rows, window = 'all', now
       ...binding, required_fields: binding.required_fields?.filter(field => field !== pctField) })) };
     return <>
       <MetricCard component={figureComponent} config={config} row={row} caption={null}
-        basisExtra={(() => { const reason = tileReason(component.component_id, row); return reason && <p className="local-dashboard-caption" data-testid="tile-reason">{reason}</p>; })()} figureDetail={(() => {
+        basisExtra={(() => { const reason = tileReason(component.component_id, row, !isMissing(row[config.metric_key])); return reason && <p className="local-dashboard-caption" data-testid="tile-reason">{reason}</p>; })()} figureDetail={(() => {
         const values = periodValues(rows, window, config.metric_key, row);
         return values.now === null ? [] : figureDetailLines(config.format === 'currency' ? 'money' : 'count', values.now, values.before, values.days);
       })()} />
