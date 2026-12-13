@@ -52,7 +52,7 @@ dod_evidence:
         cwd: "${OMNI_HOME}/omnidash"
   - id: "dod-omn26623-ac8-runs-task-type"
     description: >-
-      AC8: tests/e2e/runs-task-type-default.omn26623.spec.ts serves three runs (summarization, code_generation, no task type) and fails if the Task type header or a row's value is missing from the default Runs view, or if the run without one does not read Not recorded; red on omnidash dev c449ab67 (the header is not drawn), green on the branch. runs-columns.omn23330.spec.ts runs with it and must still pass.
+      AC8: tests/e2e/runs-task-type-default.omn26623.spec.ts serves three runs (summarization, code_generation, no task type) and fails if the Task type header or a row's own label is missing from the default Runs view at 1440px, or from the row cards at a 390px phone width, or if the run without one does not read Not recorded; red on omnidash dev c449ab67 (the header is not drawn), green on the branch. runs-columns.omn23330.spec.ts runs with it and must still pass.
     source: "manual"
     binds_ac: ["AC8"]
     checks:
