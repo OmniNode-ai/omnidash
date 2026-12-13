@@ -209,18 +209,24 @@ dod_evidence:
     description: >-
       AC7: the fix landed in omnibase_infra as omnibase_infra#6429 (merge 988ff06db42c4288e52f41a81101382cda21830e, carried
       by OMN-27501, split from this ticket on 2026-12-13 so this ticket's only contract stays in omnidash). The check
-      reads omnibase_infra at that merge: the AC7 test file exists there, and none of the three lists (the evidence
-      sweep's CONTRACT_REPOS, the probe-hygiene list, scripts/pull-all.sh) names omnidash-v2. Control: at dev
-      608ec0c27f2177919a3ecde7c3dae32020d0bc96, before the merge, the same read finds omnidash-v2 in all three, so the
-      check fails there.
+      reads omnibase_infra dev through the GitHub API, so it fails again if the old name comes back: the AC7 test file
+      must exist, every list must be readable and not empty, and none of the three lists (the evidence sweep's
+      CONTRACT_REPOS, the probe-hygiene list, scripts/pull-all.sh) may name omnidash-v2. Recorded runs, 2026-12-13: it
+      passes with the ref set to the merge 988ff06d, and fails with the ref set to dev
+      608ec0c27f2177919a3ecde7c3dae32020d0bc96 before it, with a missing test file and with a missing list file.
     source: "manual"
     binds_ac: ["AC7"]
     checks:
       - check_type: "command"
         check_value: |-
-          gh api 'repos/OmniNode-ai/omnibase_infra/contents/tests/ci/test_contract_repo_lists_name_each_repo_once_omn26665.py?ref=988ff06db42c4288e52f41a81101382cda21830e' --jq .sha
+          set -e
+          ref=dev
+          gh api "repos/OmniNode-ai/omnibase_infra/contents/tests/ci/test_contract_repo_lists_name_each_repo_once_omn26665.py?ref=$ref" --jq .sha || exit 1
           for f in .github/workflows/evidence-autoclose-sweep.yml .github/workflows/in-progress-probe-hygiene.yml scripts/pull-all.sh; do
-            n=$(gh api "repos/OmniNode-ai/omnibase_infra/contents/$f?ref=988ff06db42c4288e52f41a81101382cda21830e" --jq .content | base64 -d | grep -c 'omnidash-v2' || true)
+            body=$(gh api "repos/OmniNode-ai/omnibase_infra/contents/$f?ref=$ref" --jq .content) || exit 1
+            text=$(printf '%s' "$body" | base64 -d) || exit 1
+            test -n "$text" || { echo "$f read empty"; exit 1; }
+            n=$(printf '%s\n' "$text" | grep -c 'omnidash-v2' || true)
             echo "$f names omnidash-v2 $n times"
             test "$n" = 0 || exit 1
           done
