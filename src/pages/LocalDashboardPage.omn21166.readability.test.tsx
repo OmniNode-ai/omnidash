@@ -60,10 +60,10 @@ describe.each([
     expect(cell.querySelector('time')).toBeNull();
   });
 
-  it('R5: a long run id shows its head and tail; the link keeps the whole id', () => {
+  it('R5: a long run id shows its head and its last 8 characters (OMN-27474: runs minted together share a head); the link keeps the whole id', () => {
     render(<Table now={NOW} decisions={[decision(RUN_ID, SERVED_TIME)]} sessions={[]} />);
     const link = within(cellUnder('Run')).getByRole('link');
-    expect(link.textContent).toBe('8cf667d9…4412');
+    expect(link.textContent).toBe('8cf6…647c4412');
     expect(link.getAttribute('title')).toBe(RUN_ID);
     expect(link.getAttribute('href')).toContain(`correlation_id=${RUN_ID}`);
   });

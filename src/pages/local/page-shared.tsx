@@ -273,6 +273,16 @@ export interface RunViewProps {
   now?: number;
 }
 
+const UUID_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/**
+ * OMN-27474 AC3: a run id shortened for a table. A UUID keeps its first 4 and last 8 characters: the leading characters
+ * of a time-ordered UUID are its timestamp, shared by runs minted close together, so the tail is what tells runs apart.
+ * Any other id keeps the shared shortening.
+ */
+export function shortRunId(id: string): string {
+  return UUID_ID.test(id) ? `${id.slice(0, 4)}…${id.slice(-8)}` : shortId(id);
+}
+
 /**
  * WF-3: a run's id as the way into its path on Workflow, wherever the run is named. A run with no recorded id has
  * nothing to open, so it reads Not recorded and is not a link.
@@ -282,7 +292,7 @@ export function RunRef({ id, short = false }: { id: unknown; short?: boolean }) 
   const hrefFor = useWorkflowHref();
   // `short` (OMN-21166 R-A): a run table shows a long id's head and tail; the link target and title keep the whole id.
   return typeof id === 'string' && id !== ''
-    ? <Link className="ds-run-link" href={hrefFor(id)} title={id} aria-label={short ? id : undefined}>{short ? shortId(id) : id}</Link>
+    ? <Link className="ds-run-link" href={hrefFor(id)} title={id} aria-label={short ? id : undefined}>{short ? shortRunId(id) : id}</Link>
     : <>{recorded(id)}</>;
 }
 
