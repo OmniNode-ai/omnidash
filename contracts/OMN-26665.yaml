@@ -71,6 +71,13 @@ requirements:
           server/__tests__/lifecycle.omn26665.test.ts, and the case named AC6 in
           tests/pages/LocalDashboardPage.omn26665.reconnecting.test.tsx; the hosted tests prove the mechanisms, not the live
           figures, which stay a note in the pull request
+      - id: "AC7"
+        statement: >-
+          the evidence sweep and the other repository lists in omnibase_infra name each repository once, so the sweep
+          finds this ticket's contract in one product repository -- falsifier:
+          tests/ci/test_contract_repo_lists_name_each_repo_once_omn26665.py in omnibase_infra fails when two names in one
+          list resolve to the same repository (it fails today on omnidash and omnidash-v2, which GitHub serves as one
+          repository)
 evidence_requirements: []
 emergency_bypass:
   enabled: false
@@ -198,3 +205,22 @@ dod_evidence:
           print("rollout: longest not-ready stretch %.1f s over %.0f s" % (longest, watch))
           '
         cwd: "."
+  - id: "dod-omn26665-ac7-repo-lists-once"
+    description: >-
+      AC7: the fix landed in omnibase_infra as omnibase_infra#6429 (merge 988ff06db42c4288e52f41a81101382cda21830e, carried
+      by OMN-27501, split from this ticket on 2026-12-13 so this ticket's only contract stays in omnidash). The check
+      reads omnibase_infra at that merge: the AC7 test file exists there, and none of the three lists (the evidence
+      sweep's CONTRACT_REPOS, the probe-hygiene list, scripts/pull-all.sh) names omnidash-v2. Control: at dev
+      608ec0c27f2177919a3ecde7c3dae32020d0bc96, before the merge, the same read finds omnidash-v2 in all three, so the
+      check fails there.
+    source: "manual"
+    binds_ac: ["AC7"]
+    checks:
+      - check_type: "command"
+        check_value: |-
+          gh api 'repos/OmniNode-ai/omnibase_infra/contents/tests/ci/test_contract_repo_lists_name_each_repo_once_omn26665.py?ref=988ff06db42c4288e52f41a81101382cda21830e' --jq .sha
+          for f in .github/workflows/evidence-autoclose-sweep.yml .github/workflows/in-progress-probe-hygiene.yml scripts/pull-all.sh; do
+            n=$(gh api "repos/OmniNode-ai/omnibase_infra/contents/$f?ref=988ff06db42c4288e52f41a81101382cda21830e" --jq .content | base64 -d | grep -c 'omnidash-v2' || true)
+            echo "$f names omnidash-v2 $n times"
+            test "$n" = 0 || exit 1
+          done
