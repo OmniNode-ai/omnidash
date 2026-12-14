@@ -41,6 +41,19 @@ dod_evidence:
       - check_type: "test_passes"
         check_value: "npm ci --prefer-offline --no-audit --no-fund && npx playwright test tests/e2e/delegation-quality-weekly.omn26623.spec.ts -g delegation_quality_weekly --project=chromium --workers=1 --retries=0"
         cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn26623-ac3-not-measured"
+    description: >-
+      AC3 as amended 2026-12-14 (Jonah's option 1): the third figure, ended with Claude, moves to OMN-26690 and the
+      Usage page shows it as Not measured in every week, never a number. D6 in delegation-quality.omn26623.test.tsx
+      fails if the Ended with Claude column is missing or any week's cell reads other than Not measured, unfiltered,
+      under a task type filter or under a model filter; the e2e check fails if the Usage page lacks the column or any of
+      the eight weeks reads other than Not measured. Both red on omnidash dev d24030395f3b (no column), green on the branch.
+    source: "manual"
+    binds_ac: ["AC3"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run src/pages/local/delegation-quality.omn26623.test.tsx -t D6 && npx playwright test tests/e2e/delegation-quality-weekly.omn26623.spec.ts -g 'ended with Claude' --project=chromium --workers=1 --retries=0"
+        cwd: "${OMNI_HOME}/omnidash"
   - id: "dod-omn26623-ac4-literals"
     description: >-
       AC4 for the new section: the word and colour scan of src/pages/local/delegation-quality.tsx finds none, with planted word, read-attribute, string and colour controls that it must find, and the existing figure scan of every page file reads the new file too. The existing figure scan of every page file passes at the merge base, so it is not bound here and still runs in the test suite.
