@@ -497,10 +497,27 @@ router.get('/api/swarm-runs', async (_req, res) => {
 // Forwarded, never synthesised: the bridge holds no opinion about which
 // exposures are scoped. A second copy of that fact here is the duplication the
 // client-side gate deliberately refuses to carry.
+//
+// OMN-27016 A9: the one field the bridge does set is `tenant`, the tenant this
+// response is served for. The browser sends a tenant-scoped read only when it
+// knows the tenant (src/data-source/projection-tenant.ts resolveTenantFor), and
+// a hosted build carries none, so without it every scoped panel refused itself
+// with "Tenant not configured" while the reads below were already scoped. It is
+// always the signed-in tenant: any tenant the upstream catalogue or the request
+// names is replaced, and with no signed-in tenant the catalogue is refused before
+// the projection API is called. Declaring it widens nothing; every scoped read
+// still has its tenant set by tenantScopedQuery.
 router.get('/projections', async (_req, res) => {
   try {
-    res.json(await readViaHttp('/projections'));
+    const tenant = getActiveTenantId();
+    if (!tenant) throw new TenantContextMissingError();
+    const catalogue = await readViaHttp('/projections');
+    if (catalogue === null || typeof catalogue !== 'object' || Array.isArray(catalogue)) {
+      throw new Error('exposure catalogue is not an object');
+    }
+    res.json({ ...(catalogue as Record<string, unknown>), tenant });
   } catch (err) {
+    if (refuseWithoutTenant(err, res)) return;
     console.error('[routes] /projections error:', describeError(err));
     res.status(502).json({ error: 'exposure catalogue read failed' });
   }
