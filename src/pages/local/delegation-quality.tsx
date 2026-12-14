@@ -4,6 +4,9 @@
  * filterable by task type and model, read from delegation.quality-weekly.v1.
  * Every word comes from delegation-quality.config.json and every look from the
  * design system; a week with no runs reads copy.no_runs, never 0%.
+ * The third figure, ended with Claude, is not measured yet: no run is stored as returned
+ * to Claude until OMN-26690 lands, so it reads copy.not_measured, never a number (Jonah,
+ * 2026-12-14 on OMN-26623).
  */
 import { useMemo, useState } from 'react';
 import { DataTable, Dropdown } from '@/theme/design-system/components';
@@ -132,6 +135,7 @@ export function DelegationQualitySection({
             <th scope="col">{words.runs_header}</th>
             <th scope="col">{words.first_try_header}</th>
             <th scope="col">{words.moved_header}</th>
+            <th scope="col">{words.claude_header}</th>
           </tr>
         </thead>
         <tbody>
@@ -145,6 +149,7 @@ export function DelegationQualitySection({
               <td data-figure="moved">
                 {figure.movedRate === null ? words.no_runs : formatShare(figure.movedRate)}
               </td>
+              <td data-figure="returned">{words.not_measured}</td>
             </tr>
           ))}
         </tbody>

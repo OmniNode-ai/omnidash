@@ -9,5 +9,7 @@
   "first_try_header": "First-try pass rate",
   "moved_header": "Moved down the chain",
   "no_runs": "no runs",
-  "table_label": "Delegation quality by week"
+  "table_label": "Delegation quality by week",
+  "claude_header": "Ended with Claude",
+  "not_measured": "Not measured"
 }

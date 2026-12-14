@@ -4,7 +4,7 @@ schema_version: "1.0.0"
 ticket_id: "OMN-26623"
 title: "The local onex dashboard shows delegation quality each week by task type and model"
 summary: >-
-  Acceptance for OMN-26623 in omnidash: the Delegation quality section on the Usage page, last eight ISO weeks, task type and model filters, read from delegation.quality-weekly.v1. It shows first-try pass rate and moves down the chain (figures 1 and 2); the third figure, ended with Claude, is not built, so AC3 is bound to what is built and is not met in full. AC1 and AC2 are proved in omnimarket and are not listed here. AC8 (added 2026-12-06 under YES OMN-26623-AC8) moves the task type into the Runs page's default columns. The checks serve the recorded row through route-mocked projection responses, not a running dashboard process.
+  Acceptance for OMN-26623 in omnidash: the Delegation quality section on the Usage page, last eight ISO weeks, task type and model filters, read from delegation.quality-weekly.v1. It shows first-try pass rate and moves down the chain (figures 1 and 2); the third figure, ended with Claude, moves to OMN-26690 (Jonah, 2026-12-14 on OMN-26623) and reads Not measured in every week until that lands, never a number. AC1 and AC2 are proved in omnimarket and are not listed here. AC8 (added 2026-12-06 under YES OMN-26623-AC8) moves the task type into the Runs page's default columns. The checks serve the recorded row through route-mocked projection responses, not a running dashboard process.
 is_seam_ticket: false
 interface_change: false
 interfaces_touched: []

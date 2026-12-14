@@ -5,6 +5,8 @@
  * D3 a filter changes nothing;
  * D4 the page shows other than the last copy.weeks ISO weeks, newest first, or a year boundary week is wrong;
  * D5 a word on the section does not come from the copy.
+ * D6 the third figure, ended with Claude, is missing, or shows a number or a share before it is measured
+ *    (Jonah, 2026-12-14 on OMN-26623: it moves to OMN-26690 and reads "not measured" until that lands).
  */
 
 import { afterEach, describe, expect, it } from 'vitest';
@@ -14,6 +16,7 @@ import { formatDashboardCount, formatShare } from '@/theme/format';
 import recorded from '../../../tests/fixtures/omn26623/quality-weekly.recorded.json';
 import copy from './delegation-quality.config.json';
 import { DelegationQualitySection, isoWeekOf, type QualityCell } from './delegation-quality';
+import { modelOrUnknown } from './page-shared';
 
 afterEach(cleanup);
 
@@ -65,6 +68,22 @@ function choose(label: string, option: string) {
 }
 
 describe('OMN-26623 delegation-quality section', () => {
+  it("D6 'ended with Claude reads not measured in every week and under every filter, never a figure'", () => {
+    render(<DelegationQualitySection rows={ROWS} now={NOW} />);
+    expect(screen.getByRole('columnheader', { name: copy.claude_header })).toBeTruthy();
+    const check = () => {
+      for (const week of WEEKS) expect(figure(week, 'returned')).toBe(copy.not_measured);
+    };
+    check();
+    const taskType = CELLS.find((cell) => cell.task_type)?.task_type as string;
+    choose(copy.task_type_label, taskType);
+    check();
+    const model = CELLS.find((cell) => cell.model_id)?.model_id as string;
+    choose(copy.task_type_label, copy.all_option);
+    choose(copy.model_label, modelOrUnknown(model));
+    check();
+  });
+
   it("D4 'shows the last eight ISO weeks, newest first'", () => {
     const { container } = render(<DelegationQualitySection rows={ROWS} now={NOW} />);
     const rows = Array.from(container.querySelectorAll('tbody tr'));
