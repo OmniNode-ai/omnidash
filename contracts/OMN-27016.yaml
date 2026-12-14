@@ -9,7 +9,10 @@ summary: >-
   projection API. AC2's server half (no dashboard route opens a database connection in http mode) is bound to the
   vitest file that boots the server with a resolving database URL. Both files are new on this branch, so each check
   fails at the merge base (no test file found) and passes at the head. AC2's deployment half (the onex-dev OmniDash
-  overlay), AC3 (the dashboard role) and AC4 (two tenants on dev.dash.omninode.ai) are outside this repository.
+  overlay) and AC3 (the dashboard role) are outside this repository. AC4 (two tenants on dev.dash.omninode.ai) is
+  proved end to end by an omniweb walk; its omnidash half (spec revision 7, A9) is that the hosted page is told the
+  signed-in tenant, so its scoped panels render that tenant's data instead of "Tenant not configured", and it is bound
+  to the vitest file that carries that falsifier.
 is_seam_ticket: false
 interface_change: false
 interfaces_touched: []
@@ -31,6 +34,14 @@ requirements:
           in http mode no dashboard route opens a database connection, even with a database URL that resolves --
           falsifier: server/__tests__/http-mode-no-database.test.ts boots the server in http mode with DATABASE_URL set
           and fails on any pg pool, client or connect; its positive control sees a pool built in postgres mode
+      - id: "AC4"
+        statement: >-
+          the hosted dashboard's exposure catalogue (GET /projections) declares the signed-in tenant, so the page sends
+          that tenant's scoped reads instead of refusing them as "Tenant not configured"; a tenant named by the upstream
+          catalogue or the request never replaces it, and with no signed-in tenant the catalogue is refused before the
+          projection API is called -- falsifier: tests/server/projections-tenant.omn27016.test.ts fails if a signed-in
+          customer's catalogue declares no tenant or another tenant, if two customers' catalogues cross, or if a
+          request with no signed-in tenant is answered or reaches the projection API
 evidence_requirements: []
 emergency_bypass:
   enabled: false
@@ -58,4 +69,16 @@ dod_evidence:
     checks:
       - check_type: "test_passes"
         check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run server/__tests__/http-mode-no-database.test.ts"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn27016-ac4-projections-declare-signed-in-tenant"
+    description: >-
+      AC4, omnidash half (spec revision 7, A9): nine cases through the real auth boundary: the catalogue declares the
+      token's tenant, the topics list is unchanged, an upstream or request-named tenant never wins, two customers'
+      catalogues each declare their own tenant, the browser-session path, a signed-out request (401) and a token
+      without tenant_id (403) never reach the projection API, and with no signed-in tenant the catalogue is refused.
+    source: "manual"
+    binds_ac: ["AC4"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/server/projections-tenant.omn27016.test.ts"
         cwd: "${OMNI_HOME}/omnidash"
