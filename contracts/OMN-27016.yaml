@@ -70,7 +70,7 @@ dod_evidence:
       - check_type: "test_passes"
         check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run server/__tests__/http-mode-no-database.test.ts"
         cwd: "${OMNI_HOME}/omnidash"
-  - id: "dod-omn27016-ac4-projections-declare-signed-in-tenant"
+  - id: "dod-omn27016-ac4-projections-tenant"
     description: >-
       AC4, omnidash half (spec revision 7, A9): nine cases through the real auth boundary: the catalogue declares the
       token's tenant, the topics list is unchanged, an upstream or request-named tenant never wins, two customers'
