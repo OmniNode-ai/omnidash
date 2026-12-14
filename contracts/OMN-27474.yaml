@@ -4,9 +4,10 @@ schema_version: "1.0.0"
 ticket_id: "OMN-27474"
 title: "The local dashboard's run count, saved and measured figures and correlation ids agree with its own runs"
 summary: >-
-  AC1 and AC2 of OMN-27474, each bound to the vitest file that carries its falsifier; both files are new on this branch,
-  so each check fails at the merge base and passes at the head. AC3 is left unbound: its falsifier includes a read of
-  the installed store for the 0.0.4 runs, which was not available to this change.
+  AC1, AC2 and AC3 of OMN-27474, each bound to the vitest file that carries its falsifier; all three files are new on
+  this branch, so each check fails at the merge base and passes at the head. AC3's falsifier also names a read of the
+  installed store for the 0.0.4 runs recorded on the ticket; that read needs the tester's installed store, which is not
+  on any lab host or this Mac, so the bound check is the vitest half and the store read stays open on the ticket.
 is_seam_ticket: false
 interface_change: false
 interfaces_touched: []
@@ -23,6 +24,12 @@ requirements:
       - id: "AC2"
         statement: >-
           AC2: for runs answered by a local or free model the Saved and Measured tiles show a figure, and for an unpriced paid model they show a one-sentence reason naming the missing input, never an empty tile -- falsifier: a vitest over a fixture with one local run and one unpriced paid run asserting the tile text for each, with the current empty tile as the failing case
+  - id: "req-omn27474-ids"
+    statement: "Runs with different correlation ids show different ids on the Runs page, in run details and in the JSON export."
+    acceptance:
+      - id: "AC3"
+        statement: >-
+          AC3: two runs with different correlation ids show two different ids on the Runs page, in run details and in the JSON export -- falsifier: a vitest with two fixture runs asserting the rendered and exported ids differ, plus a read of the installed store for the 0.0.4 runs recorded on the ticket to settle whether the stored values are distinct
 evidence_requirements: []
 emergency_bypass:
   enabled: false
@@ -44,4 +51,12 @@ dod_evidence:
     checks:
       - check_type: "test_passes"
         check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run src/pages/local/omn27474.tiles.test.tsx"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn27474-ac3-ids"
+    description: "AC3: two runs minted together keep two different short ids on the Runs page, the whole id in run details, and two distinct ids in the JSON export."
+    source: "manual"
+    binds_ac: ["AC3"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run src/pages/local/omn27474.correlation-ids.test.tsx"
         cwd: "${OMNI_HOME}/omnidash"
