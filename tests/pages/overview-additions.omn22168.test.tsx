@@ -43,7 +43,7 @@ describe('status strip', () => {
     expect(strip.getAttribute('data-state')).toBe('running');
     expect(strip.textContent).toContain('Runtime running');
     expect(strip.textContent).toContain('Last run 3 min ago');
-    expect(strip.textContent).toContain('2,484 runs');
+    expect(strip.textContent).toContain('metering summary counts 2,484');
     expect(strip.textContent).toContain('Median run 9.0 s');
     expect(strip.textContent).not.toContain('latest');
   });

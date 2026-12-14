@@ -26,6 +26,7 @@ import { TierLegend, useModelColor, useModelIdentityStyle } from '@/components/d
 import { fixed as fmtFixed, localeDate as fmtLocaleDate, localeString as fmtLocaleString } from '@/theme/format';
 import { type Row, asRecord, asRecords, countOf, isMissing, recordedCount, servedBoolean, timeOf, utcDay } from '@/pages/local/page-shared';
 import { NoRunsYet } from '@/pages/local/page-runs';
+import { tileReason } from '@/pages/local/tile-reason';
 // OMN-23330 AC25: this file's fixed inline styles are classes in page-headline.static.css.
 import './page-headline.static.css';
 
@@ -803,7 +804,8 @@ export function MeteringTotalCard({ component, config, rows, window = 'all', now
     const figureComponent = { ...component, data_bindings: component.data_bindings?.map(binding => ({
       ...binding, required_fields: binding.required_fields?.filter(field => field !== pctField) })) };
     return <>
-      <MetricCard component={figureComponent} config={config} row={row} caption={null} figureDetail={(() => {
+      <MetricCard component={figureComponent} config={config} row={row} caption={null}
+        basisExtra={(() => { const reason = tileReason(component.component_id, row, !isMissing(row[config.metric_key])); return reason && <p className="local-dashboard-caption" data-testid="tile-reason">{reason}</p>; })()} figureDetail={(() => {
         const values = periodValues(rows, window, config.metric_key, row);
         return values.now === null ? [] : figureDetailLines(config.format === 'currency' ? 'money' : 'count', values.now, values.before, values.days);
       })()} />
