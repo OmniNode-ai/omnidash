@@ -22,6 +22,9 @@ requirements:
   - id: "req-omn26623-runs-task-type-default"
     statement: >-
       The Runs page names each run's task type in its default columns, without opening the run or turning on Show all fields.
+      As amended on the ticket 2026-12-14, the default columns read Run, Time, Task type, Status, Model, Duration, Tokens,
+      Cost, Saving, and Show all run fields puts each extra column beside the one it belongs with
+      (dod-omn26623-ac8-runs-order).
     acceptance:
       - id: "AC8"
         statement: >-
