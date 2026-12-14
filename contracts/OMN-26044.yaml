@@ -1,0 +1,27 @@
+# SPDX-FileCopyrightText: 2026 OmniNode.ai Inc.
+# SPDX-License-Identifier: MIT
+schema_version: "1.0.0"
+ticket_id: "OMN-26044"
+title: "The Running and Done figures on the dashboard show or hide by one store setting"
+summary: >-
+  Operator ruling 2026-12-14T19:09:29Z: Running and Done on the hosted dashboard is a toggle. This change reads one store
+  setting live through the server, defaults it off for a hosted customer account and on for the local dashboard, and
+  draws neither figure when it is off. The ticket's own criteria AC1 to AC8 concern the customer install line and sign-in,
+  which this change does not prove, so none is bound and none is delivered.
+is_seam_ticket: false
+interface_change: false
+interfaces_touched: []
+requirements: []
+evidence_requirements: []
+emergency_bypass:
+  enabled: false
+  justification: ""
+  follow_up_ticket_id: ""
+dod_evidence:
+  - id: "dod-omn26044-work-figures-toggle"
+    description: "With the setting off the Running and Done chips are absent and the page renders with no console error; on, both render; hosted defaults off, local on."
+    source: "manual"
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run src/pages/LocalDashboardPage.omn26044.work-figures.test.tsx server/__tests__/work-figures-setting.test.ts src/services/work-figures-setting.test.ts"
+        cwd: "${OMNI_HOME}/omnidash"

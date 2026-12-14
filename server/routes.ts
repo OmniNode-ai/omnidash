@@ -6,7 +6,8 @@ import { readFile, readdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { PostgresProjectionReader } from './postgres-projection-reader.js';
-import { loadDataSourceConfig } from './data-source-contract.js';
+import { loadDataSourceConfig, loadAuthConfig } from './data-source-contract.js';
+import { readStoreSetting, resolveWorkFiguresVisible } from './work-figures-setting.js';
 import {
   invokeRuntimeCommand,
   RuntimeEdgeError,
@@ -605,6 +606,12 @@ function resolveState(value: string | null, name: string): 'on' | 'off' | 'migra
 function isFeatureFlag(name: string): boolean {
   return FLAG_PREFIXES.some((p) => name.startsWith(p));
 }
+
+// OMN-26044: the Running and Done figures' one store setting, read live; hosted (tenant auth required) defaults off.
+router.get('/api/settings/work-figures', async (_req, res) => {
+  const hosted = (process.env.OMNIDASH_TENANT_AUTH_MODE ?? loadAuthConfig().tenantMode) === 'required';
+  res.json({ visible: await resolveWorkFiguresVisible(hosted, (name) => readStoreSetting(name)) });
+});
 
 router.get('/api/settings/feature-flags', (_req, res) => {
   const env = process.env;

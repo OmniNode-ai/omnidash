@@ -281,6 +281,26 @@ describe('server projection routes — OMNIDASH_DATA_SOURCE=sqlite (reader retir
   });
 });
 
+// OMN-26044: the work figures setting route — default on locally, off on a hosted (tenant auth required) dashboard.
+describe('GET /api/settings/work-figures', () => {
+  afterEach(() => { delete process.env.OMNIDASH_TENANT_AUTH_MODE; });
+
+  it('is visible by default on the local dashboard when the store is unreadable', async () => {
+    const routes = await loadRoutes();
+    const res = await request(buildApp(routes)).get('/api/settings/work-figures');
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ visible: true });
+  });
+
+  it('is hidden by default for a hosted customer account', async () => {
+    process.env.OMNIDASH_TENANT_AUTH_MODE = 'required';
+    const routes = await loadRoutes();
+    const res = await request(buildApp(routes)).get('/api/settings/work-figures');
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ visible: false });
+  });
+});
+
 // OMN-7571: Feature flag dashboard — GET /api/settings/feature-flags
 describe('GET /api/settings/feature-flags', () => {
   beforeEach(() => {

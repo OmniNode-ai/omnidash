@@ -15,6 +15,7 @@ import { createSnapshotSource } from '@/data-source';
 import { fetchExposureCensus } from '@/data-source/exposure-census';
 import { resolveEffectiveDataSource } from '@/data-source/data-source-override';
 import { resolveConfiguredTenant } from '@/data-source/projection-tenant';
+import { readWorkFiguresVisible } from '@/services/work-figures-setting';
 import { latestServedRead, publishLocalPageRead, requestLocalPageRefresh, subscribeLocalPageRefresh } from '@/services/local-page-refresh';
 import { PAGE_PATHS, rememberOverviewWindow } from '@/navigation/page-routes';
 import { readWorkflowRunId, writeWorkflowRunId } from '@/navigation/workflow-url-state';
@@ -87,6 +88,15 @@ export function LocalDashboardPage({ pageName, syncUrl = false, navigationCache,
     publishLocalPageRead(destination, servedRead, readSource);
     return () => publishLocalPageRead(null, null, readSource);
   }, [destination, servedRead, readSource]);
+  // OMN-26044: the Running and Done figures show or hide by one store setting, read through the server. Until it answers,
+  // and when it cannot be read, the default holds: off on a hosted customer account (a tenant is configured), on locally.
+  const [workFigures, setWorkFigures] = useState<boolean>(() => resolveConfiguredTenant() === null);
+  useEffect(() => {
+    if (pageName !== 'overview') return;
+    let live = true;
+    void readWorkFiguresVisible().then(visible => { if (live && visible !== null) setWorkFigures(visible); });
+    return () => { live = false; };
+  }, [pageName]);
   const [error, setError] = useState<string | null>(null);
   const [refreshError, setRefreshError] = useState<string | null>(null);
   // OMN-19998: the Runs page's Load more — one page of older runs per press. A press in flight ignores presses, and a
@@ -555,10 +565,10 @@ export function LocalDashboardPage({ pageName, syncUrl = false, navigationCache,
             routingFailed={Boolean(usage && snapshots.find(snapshot => snapshot.topic === usage.data_bindings?.[0]?.projection_topic)?.failure)} />
           {/* OMN-25104 AC10: the work figures, beside the run facts but outside their live region, so a refresh does not
               announce them again. They read no day rows, so the time window never changes them. */}
-          <WorkFigures>
+          {workFigures && <WorkFigures>
             {renderWorkFigure('overview-done')}
             {renderWorkFigure('overview-running')}
-          </WorkFigures>
+          </WorkFigures>}
           </div>;
         })()}
       </header>}
