@@ -34,7 +34,7 @@ emergency_bypass:
 dod_evidence:
   - id: "dod-omn26623-ac3-chrome"
     description: >-
-      AC3 for figures 1 and 2: tests/e2e/delegation-quality-weekly.omn26623.spec.ts serves the row omnimarket's exposure produced for 58 recorded runs and fails if a figure on the Usage page differs from that row's cells for the week and filter, if a week with no runs reads other than no runs, or if a task type or model filter changes nothing; 4 passed on the branch, 4 failed on a build without the panel; figure 3 is not built.
+      AC3 for figures 1 and 2: tests/e2e/delegation-quality-weekly.omn26623.spec.ts serves the row omnimarket's exposure produced for 58 recorded runs and fails if a figure on the Usage page differs from that row's cells for the week and filter, if a week with no runs reads other than no runs, or if a task type or model filter changes nothing; 4 passed on the branch, 4 failed on a build without the panel. Since AC3 was amended on 2026-12-14 the same filter also runs a fifth test, which checks that the third figure, ended with Claude, reads Not measured in every week (OMN-26690 builds the figure).
     source: "manual"
     binds_ac: ["AC3"]
     checks:
@@ -52,7 +52,7 @@ dod_evidence:
     binds_ac: ["AC3"]
     checks:
       - check_type: "test_passes"
-        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run src/pages/local/delegation-quality.omn26623.test.tsx -t D6 && npx playwright test tests/e2e/delegation-quality-weekly.omn26623.spec.ts -g 'ended with Claude' --project=chromium --workers=1 --retries=0"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run src/pages/local/delegation-quality.omn26623.test.tsx && npx playwright test tests/e2e/delegation-quality-weekly.omn26623.spec.ts -g 'ended with Claude' --project=chromium --workers=1 --retries=0"
         cwd: "${OMNI_HOME}/omnidash"
   - id: "dod-omn26623-ac4-literals"
     description: >-
