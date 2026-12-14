@@ -68,7 +68,7 @@ function chart(name: 'Duration per run' | 'Tokens per run', tokenNames = ['Token
 }
 const durations = () => chart('Duration per run').option.series[0].data.map((entry: Option) => entry.value);
 const tokens = (names = ['Tokens in', 'Tokens out']) => chart('Tokens per run', names).option.series.map((series: Option) => [series.name, series.data]);
-const rowIds = () => within(screen.getByRole('table')).getAllByRole('row').slice(1).map((row) => row.querySelector('td')?.textContent ?? '');
+const rowIds = () => within(screen.getByRole('table')).getAllByRole('row').slice(1).map((row) => row.querySelector('td a')?.getAttribute('title') ?? '');
 
 beforeEach(() => { harness.handed.length = 0; window.history.replaceState(null, '', '/runs'); });
 

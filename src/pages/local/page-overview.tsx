@@ -82,7 +82,7 @@ export function OverviewStatusStrip({ env, decisions, routing, now, window = 'al
   // The run count follows the window: the window's metering row (as the cards read it); all time falls back to the
   // routing view's served total when no metering row is read.
   const served = windowRunCount(metering, routing, window, now, routingFailed);
-  const total = Number.isFinite(served) ? `${formatFullCount(String(served))} runs` : 'Runs not measured';
+  const meteringTotal = Number.isFinite(served) ? `${formatFullCount(String(served))} runs` : 'Runs not measured';
   // The median run time is the window's runs only, and it is shown only when the runs read cover the whole window (the
   // read's oldest run is on or before the window's first day, or the read holds every run): otherwise it would be the
   // median of the latest runs, not of the window (Lakshman 2026-11-04, "make sure all information written is correct").
@@ -92,6 +92,12 @@ export function OverviewStatusStrip({ env, decisions, routing, now, window = 'al
   // OMN-26665 AC5: the same coverage test as the Insights figures (insight-aggregates), all time covered only when complete.
   const covered = complete || (from !== '' && rowsReachBefore(oldestRunDay(runs), from));
   const inWindow = covered ? runs.filter(run => run.day >= from && run.day <= to) : [];
+  // OMN-27474 AC1: the Runs table and its export list these very rows, so when the read covers the window the count
+  // is theirs; where the metering summary counts differently the strip says so rather than leaving the gap silent.
+  const listed = covered && decisionsRead === 'served' && runs.length > 0 ? inWindow.length : null;
+  const total = listed === null ? meteringTotal : `${formatFullCount(String(listed))} runs`;
+  const gap = listed !== null && Number.isFinite(served) && served !== listed
+    ? `metering summary counts ${formatFullCount(String(served))}` : null;
   const latencies = inWindow.map(run => run.durationMs).filter((value): value is number => value !== null).sort((a, b) => a - b);
   const median = latencies.length === 0 ? null : latencies[Math.floor((latencies.length - 1) / 2)]!;
   // Lakshman 2026-11-04 ("colourful and remove 500 latest runs text"): the median reads plainly, without the read's size.
@@ -106,6 +112,7 @@ export function OverviewStatusStrip({ env, decisions, routing, now, window = 'al
       {/* Lakshman 2026-11-04 ("colourful"): each fact is a chip with its own glyph and tone. */}
       <span className="local-status-chip" data-tone="blue"><Clock3 size={14} aria-hidden="true" data-semantic-concept="status:last-run" />{lastRun}</span>
       <span className="local-status-chip" data-tone="purple"><Rows3 size={14} aria-hidden="true" data-semantic-concept="status:runs-read" />{total}</span>
+      {gap && <span className="local-status-chip" data-tone="amber" data-testid="runs-count-gap">{gap}</span>}
       {speed && <span className="local-status-chip" data-tone="amber"><Timer size={14} aria-hidden="true" data-semantic-concept="status:median-run" />{speed}</span>}
     </div>
   );
