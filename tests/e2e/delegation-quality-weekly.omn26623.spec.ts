@@ -131,3 +131,12 @@ test('delegation_quality_weekly: a week with no runs reads no runs, never 0%', a
   expect(rendered['2026-W45'][1]).not.toContain('%');
   expect(rendered['2026-W45'][2]).not.toContain('%');
 });
+
+// Jonah, 2026-12-14 on OMN-26623: the third figure moves to OMN-26690 and reads "Not measured" until it lands.
+test('delegation_quality_weekly: ended with Claude reads Not measured in every week, never a figure', async ({ page }) => {
+  const panel = await open(page);
+  await expect(panel.getByRole('columnheader', { name: 'Ended with Claude' })).toBeVisible();
+  for (const week of WEEKS) {
+    await expect(panel.locator(`tr[data-week="${week}"] td[data-figure="returned"]`)).toHaveText('Not measured');
+  }
+});
