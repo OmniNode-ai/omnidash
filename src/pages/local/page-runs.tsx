@@ -588,11 +588,13 @@ export function RunsTable({ decisions, sessions, now = Date.now(), pageSize = 25
             onConfirm={() => { const format = pendingExport; setPendingExport(null); if (format) exportRuns(format); }}>
             <p>The file holds the runs that match the current search and filters, every field of each.</p>
           </ConfirmDialog>
-          {/* Lakshman 2026-11-05 ("do all 12"): the run list opens on eight columns (run, time, status with its cause, model,
-              tokens, cost, saving, duration); "Show all run fields" adds backend, host, task type, route tier and quality score,
+          {/* Lakshman 2026-11-05 ("do all 12"), reordered 2026-12-14 for Jonah (OMN-26623 AC8): the run list opens on nine
+              columns (run, time, task type, status with its cause, model, duration, tokens, cost, saving); "Show all run
+              fields" adds quality score after status, backend, host and route tier after model, and tokens to compliance after
+              tokens,
               and "Routing columns" adds requested model, finish reason and escalations (the last two shown only when unusual). OMN-21166 AC27 P2: every
               field stays in the page in either view; the all-fields columns (data-extra) are drawn always and hidden by the
-              layout until the switch is on, and that view also lists baseline model, basis and tokens to compliance. */}
+              layout until the switch is on, and that view also lists baseline model and basis after saving. */}
           {(() => {
             const baselineOf = (run: Row) => (isMissing(run.savings_baseline_model) ? bySession.get(String(run.correlation_id))?.baseline_model : run.savings_baseline_model);
             const baselines = new Set(page.map(baselineOf).filter(value => !isMissing(value)).map(String));
@@ -605,12 +607,14 @@ export function RunsTable({ decisions, sessions, now = Date.now(), pageSize = 25
             return <DataTable fit className={`local-runs-wrap${showAllFields ? ' local-runs-wrap--all' : ''}${showRouting ? ' local-runs-wrap--routing' : ''}`} id={`${id}-table`} style={{ '--runs-table-width': `max(100%, ${tableWidth}px)` } as CSSProperties}>
               <thead>
                 <tr>
-                  {plainHeader('identity', 'Run')}{sortHeader('created', 'Time', 'age')}{plainHeader('run-outcome', 'Status')}
+                  {plainHeader('identity', 'Run')}{sortHeader('created', 'Time', 'age')}{plainHeader('task', 'Task type')}{plainHeader('run-outcome', 'Status')}
+                  {plainHeader('score', 'Quality score', true)}
                   {plainHeader('model', 'Model')}{plainHeader('backend', 'Backend', true)}
                   {/* OMN-21166 AC206 D10: Routing columns adds requested model, finish reason and escalations. */}
                   {showRouting && <>{plainHeader('routing-model', 'Requested model')}{plainHeader('completion', 'Finish reason')}{plainHeader('escalated', 'Escalations')}</>}
-                  {plainHeader('host', 'Host', true)}
-                  {plainHeader('tokens', 'Tokens')}{sortHeader('cost', 'Cost', 'cost')}
+                  {plainHeader('host', 'Host', true)}{plainHeader('tier', 'Route tier', true)}
+                  {sortHeader('duration', 'Duration', 'duration')}
+                  {plainHeader('tokens', 'Tokens')}{plainHeader('tokens-completion', 'Tokens to compliance', true)}{sortHeader('cost', 'Cost', 'cost')}
                   {/* The shared baseline is named in the header's tooltip and accessible name, not on the page. */}
                   <th data-column="savings" data-width={RUN_COLUMN_WIDTHS.savings} style={{ width: columnWidth('savings') }} aria-label={sharedBaseline ? `Saving vs ${sharedBaseline}` : undefined}>
                     <span className="local-runs-tip ds-column-tip" data-field-tone="savings"><Tooltip side="bottom" text={sharedBaseline
@@ -620,9 +624,6 @@ export function RunsTable({ decisions, sessions, now = Date.now(), pageSize = 25
                     </Tooltip></span>
                   </th>
                   {plainHeader('baseline', 'Baseline model', true)}{plainHeader('basis', 'Basis', true)}
-                  {sortHeader('duration', 'Duration', 'duration')}
-                  {plainHeader('task', 'Task type')}{plainHeader('tokens-completion', 'Tokens to compliance', true)}
-                  {plainHeader('tier', 'Route tier', true)}{plainHeader('score', 'Quality score', true)}
                 </tr>
               </thead>
               <tbody>{page.map((run, index) => {
@@ -644,8 +645,11 @@ export function RunsTable({ decisions, sessions, now = Date.now(), pageSize = 25
                     {isFixture(run) && <Badge>fixture</Badge>}
                   </td>
                   <td data-label="Time" className="local-dashboard-cell-token local-dashboard-cell-time"><RunTimeCell value={run.created_at} /></td>
+                  <td data-label="Task type">{isMissing(run.task_type) ? recorded(run.task_type) : <span className="local-task-cell"><TaskIcon task={String(run.task_type)} />{taskLabel(run.task_type)}</span>}</td>
                   {/* Item 10: the status; on a run that failed, its cause and failure detail are the pill's tooltip. */}
                   <td data-label="Status" className="local-run-status-cell">{causeOf(run) !== 'none' ? <FailedStatus run={run} /> : <OutcomePill value={statusOf(run)} />}</td>
+                  {/* Item 7: one form for every score, two decimals; the served value is in the title. */}
+                  <td data-label="Quality score" data-extra="" data-num="" title={measuredText(run.actual_score)}>{isMissing(run.actual_score) || !Number.isFinite(score) ? measuredText(run.actual_score) : fmtFixed(score, 2)}</td>
                   {/* A run's model sets that filter, as the selects above do. Item 3: a run answered by another model than it
                       asked for names the requested one before it. */}
                   <td data-label="Model" className="local-dashboard-cell-token">
@@ -665,11 +669,14 @@ export function RunsTable({ decisions, sessions, now = Date.now(), pageSize = 25
                     <td data-label="Escalations" data-cell="escalations" data-num=""><QuietUnlessUnusual figure value={run.escalation_count} usual={text => Number(text) === 0} usualText="No escalation" /></td>
                   </>}
                   <td data-label="Host" className="local-dashboard-cell-token" data-extra="">{breakableHost(recorded(run.host))}</td>
+                  <td data-label="Route tier" data-extra="">{tierOf(run)}</td>
+                  <td data-label="Duration" data-num="" title={exactMs(runDurationOf(run))}>{duration(runDurationOf(run))}</td>
                   {/* Item 4: tokens in and out in one cell; their total is the two added, so it is not a column of its own. */}
                   <td data-label="Tokens" data-num="" title={`${tokensTitle(run.tokens_input, 'in') ?? 'Tokens in not measured'}, ${tokensTitle(run.tokens_output, 'out') ?? 'tokens out not measured'}`}>
                     {isMissing(run.tokens_input) && isMissing(run.tokens_output) ? NOT_MEASURED
                       : <><span data-field-tone="tokens-in" data-field-unavailable={isMissing(run.tokens_input)}>{recordedTokens(run.tokens_input)}</span><span className="local-run-quiet"> / </span><span data-field-tone="tokens-out" data-field-unavailable={isMissing(run.tokens_output)}>{recordedTokens(run.tokens_output)}</span></>}
                   </td>
+                  <td data-label="Tokens to compliance" data-extra="" data-num="" title={tokensTitle(run.tokens_to_compliance)}>{recordedTokens(run.tokens_to_compliance)}</td>
                   <td data-label="Cost" data-num=""><CostCell session={session} run={run} /></td>
                   {/* Items 1 and 2: the baseline is named once in the header when the rows share it; a basis other than
                       measured is a tag beside the figure. */}
@@ -680,12 +687,6 @@ export function RunsTable({ decisions, sessions, now = Date.now(), pageSize = 25
                       ? <>Not measured<span className="local-visually-hidden">{saving.slice('Not measured'.length)}</span></> : saving}{!isMissing(basis) && String(basis) !== 'measured' && !saving.startsWith('Not measured') && <span className="local-run-tag">{String(basis)}</span>}</td>
                   <td data-label="Baseline model" className="local-dashboard-cell-token" data-extra="">{recorded(baselineOf(run))}</td>
                   <td data-label="Basis" data-extra="">{recorded(basis)}</td>
-                  <td data-label="Duration" data-num="" title={exactMs(runDurationOf(run))}>{duration(runDurationOf(run))}</td>
-                  <td data-label="Task type">{isMissing(run.task_type) ? recorded(run.task_type) : <span className="local-task-cell"><TaskIcon task={String(run.task_type)} />{taskLabel(run.task_type)}</span>}</td>
-                  <td data-label="Tokens to compliance" data-extra="" data-num="" title={tokensTitle(run.tokens_to_compliance)}>{recordedTokens(run.tokens_to_compliance)}</td>
-                  <td data-label="Route tier" data-extra="">{tierOf(run)}</td>
-                  {/* Item 7: one form for every score, two decimals; the served value is in the title. */}
-                  <td data-label="Quality score" data-extra="" data-num="" title={measuredText(run.actual_score)}>{isMissing(run.actual_score) || !Number.isFinite(score) ? measuredText(run.actual_score) : fmtFixed(score, 2)}</td>
                 </tr>;
               })}</tbody>
           </DataTable>;
@@ -904,8 +905,8 @@ export function runModelColumnWidth(runs: readonly Row[]): number {
 /** The dialog's first fact, a failed run's cause, which goes with its status at the dialog's head. */
 const RUN_OUTCOME_FACT = 'outcome-cause';
 // OMN-26623 AC8 (Jonah, #standups 2026-12-06): the task type is a default column, not an all-fields extra.
-const RUN_DEFAULT_COLUMNS = ['identity', 'age', 'run-outcome', 'model', 'tokens', 'cost', 'savings', 'duration', 'task'];
-const RUN_EXTRA_COLUMNS = ['backend', 'host', 'baseline', 'basis', 'tokens-completion', 'tier', 'score'];
+const RUN_DEFAULT_COLUMNS = ['identity', 'age', 'task', 'run-outcome', 'model', 'duration', 'tokens', 'cost', 'savings'];
+const RUN_EXTRA_COLUMNS = ['score', 'backend', 'host', 'tier', 'tokens-completion', 'baseline', 'basis'];
 const RUN_ROUTING_COLUMNS = ['routing-model', 'completion', 'escalated'];
 
 /** What each run table column holds, shown when its header is hovered or focused (keyed by the header's concept). */

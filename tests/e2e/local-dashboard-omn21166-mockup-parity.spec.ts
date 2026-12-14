@@ -148,7 +148,7 @@ test('AC27 Runs filters by UTC day and task, then shows the selected run without
   // OMN-23330 (2026-11-11): the run dialog shows the fields the table shows; these checks read the extra fields, so they
   // switch them on first, as a reader would.
   await page.getByRole('checkbox', { name: 'Show all run fields' }).check();
-  await page.getByRole('row', { name: /run-today-unmeasured/ }).click();
+  await page.getByRole('row', { name: /run-today-unmeasured/ }).locator('td[data-label="Time"]').click();
   // OMN-23330 (2026-11-11): a row opens the run in a centred dialog, still named Selected run.
   const selected = page.getByRole('dialog', { name: 'Selected run' });
   await expect(selected).toContainText('run-today-unmeasured');
@@ -170,7 +170,7 @@ test('AC27 selected failed run shows its served result, time, cause, route facts
   // OMN-23330 (2026-11-11): the run dialog shows the fields the table shows; these checks read the extra fields, so they
   // switch them on first, as a reader would.
   await page.getByRole('checkbox', { name: 'Show all run fields' }).check();
-  await page.getByRole('row', { name: /run-today-fail/ }).click();
+  await page.getByRole('row', { name: /run-today-fail/ }).locator('td[data-label="Time"]').click();
   // OMN-23330 (2026-11-11): a row opens the run in a centred dialog, still named Selected run.
   const selected = page.getByRole('dialog', { name: 'Selected run' });
   await expect(selected.locator('.local-run-pill')).toHaveText('failed');
@@ -209,7 +209,9 @@ test('AC27 selection moves to the first listed run when paging hides the selecte
   }));
   await serveCharts(page, fixtureRows({ [prefix + 'delegation.decisions.v1']: pagedRuns }));
   await page.goto('/runs');
-  await page.getByRole('row', { name: /paged-25/ }).click();
+  // The run is opened from its time cell: since the OMN-26623 column order (2026-12-14) the middle of the row is the
+  // model, whose button filters by model rather than opening the run.
+  await page.getByRole('row', { name: /paged-25/ }).locator('td[data-label="Time"]').click();
   // OMN-23330 (2026-11-11): a row opens the run in a centred dialog, still named Selected run.
   const selected = page.getByRole('dialog', { name: 'Selected run' });
   await expect(selected.locator('code')).toHaveText('paged-25');
@@ -217,7 +219,7 @@ test('AC27 selection moves to the first listed run when paging hides the selecte
   await page.keyboard.press('Escape');
   await expect(selected).toHaveCount(0);
   await page.getByRole('button', { name: 'Next page', exact: true }).click();
-  await page.getByRole('row', { name: /paged-0\b/ }).click();
+  await page.getByRole('row', { name: /paged-0\b/ }).locator('td[data-label="Time"]').click();
   await expect(page.getByRole('dialog', { name: 'Selected run' }).locator('code')).toHaveText('paged-0');
 });
 

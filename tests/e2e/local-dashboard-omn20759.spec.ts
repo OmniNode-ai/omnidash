@@ -9,9 +9,10 @@ import { expect, test, type Page } from 'playwright/test';
 const DECISIONS = 'onex.snapshot.projection.delegation.decisions.v1';
 
 // OMN-22168 (Lakshman 2026-11-05): 16 columns; the cause sits on Status and tokens in and out share one cell.
+// OMN-26623 AC8 (2026-12-14): the order Lakshman chose for Jonah, each extra column beside the one it belongs with.
 const RUNS_HEADERS = [
-  'Run', 'Time', 'Status', 'Model', 'Backend', 'Host', 'Tokens', 'Cost', 'Saving',
-  'Baseline model', 'Basis', 'Duration', 'Task type', 'Tokens to compliance', 'Route tier', 'Quality score',
+  'Run', 'Time', 'Task type', 'Status', 'Quality score', 'Model', 'Backend', 'Host', 'Route tier', 'Duration',
+  'Tokens', 'Tokens to compliance', 'Cost', 'Saving', 'Baseline model', 'Basis',
 ];
 // OMN-21166 AC86 (Lakshman 2026-10-25): Recent runs is deleted from Overview, so its table-fit case is removed; Runs keeps it.
 

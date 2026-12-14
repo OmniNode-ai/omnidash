@@ -63,6 +63,21 @@ dod_evidence:
       - check_type: "test_passes"
         check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run src/pages/local/delegation-quality.literals.omn26623.test.ts"
         cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn26623-ac8-runs-order"
+    description: >-
+      AC8 as amended 2026-12-14 (Jonah asked for the Runs columns to be rearranged, the task type between time and
+      status): tests/e2e/runs-column-order.omn26623.spec.ts fails if the drawn headers or any row's cells are not, in
+      order, Run, Time, Task type, Status, Model, Duration, Tokens, Cost, Saving by default; if Show all run fields does
+      not put Quality score after Status, Backend, Host and Route tier after Model, Tokens to compliance after Tokens and
+      Baseline model and Basis after Saving; if Routing columns moves anything but its own three; or if a phone card
+      lists its fields in another order. All four red on omnidash dev 97b297e44cf4, green on the branch.
+      runs-columns.omn23330.spec.ts runs with it and must still pass.
+    source: "manual"
+    binds_ac: ["AC8"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx playwright test tests/e2e/runs-column-order.omn26623.spec.ts tests/e2e/runs-columns.omn23330.spec.ts --project=chromium --workers=1 --retries=0"
+        cwd: "${OMNI_HOME}/omnidash"
   - id: "dod-omn26623-ac8-runs-task-type"
     description: >-
       AC8: tests/e2e/runs-task-type-default.omn26623.spec.ts serves three runs (summarization, code_generation, no task type) and fails if the Task type header or a row's own label is missing from the default Runs view at 1440px, or from the row cards at a 390px phone width, or if the run without one does not read Not recorded; red on omnidash dev c449ab67 (the header is not drawn), green on the branch. runs-columns.omn23330.spec.ts runs with it and must still pass.

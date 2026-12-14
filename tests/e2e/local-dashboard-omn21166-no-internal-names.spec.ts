@@ -67,7 +67,9 @@ test('typed failure labels preserve the exact served cause filter and selected r
   const row = page.locator('.local-runs-wrap tbody tr');
   await expect(row).toHaveCount(1);
   await expect(row.locator('[data-failure-cause="refused_before_dispatch"]')).toHaveText('Refused before dispatch');
-  await row.click();
+  // The run is opened from its time cell: since the OMN-26623 column order (2026-12-14) the middle of the row is the
+  // model, whose button filters by model rather than opening the run.
+  await row.locator('td[data-label="Time"]').click();
   // OMN-23330 (2026-11-11): a row opens the run in a centred dialog, still named Selected run.
   const selected = page.getByRole('dialog', { name: 'Selected run' });
   await expect(selected).toContainText('cause-run-7');
