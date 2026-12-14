@@ -6,7 +6,9 @@ import { readFile, readdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { PostgresProjectionReader } from './postgres-projection-reader.js';
-import { loadDataSourceConfig } from './data-source-contract.js';
+import { loadAuthConfig, loadDataSourceConfig } from './data-source-contract.js';
+import { primeStoreSecrets, readPrimedStoreSecret } from '../src/handlers/secret-store.js';
+import { readDashboardSettings } from './dashboard-settings.js';
 import {
   invokeRuntimeCommand,
   RuntimeEdgeError,
@@ -636,6 +638,16 @@ router.get('/api/settings/feature-flags', (_req, res) => {
     flags: [...omnidashFlags, ...omniclaudeFlags],
     fetchedAt: new Date().toISOString(),
   });
+});
+
+// OMN-26044: the dashboard display settings, read from the settings store on every call so a change takes effect
+// without a release. A setting that cannot be read is never an error: the default is off hosted, on local.
+router.get('/api/settings/dashboard', async (_req, res) => {
+  const hosted = (() => { try { return loadAuthConfig().tenantMode === 'required'; } catch { return false; } })();
+  res.json(await readDashboardSettings(async (name) => {
+    await primeStoreSecrets([`store:${name}`]);
+    return readPrimedStoreSecret(`store:${name}`);
+  }, hosted));
 });
 
 router.get('/api/runtime-config', (_req, res) => {

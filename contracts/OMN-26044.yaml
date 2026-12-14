@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: 2026 OmniNode.ai Inc.
+# SPDX-License-Identifier: MIT
+schema_version: "1.0.0"
+ticket_id: "OMN-26044"
+title: "The Running and Done chips on the local dashboard status line show or hide by one settings-store setting"
+summary: >-
+  The Running and Done chips of the Overview status line follow one setting read from the settings store through an
+  injected reader: default off for a hosted customer account, on for the local dashboard, never an error when off or
+  unreadable. None of the ticket's own acceptance criteria (the customer install line and sign-in) is proved by this
+  change, so no criterion is bound; the change carries one evidence item of its own.
+is_seam_ticket: false
+interface_change: false
+interfaces_touched: []
+requirements: []
+evidence_requirements: []
+emergency_bypass:
+  enabled: false
+  justification: ""
+  follow_up_ticket_id: ""
+dod_evidence:
+  - id: "dod-omn26044-work-figures-toggle"
+    description: >-
+      Six cases: with the setting off the Running and Done chips are absent with no console error, with it on both
+      render, an unreadable setting leaves the chips on; the hosted default is off and the local default is on, also
+      when the setting is unreadable or malformed.
+    source: "manual"
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run src/pages/local/omn26044.work-figures-toggle.test.tsx server/__tests__/dashboard-settings.omn26044.test.ts"
+        cwd: "${OMNI_HOME}/omnidash"
