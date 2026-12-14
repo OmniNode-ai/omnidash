@@ -50,8 +50,9 @@ test('unmeasured_run_cost: a run with no recorded cost reads Not measured, a mea
   // F3: the priced run keeps its figure.
   await expect(cost(2)).toHaveText('$0.25');
 
-  // F1 in the detail dialog the row opens.
-  await body.nth(0).click();
+  // F1 in the detail dialog the row opens. The row is opened from its time cell: since the OMN-26623 column order
+  // (2026-12-14) the middle of the row is the model, whose button filters by model rather than opening the run.
+  await body.nth(0).locator('td[data-label="Time"]').click();
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
   const detailCost = dialog.locator('[data-field-tone="cost"]').first();
