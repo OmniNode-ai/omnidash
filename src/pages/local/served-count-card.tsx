@@ -2,7 +2,7 @@
 // The figure comes from the served rows alone; the card keeps no list or count of its own. A read that failed, or
 // served no rows, shows Not measured with the reason, never 0: an unread or empty store is not a measured zero.
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
-import type { WorkFiguresReader } from '@/services/dashboard-settings';
+import type { WorkFiguresReader } from '@/services/feature-flag-service';
 import { NOT_MEASURED } from '@/theme/format';
 import { Flag, Zap } from '@/theme/design-system/icons';
 import { ColumnTip } from '@/theme/design-system/components';

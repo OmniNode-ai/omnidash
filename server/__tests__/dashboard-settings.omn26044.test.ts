@@ -1,6 +1,6 @@
 // OMN-26044: the Running and Done figures follow one store setting; the default is off hosted and on local.
 import { describe, it, expect } from 'vitest';
-import { readDashboardSettings, WORK_FIGURES_SETTING } from '../dashboard-settings.js';
+import { readDashboardSettings, WORK_FIGURES_SETTING } from '../../src/handlers/dashboard-settings.js';
 
 const value = (v: string | null) => async (name: string) => { expect(name).toBe(WORK_FIGURES_SETTING); return v; };
 const throws = async () => { throw new Error('store unreachable'); };

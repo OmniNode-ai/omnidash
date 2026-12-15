@@ -7,11 +7,18 @@ summary: >-
   The Running and Done chips of the Overview status line follow one setting read from the settings store through an
   injected reader: default off for a hosted customer account, on for the local dashboard, never an error when off or
   unreadable. None of the ticket's own acceptance criteria (the customer install line and sign-in) is proved by this
-  change, so no criterion is bound; the change carries one evidence item of its own.
+  change, so none of them is bound; the change adds its own criterion AC9 (the 2026-12-14T19:09:29Z ruling) and one evidence item that binds it.
+delivers: ["AC9"]
 is_seam_ticket: false
 interface_change: false
 interfaces_touched: []
-requirements: []
+requirements:
+  - id: "req-omn26044-work-figures-toggle"
+    statement: "The Running and Done chips follow one settings-store setting."
+    acceptance:
+      - id: "AC9"
+        statement: >-
+          AC9: the Running and Done chips on the Overview status line show or hide by one setting read from the settings store through an injected reader, default off for a hosted customer account and on for the local dashboard, never an error when off or unreadable -- falsifier: a vitest where the setting off still draws a chip or logs an error, or the hosted default reads on, or the local default reads off
 evidence_requirements: []
 emergency_bypass:
   enabled: false
@@ -24,6 +31,7 @@ dod_evidence:
       render, an unreadable setting leaves the chips on; the hosted default is off and the local default is on, also
       when the setting is unreadable or malformed.
     source: "manual"
+    binds_ac: ["AC9"]
     checks:
       - check_type: "test_passes"
         check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run src/pages/local/omn26044.work-figures-toggle.test.tsx server/__tests__/dashboard-settings.omn26044.test.ts"

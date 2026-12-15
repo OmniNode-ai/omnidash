@@ -8,7 +8,7 @@ import { randomUUID } from 'node:crypto';
 import { PostgresProjectionReader } from './postgres-projection-reader.js';
 import { loadAuthConfig, loadDataSourceConfig } from './data-source-contract.js';
 import { primeStoreSecrets, readPrimedStoreSecret } from '../src/handlers/secret-store.js';
-import { readDashboardSettings } from './dashboard-settings.js';
+import { readDashboardSettings } from '../src/handlers/dashboard-settings.js';
 import {
   invokeRuntimeCommand,
   RuntimeEdgeError,

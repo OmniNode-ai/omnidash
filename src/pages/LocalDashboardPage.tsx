@@ -41,7 +41,7 @@ import { WorkflowRun } from '@/pages/local/page-workflow';
 import { NoRunsYet } from '@/pages/local/page-runs';
 import { NoProviderKeys } from '@/pages/local/page-settings';
 import { OverviewStatusStrip } from '@/pages/local/page-overview';
-import { readWorkFiguresSetting, type WorkFiguresReader } from '@/services/dashboard-settings';
+import { readWorkFiguresSetting, type WorkFiguresReader } from '@/services/feature-flag-service';
 import { ServedCountCard, WorkFigures, WorkFiguresGate, type ServedRows, doneItemsCount, runningRowsCount } from '@/pages/local/served-count-card';
 import { DelegationQualitySection } from '@/pages/local/delegation-quality';
 
