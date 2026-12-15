@@ -23,6 +23,7 @@ import { PassRateSparkline, TaskIcon } from '@/pages/local/insight-charts';
 import { RoutingAnalysis } from '@/pages/local/usage-analysis';
 import { Badge, ConfirmDialog, DashboardTabs, DataTable, Dialog, Dropdown, EmptyState, Fact, FactList, InfoTip, Panel, PanelTitle, Tooltip } from '@/theme/design-system/components';
 import { Bot, ChartArea, CircleCheck, CircleDollarSign, FileJson, FileSpreadsheet, Gauge, Layers, ListChecks, Server, Timer, TriangleAlert } from '@/theme/design-system/icons';
+import { isFixtureRow } from '@/layout/fixture-rows';
 import { failureCauseLabel, failureDetailText, taskLabel, tierLabel } from '@/pages/local/plain-text';
 import { causeLabelOf, useRunFilter } from '@/pages/local/run-filter';
 import { Meter } from '@/theme/design-system/charts';
@@ -238,9 +239,7 @@ function breakableHost(host: string): ReactNode[] {
 }
 
 /** A row whose served data_source names anything but real data is fixture data (FR-2). */
-function isFixture(decision: Row): boolean {
-  return typeof decision.data_source === 'string' && decision.data_source !== '' && decision.data_source !== 'real';
-}
+const isFixture = isFixtureRow;
 
 /**
  * OMN-21166 part 10 AC58: a passed run has no failure cause; its cell reads a dash with an accessible "No failure",
