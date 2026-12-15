@@ -8,7 +8,6 @@ summary: >-
   injected reader: default off for a hosted customer account, on for the local dashboard, never an error when off or
   unreadable. None of the ticket's own acceptance criteria (the customer install line and sign-in) is proved by this
   change, so none of them is bound; the change adds its own criterion AC9 (the 2026-12-14T19:09:29Z ruling) and one evidence item that binds it.
-delivers: ["AC9"]
 is_seam_ticket: false
 interface_change: false
 interfaces_touched: []
