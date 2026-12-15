@@ -365,7 +365,7 @@ export function RunsTable({ decisions, sessions, now = Date.now(), pageSize = 25
   const week = weekDays.map(weekDay => {
     const dayRuns = runs.filter(run => utcDay(timeOf(run.created_at)) === weekDay);
     return { day: weekDay, runs: dayRuns.length, passed: dayRuns.filter(run => statusOf(run) === 'passed').length,
-      failed: dayRuns.filter(run => statusOf(run) === 'failed').length, unrecorded: dayRuns.filter(run => statusOf(run) === 'Not recorded').length };
+      failed: dayRuns.filter(run => statusOf(run) === 'failed').length, unrecorded: dayRuns.filter(run => statusOf(run) === 'Not recorded' || statusOf(run) === 'Not graded').length };
   });
   const today = utcDay(now);
   const needle = query.trim().toLocaleLowerCase();
@@ -481,10 +481,10 @@ export function RunsTable({ decisions, sessions, now = Date.now(), pageSize = 25
     <figure className="local-chart local-runs-week" aria-label="This week">
         <h3 className="local-dashboard-caption local-section-heading">This week</h3>
       <div className="local-runs-week-days" role="group" aria-label="This week">
-        <p role={day ? 'status' : undefined}>{day ? selectedDay ? `${formatDashboardCount(selectedDay.runs)} runs · ${formatDashboardCount(selectedDay.passed)} passed · ${formatDashboardCount(selectedDay.failed)} failed${selectedDay.unrecorded ? ` · ${formatDashboardCount(selectedDay.unrecorded)} not recorded` : ''} for ${day}` : `No runs for ${day}`
+        <p role={day ? 'status' : undefined}>{day ? selectedDay ? `${formatDashboardCount(selectedDay.runs)} runs · ${formatDashboardCount(selectedDay.passed)} passed · ${formatDashboardCount(selectedDay.failed)} failed${selectedDay.unrecorded ? ` · ${formatDashboardCount(selectedDay.unrecorded)} not graded or not recorded` : ''} for ${day}` : `No runs for ${day}`
           : `${formatDashboardCount(week.reduce((sum, item) => sum + item.runs, 0))} ${truncated ? 'runs in the latest returned rows' : 'runs served this week'} · by created day (UTC)`}</p>
         {week.map(item => <div key={item.day} role="group" data-selected={day === item.day ? 'true' : undefined}
-          aria-label={`${weekLabel(item.day)} · ${formatDashboardCount(item.runs)} runs · ${formatDashboardCount(item.passed)} passed · ${formatDashboardCount(item.failed)} failed${item.unrecorded ? ` · ${formatDashboardCount(item.unrecorded)} not recorded` : ''}`}>
+          aria-label={`${weekLabel(item.day)} · ${formatDashboardCount(item.runs)} runs · ${formatDashboardCount(item.passed)} passed · ${formatDashboardCount(item.failed)} failed${item.unrecorded ? ` · ${formatDashboardCount(item.unrecorded)} not graded or not recorded` : ''}`}>
           <span>{weekLabel(item.day)}</span><span className="local-runs-week-bar" aria-hidden="true"><i data-outcome="passed" style={{ flex: item.passed }} /><i data-outcome="failed" style={{ flex: item.failed }} /><i data-outcome="unknown" style={{ flex: item.unrecorded }} /></span>
           {item.runs === 0 ? <strong>No runs</strong> : <strong>{formatDashboardCount(item.runs)}</strong>}<small>{item.passed} passed · {item.failed} failed</small>
         </div>)}
