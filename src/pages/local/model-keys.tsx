@@ -13,6 +13,7 @@ import { ChevronRight } from '@/theme/design-system/icons';
 import { ConceptIcon } from '@/components/dashboard/FieldIcon';
 import { SettingsEmptyState } from '@/components/dashboard/SettingsEmptyState';
 import { readableTime } from '@/theme/format';
+import { environmentLabel } from '@/components/frame/environment-label';
 import { ModelKeysError, listModelKeys, type ModelProviderRow } from '@/services/models-api';
 import { PROVIDER_LABELS, PROVIDER_ORDER, PROVIDER_SETUP_NOTES } from '@/contracts/local-display-names';
 import { subscribeLocalPageRefresh } from '@/services/local-page-refresh';
@@ -200,6 +201,13 @@ function ProviderCard({ row, keys, listed = true }: { row: ModelProviderRow; key
   </article>;
 }
 
+/** OMN-27629 item 2: the line after an unread provider list. Hosted users manage keys in the app; no terminal command either way. */
+function unreadHint(): string {
+  return environmentLabel(window.location.hostname) === 'Local'
+    ? 'Refresh to try again.'
+    : 'Your provider keys are managed in the OmniNode app.';
+}
+
 function message(error: unknown): string {
   return error instanceof ModelKeysError ? error.message : 'The dashboard could not be reached.';
 }
@@ -266,14 +274,13 @@ export function ModelKeys({ client = LIVE_CLIENT, keys = [], empty, refreshMs = 
   if (listError !== null && keysAlone === null) return (
     <section className="local-model-keys" aria-label="Model providers">
       <SettingsEmptyState icon={<ConceptIcon concept="credentials" label="Model providers" size={16} />} title="Model providers could not be read"
-        action={<span className="local-dashboard-caption">See them in your terminal with <code>onex models list</code>.</span>}>{listError}</SettingsEmptyState>
+        action={<span className="local-dashboard-caption">{unreadHint()}</span>}>{listError}</SettingsEmptyState>
     </section>
   );
   if (listError !== null) return (
     <section className="local-model-keys" aria-label="Model providers">
       {keysAlone}
-      <p className="local-dashboard-caption">Each provider&apos;s status and models could not be read: <span>{listError}</span> See them in
-        your terminal with <code>onex models list</code>.</p>
+      <p className="local-dashboard-caption">Each provider&apos;s status and models could not be read: <span>{listError}</span> {unreadHint()}</p>
     </section>
   );
   if (rows === null) return <section className="local-model-keys" aria-label="Model providers"><EmptyState status={false}>Reading model providers…</EmptyState>{keysAlone}</section>;
