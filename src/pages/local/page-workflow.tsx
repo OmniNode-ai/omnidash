@@ -12,7 +12,7 @@ import { Badge, EmptyState, Fact, FactList, StatusChip } from '@/theme/design-sy
 import { failureCauseLabel, plainFailureMessage, taskLabel, tierLabel } from '@/pages/local/plain-text';
 import { ConceptIcon, FieldIcon } from '@/components/dashboard/FieldIcon';
 import { fieldTone, isUnavailableField } from '@/components/dashboard/field-identity';
-import { RunAnswer, RunTraceText, WorkflowDecisionCharts, WorkflowRecordDetails, WorkflowRoutingFlow } from '@/pages/local/workflow-analysis';
+import { RunAnswer, backendOf, RunTraceText, WorkflowDecisionCharts, WorkflowRecordDetails, WorkflowRoutingFlow } from '@/pages/local/workflow-analysis';
 import { rowsForLocalBinding, DELEGATION_DECISIONS_TOPIC, RUN_TRACE_TOPIC, CORRELATION_TRACE_TOPIC, RUN_DECISION_SNAPSHOT, type BoundProjectionSnapshot, type LocalPageDocument } from '@/layout/local-page-loader';
 import { useModelIdentityStyle } from '@/components/dashboard/model-tiers';
 import { CopyButton, type Row, asRecords, causeTextOf, duration, isMissing, measuredText, modelOrUnknown, newestFirst, recorded, recordedCount, recordedTokens, statusOf, tierOf, tokensTitle } from '@/pages/local/page-shared';
@@ -40,7 +40,7 @@ export function RunSummary({ decision, showAnalysis = false }: { decision: Row |
     ['Quality score', measuredText(decision.actual_score)],
     ['Task type', isMissing(decision.task_type) ? recorded(decision.task_type) : taskLabel(decision.task_type)],
     ['Model', modelOrUnknown(decision.model_name)],
-    ['Backend', recorded(decision.backend_id)],
+    ['Backend', recorded(backendOf(decision))],
     ['Host', recorded(decision.host)],
     ['Route tier', tierOf(decision)],
     // OMN-21015: more of what the run's own row serves, each as served. A served zero is a figure and is shown; a
