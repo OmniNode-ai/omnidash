@@ -17,9 +17,11 @@ const page = loadLocalPageConfig('overview');
 const NOW = Date.parse('2026-12-16T00:00:00Z');
 const base = { as_of: '2026-12-15T20:00:00Z', baseline_model: 'claude-sonnet-5-5', pricing_manifest_version: '1.0.0', baseline_state: 'resolved',
   runs_total: '1', runs_measured: '0', runs_unknown_tokens: '0', runs_unknown_spend: '1', tokens_in: '224', tokens_out: '5' };
-const empty = (v: unknown) => ({ spend_usd: v, counterfactual_usd: v, savings_usd: v });
-const allRow = (v: unknown = null) => ({ ...base, window_kind: 'all', window_start: '', ...empty(v) });
-const dayRow = (v: unknown = null) => ({ ...base, window_kind: 'day', window_start: '2026-12-15', ...empty(v) });
+// 'missing' leaves the three fields out of the row altogether; any other value is served as given (null, '', '0').
+const MISSING = Symbol('missing');
+const empty = (v: unknown) => (v === MISSING ? {} : { spend_usd: v, counterfactual_usd: v, savings_usd: v });
+const allRow = (v: unknown) => ({ ...base, window_kind: 'all', window_start: '', ...empty(v) });
+const dayRow = (v: unknown) => ({ ...base, window_kind: 'day', window_start: '2026-12-15', ...empty(v) });
 afterEach(cleanup);
 
 function card(id: string, rows: Record<string, unknown>[], window: OverviewWindow = 'all') {
@@ -30,7 +32,7 @@ function card(id: string, rows: Record<string, unknown>[], window: OverviewWindo
 }
 const usage = (rows: Record<string, unknown>[]) => render(<UsageKpis rows={rows} />).container.textContent ?? '';
 
-describe.each([['null', null], ['empty string', ''], ['undefined', undefined]])('spend served %s', (_n, v) => {
+describe.each([['null', null], ['empty string', ''], ['field missing', MISSING]])('spend served %s', (_n, v) => {
   const rows = [allRow(v), dayRow(v)];
   it('Overview: spend and savings read Not measured, tokens show', () => {
     for (const id of ['overview-spend', 'overview-savings']) {
@@ -44,7 +46,16 @@ describe.each([['null', null], ['empty string', ''], ['undefined', undefined]])(
     const text = usage(rows);
     expect(text).not.toMatch(/\$0\.00/);
     expect(text).toMatch(/You paid\s*Not measured/);
+    expect(text).toMatch(/Baseline cost\s*Not measured/);
+    expect(text).toMatch(/Saved\s*Not measured/);
     expect(text).toMatch(/224/);
+  });
+  it('Overview Saved is Not measured and its runs and tokens are the served 1 run, 224 in, 5 out', () => {
+    const saved = card('overview-savings', rows);
+    expect(saved).toContain('Not measured');
+    expect(saved).not.toMatch(/\$0\.00/);
+    expect(card('overview-measured', rows)).toMatch(/0 of 1 runs? measured/);
+    expect(card('overview-tokens', rows)).toContain('224');
   });
   it('a one-day window with the empty day row is Not measured, not $0.00', () => {
     const text = card('overview-spend', rows, 'day:2026-12-15');
