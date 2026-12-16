@@ -121,8 +121,8 @@ describe('OMN-20816 models client', () => {
     }
   });
 
-  it('R5: a list refusal keeps the server text', async () => {
+  it('R5: a list refusal says onex\'s own line, never the server text (OMN-27629, ruling 12-06)', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(new Response(JSON.stringify({ error: 'forbidden', detail: 'open the start URL again' }), { status: 403 }));
-    await expect(listModelKeys()).rejects.toMatchObject({ status: 403, code: 'forbidden', message: 'open the start URL again' });
+    await expect(listModelKeys()).rejects.toMatchObject({ status: 403, code: 'forbidden', message: 'The dashboard answered HTTP 403.' });
   });
 });

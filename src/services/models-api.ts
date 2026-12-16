@@ -59,8 +59,9 @@ async function read(res: Response): Promise<unknown> {
   if (!res.ok) {
     const fields = body !== null && typeof body === 'object' ? (body as Record<string, unknown>) : {};
     const code = typeof fields.error === 'string' ? fields.error : 'http_error';
-    const detail = typeof fields.detail === 'string' ? fields.detail : `The dashboard answered HTTP ${res.status}.`;
-    throw new ModelKeysError(res.status, code, detail);
+    // OMN-27629 (ruling 12-06): the response's `detail` can carry the provider's own text, which the page never shows.
+    // Every refusal is onex's one plain line; the status code is kept on the error.
+    throw new ModelKeysError(res.status, code, `The dashboard answered HTTP ${res.status}.`);
   }
   return body;
 }

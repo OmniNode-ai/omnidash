@@ -31,6 +31,14 @@ function number(value: unknown): number | null {
   return Number.isFinite(parsed) ? parsed : null;
 }
 
+/**
+ * OMN-27629 item 6: a run's recorded cost, or null when its spend is unknown. A run served with savings_measurement
+ * 'unknown_spend' has no measured cost even when cost_usd is served as 0, so it reads Not measured, never $0.00.
+ */
+export function servedCostOf(row: Readonly<Record<string, unknown>>): number | null {
+  return row.savings_measurement === 'unknown_spend' ? null : number(row.cost_usd);
+}
+
 function verdict(value: unknown): boolean | null {
   if (value === true || value === 1 || value === '1' || value === 'true') return true;
   if (value === false || value === 0 || value === '0' || value === 'false') return false;
@@ -69,7 +77,7 @@ export interface Totals {
 
 export function totalsOf(rows: readonly unknown[]): Totals {
   const records = asRecords(rows);
-  const costs = records.map(row => number(row.cost_usd)).filter((value): value is number => value !== null);
+  const costs = records.map(row => servedCostOf(row)).filter((value): value is number => value !== null);
   const verdicts = records.map(row => verdict(row.quality_gate_passed)).filter((value): value is boolean => value !== null);
   // OMN-24615 AC8: the run's served duration (execution_ms), as on Runs.
   const latencies = records.map(row => number(runDurationOf(row))).filter((value): value is number => value !== null && value >= 0);
