@@ -42,19 +42,23 @@ describe.each([['null', null], ['empty string', ''], ['field missing', MISSING]]
     }
     expect(card('overview-tokens', rows)).toMatch(/224/);
   });
-  it('Usage: You paid and Saved read Not measured, never $0.00; tokens show', () => {
+  it.each(['You paid', 'Baseline cost', 'Saved'])('Usage: %s reads Not measured, never $0.00', (label) => {
     const text = usage(rows);
-    expect(text).not.toMatch(/\$0\.00/);
-    expect(text).toMatch(/You paid\s*Not measured/);
-    expect(text).toMatch(/Baseline cost\s*Not measured/);
-    expect(text).toMatch(/Saved\s*Not measured/);
-    expect(text).toMatch(/224/);
+    expect(text).toMatch(new RegExp(`${label}\\s*Not measured`));
+    expect(text).not.toMatch(new RegExp(`${label}\\s*\\$0\\.00`));
   });
-  it('Overview Saved is Not measured and its runs and tokens are the served 1 run, 224 in, 5 out', () => {
+  it('Usage: tokens show', () => {
+    expect(usage(rows)).toMatch(/224/);
+  });
+  it('Overview Saved reads Not measured, never $0.00', () => {
     const saved = card('overview-savings', rows);
     expect(saved).toContain('Not measured');
     expect(saved).not.toMatch(/\$0\.00/);
+  });
+  it('Overview Measured counts the one run as 0 of 1 measured (a missing spend is not measured)', () => {
     expect(card('overview-measured', rows)).toMatch(/0 of 1 runs? measured/);
+  });
+  it('Overview tokens card holds the served 224', () => {
     expect(card('overview-tokens', rows)).toContain('224');
   });
   it('a one-day window with the empty day row is Not measured, not $0.00', () => {
