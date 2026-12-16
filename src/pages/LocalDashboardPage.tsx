@@ -39,7 +39,7 @@ import { type DeclaredColumn, PAGE_TITLES, PANEL_CONCEPTS, type PanelSlice, Read
 import { type Row, asRecord, asRecords, isMissing, metricConfigFor, timeOf } from '@/pages/local/page-shared';
 import { WorkflowRun } from '@/pages/local/page-workflow';
 import { NoRunsYet } from '@/pages/local/page-runs';
-import { hideFixtureRuns } from '@/layout/fixture-rows';
+import { hideFixtureRuns } from '@/pages/local/fixture-rows';
 import { NoProviderKeys } from '@/pages/local/page-settings';
 import { OverviewStatusStrip } from '@/pages/local/page-overview';
 import { ServedCountCard, WorkFigures, type ServedRows, doneItemsCount, runningRowsCount } from '@/pages/local/served-count-card';

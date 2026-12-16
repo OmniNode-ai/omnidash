@@ -9,7 +9,7 @@
 //   F5  a failed read's snapshot, or one with no rows, is changed
 import { describe, it, expect } from 'vitest';
 import { DELEGATION_DECISIONS_TOPIC, METERING_SUMMARY_TOPIC, type BoundProjectionSnapshot } from '@/layout/local-page-loader';
-import { hideFixtureRuns, isFixtureRow } from '@/layout/fixture-rows';
+import { hideFixtureRuns, isFixtureRow } from '@/pages/local/fixture-rows';
 
 const snap = (topic: string, rows: unknown[], extra: Partial<BoundProjectionSnapshot> = {}): BoundProjectionSnapshot =>
   ({ topic, rows, rowCount: rows.length, dataFreshness: 'fresh', latestEventAt: null, readAt: '2026-12-15T17:40:00Z', ...extra }) as BoundProjectionSnapshot;
