@@ -4,9 +4,10 @@
  * filterable by task type and model, read from delegation.quality-weekly.v1.
  * Every word comes from delegation-quality.config.json and every look from the
  * design system; a week with no runs reads copy.no_runs, never 0%.
- * The third figure, ended with Claude, is not measured yet: no run is stored as returned
- * to Claude until OMN-26690 lands, so it reads copy.not_measured, never a number (Jonah,
- * 2026-12-14 on OMN-26623).
+ * The third figure, ended with Claude (OMN-26690), is the share of runs the local port stored
+ * returned_to_caller, read from the cells' ended_with_claude. Cells that carry no such field (a
+ * server older than OMN-26690) read copy.not_measured, never a number (Jonah, 2026-12-14 on
+ * OMN-26623); a week with no runs reads copy.no_runs, never 0%.
  */
 import { useMemo, useState } from 'react';
 import { DataTable, Dropdown } from '@/theme/design-system/components';
@@ -26,6 +27,8 @@ export interface QualityCell {
   moved_down_chain: number;
   first_try_pass_rate: number | null;
   moved_down_chain_rate: number | null;
+  ended_with_claude?: number;
+  ended_with_claude_rate?: number | null;
 }
 
 export interface WeekFigures {
@@ -35,6 +38,8 @@ export interface WeekFigures {
   moved: number;
   firstTryRate: number | null;
   movedRate: number | null;
+  ended: number | null;
+  endedRate: number | null;
 }
 
 const ALL = '';
@@ -70,6 +75,8 @@ export function weekFigures(
   taskType: string,
   model: string,
 ): WeekFigures[] {
+  // measured only when the exposure serves the figure on every cell (a server older than OMN-26690 does not)
+  const measured = cells.length > 0 && cells.every((cell) => typeof cell.ended_with_claude === 'number');
   return weeks.map((week) => {
     const matching = cells.filter(
       (cell) =>
@@ -80,6 +87,7 @@ export function weekFigures(
     const runs = matching.reduce((sum, cell) => sum + cell.runs, 0);
     const firstTryPasses = matching.reduce((sum, cell) => sum + cell.first_try_passes, 0);
     const moved = matching.reduce((sum, cell) => sum + cell.moved_down_chain, 0);
+    const ended = measured ? matching.reduce((sum, cell) => sum + (cell.ended_with_claude as number), 0) : null;
     return {
       week,
       runs,
@@ -87,6 +95,8 @@ export function weekFigures(
       moved,
       firstTryRate: runs === 0 ? null : firstTryPasses / runs,
       movedRate: runs === 0 ? null : moved / runs,
+      ended,
+      endedRate: ended === null || runs === 0 ? null : ended / runs,
     };
   });
 }
@@ -149,7 +159,13 @@ export function DelegationQualitySection({
               <td data-figure="moved">
                 {figure.movedRate === null ? words.no_runs : formatShare(figure.movedRate)}
               </td>
-              <td data-figure="returned">{words.not_measured}</td>
+              <td data-figure="returned">
+                {figure.ended === null
+                  ? words.not_measured
+                  : figure.endedRate === null
+                    ? words.no_runs
+                    : formatShare(figure.endedRate)}
+              </td>
             </tr>
           ))}
         </tbody>
