@@ -127,7 +127,7 @@ export function toInsightRuns(rows: readonly unknown[]): InsightRun[] {
       cause: status === 'failed' ? failureCauseOf(row) : null,
       // OMN-24615 AC8: the run's served duration (execution_ms), never the model call time.
       durationMs: numberOf(runDurationOf(row)),
-      cost: numberOf(row.cost_usd),
+      cost: row.savings_measurement === 'unknown_spend' ? null : numberOf(row.cost_usd),
       tokensIn: numberOf(row.tokens_input),
       tokensOut: numberOf(row.tokens_output),
       tier: text(row.cost_tier_name),
