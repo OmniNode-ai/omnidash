@@ -86,6 +86,19 @@ export function typedFailureCauseOf(row: Readonly<Record<string, unknown>>): str
   return cause === '' ? null : cause;
 }
 
+/** OMN-27629 item 4: causes that end a run before any model answered (a provider key refused, or refused before dispatch). */
+const NEVER_REACHED_MODEL_CAUSES: ReadonlySet<string> = new Set(['auth_failed', 'refused_before_dispatch']);
+
+/**
+ * OMN-27629 item 4: a run that ended not ok with no quality-gate verdict, by a cause that stops it before any model
+ * answered, has no answer to grade. It is not a failed answer; Quality leaves it out and Runs reads it Not graded.
+ */
+export function neverReachedModel(row: Readonly<Record<string, unknown>>): boolean {
+  const cause = typedFailureCauseOf(row);
+  return cause !== null && NEVER_REACHED_MODEL_CAUSES.has(cause)
+    && verdict(row.terminal_ok) === 'failed' && verdict(row.quality_gate_passed) === null;
+}
+
 /**
  * OMN-19919: a run whose terminal was served not ok failed, even with no quality-gate verdict (a refusal, a provider
  * error or a timeout ends before the gate runs). Otherwise the verdict is the served quality gate's; nothing is
@@ -93,6 +106,7 @@ export function typedFailureCauseOf(row: Readonly<Record<string, unknown>>): str
  */
 function runVerdict(row: Readonly<Record<string, unknown>>): InsightStatus {
   const gate = verdict(row.quality_gate_passed);
+  if (neverReachedModel(row)) return null;
   return verdict(row.terminal_ok) === 'failed' ? 'failed' : gate;
 }
 
@@ -113,7 +127,7 @@ export function toInsightRuns(rows: readonly unknown[]): InsightRun[] {
       cause: status === 'failed' ? failureCauseOf(row) : null,
       // OMN-24615 AC8: the run's served duration (execution_ms), never the model call time.
       durationMs: numberOf(runDurationOf(row)),
-      cost: numberOf(row.cost_usd),
+      cost: row.savings_measurement === 'unknown_spend' ? null : numberOf(row.cost_usd),
       tokensIn: numberOf(row.tokens_input),
       tokensOut: numberOf(row.tokens_output),
       tier: text(row.cost_tier_name),

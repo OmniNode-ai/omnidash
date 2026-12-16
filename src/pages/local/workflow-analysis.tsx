@@ -15,6 +15,10 @@ const SafeMarkdown = lazy(() => import('./safe-markdown').then((module) => ({ de
 import { EmptyState, Fact, FactList } from '@/theme/design-system/components';
 
 type Run = Record<string, unknown>;
+/** OMN-27629 item 3: the one backend of a run on the Workflow page. The routed backend_id when served, else the backend that
+ *  answered (answering_backend); the summary, the routing flow and the recorded details all read this. */
+export const backendOf = (decision: Run): unknown =>
+  decision.backend_id === null || decision.backend_id === undefined || decision.backend_id === '' ? decision.answering_backend : decision.backend_id;
 const recorded = (value: unknown) => value === null || value === undefined || value === '' ? 'Not recorded' : String(value);
 
 /** OMN-21166: a run's recorded cost written as money like every other cost on the dashboard; a missing one is named. */
@@ -100,7 +104,7 @@ const RECORD_GROUPS: ReadonlyArray<{ name: string; concept: string; facts: (deci
     ['Retry of', decision.parent_correlation_id], ['Lineage', decision.lineage_kind]] },
   { name: 'Recorded times', concept: 'age', facts: decision => [['Created at', decision.created_at], ['Written at', decision.written_at],
     ['Terminal OK', yesNo(decision.terminal_ok)]] },
-  { name: 'Route and cost', concept: 'cost', facts: decision => [['Routed model', decision.routed_model], ['Answering backend', decision.answering_backend],
+  { name: 'Route and cost', concept: 'cost', facts: decision => [['Routed model', decision.routed_model], ['Answering backend', backendOf(decision)],
     ['Recorded cost (USD)', decision.cost_usd], ['Tokens to compliance', decision.tokens_to_compliance]] },
   { name: 'Source', concept: 'basis', facts: decision => [['Data source', decision.data_source], ['Score source', decision.score_source],
     ['Recorded by', writerOf(decision.writer_identity)]] },
@@ -225,7 +229,7 @@ export function WorkflowRoutingFlow({ decision, outcome }: { decision: Run; outc
       <div className="workflow-routing-nodes">
         {[
           { label: 'Task', value: decision.task_type },
-          { label: 'Backend', value: decision.backend_id },
+          { label: 'Backend', value: backendOf(decision) },
           { label: 'Model', value: decision.model_name },
           { label: 'Outcome', value: outcome },
         ].map(({ label, value }, index) => <div className="workflow-flow-node" key={label} data-flow-kind={label.toLowerCase()} data-field-tone={fieldTone(label, value)} data-field-unavailable={isUnavailableField(value)}

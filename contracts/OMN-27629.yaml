@@ -1,0 +1,73 @@
+# SPDX-FileCopyrightText: 2026 OmniNode.ai Inc.
+# SPDX-License-Identifier: MIT
+schema_version: "1.0.0"
+ticket_id: "OMN-27629"
+title: "The hosted dashboard agrees with the local one"
+summary: >-
+  AC14 of OMN-27629 (dashboard parity, omnidash), bound to the vitest files that carry its six falsifiers; every one of
+  them is a new file under tests/ on this branch, so each fails at the merge base and passes at the head. AC1 to AC13 are onex CLI and
+  TUI criteria proved in omnimarket and are not claimed here.
+is_seam_ticket: false
+interface_change: false
+interfaces_touched: []
+requirements:
+  - id: "req-omn27629-dashboard-parity"
+    statement: "The hosted and the local dashboard say the same thing about the same runs."
+    acceptance:
+      - id: "AC14"
+        statement: >-
+          AC14: the hosted dashboard (dev.dash.omninode.ai) and the local one agree for the same runs: the sidebar names DEV or STAGING from the page's host (nothing on prod, Local on this machine); the model-providers line gives hosted users no terminal command; the Workflow page names one backend for a run; a run that never reached a model reads Not graded and is left out of pass rates; every page counts the same real runs and says how many fixture runs are hidden; and a run with unknown spend reads Not measured, never $0.00 -- falsifier: npx vitest run over the six dashboard test files named in omnidash contracts/OMN-27629.yaml passes on the change, and each of them fails against omnidash origin/dev
+evidence_requirements: []
+emergency_bypass:
+  enabled: false
+  justification: ""
+  follow_up_ticket_id: ""
+dod_evidence:
+  - id: "dod-omn27629-env-name"
+    description: "AC14: Sidebar names the environment from the page's host: Local, DEV, STAGING, nothing on prod."
+    source: "manual"
+    binds_ac: ["AC14"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/components/frame/environment-label.test.ts tests/components/frame/sidebar-environment.omn27629.test.tsx"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn27629-model-keys"
+    description: "AC14: The model-providers line gives hosted users no terminal command."
+    source: "manual"
+    binds_ac: ["AC14"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/pages/local/model-keys.omn27629.test.tsx"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn27629-backend"
+    description: "AC14: The Workflow page names one backend for a run."
+    source: "manual"
+    binds_ac: ["AC14"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/pages/local/workflow-backend.omn27629.test.tsx"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn27629-not-graded"
+    description: "AC14: A run that never reached a model reads Not graded and is left out of pass rates."
+    source: "manual"
+    binds_ac: ["AC14"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/pages/local/quality-not-graded.omn27629.test.ts"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn27629-fixtures"
+    description: "AC14: Every page counts the same real runs and says how many fixture runs are hidden."
+    source: "manual"
+    binds_ac: ["AC14"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/pages/local/fixture-rows.test.ts tests/pages/LocalDashboardPage.omn27629.fixtures.test.tsx"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn27629-unknown-spend"
+    description: "AC14: A run with unknown spend reads Not measured, never $0.00."
+    source: "manual"
+    binds_ac: ["AC14"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/pages/local/spend-not-measured.omn27629.test.tsx"
+        cwd: "${OMNI_HOME}/omnidash"

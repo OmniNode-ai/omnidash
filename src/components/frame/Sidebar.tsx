@@ -27,6 +27,7 @@ import { useFrameStore } from '@/store/store';
 import { DeleteDashboardDialog } from './DeleteDashboardDialog';
 import { pageForPath, pagePath } from '@/navigation/page-routes';
 import { DestinationIcon } from '@/navigation/destination-icons';
+import { environmentLabel } from './environment-label';
 
 /** The local pages in the required order; Settings holds API Keys and Credentials (OMN-21166 part 26). */
 const LOCAL_PAGES: ReadonlyArray<{ page: AppPage; label: string; icon: React.ReactNode }> = [
@@ -152,6 +153,7 @@ export function Sidebar() {
     setActiveDashboardById,
   } = useFrameStore();
   const collapsed = useFrameStore((s) => s.sidebarCollapsed);
+  const environment = environmentLabel(window.location.hostname);
   const toggleCollapsed = useFrameStore((s) => s.toggleSidebarCollapsed);
   const showDeveloperTools = useFrameStore((s) => s.showDeveloperTools);
   const setShowDeveloperTools = useFrameStore((s) => s.setShowDeveloperTools);
@@ -254,12 +256,12 @@ export function Sidebar() {
       {/* The six local pages stay first. Availability is shown by each page's
           data states, rather than by a hardcoded navigation badge. */}
       <nav aria-label="Local" className="local-nav">
-        {!collapsed && (
+        {!collapsed && environment !== null && (
           <div className="sidebar-bottom-title" style={{ padding: '4px 12px 2px' }}>
             {/* Section labels as the page draws them (editorial look, sans 500); OMN-23330 AC30 put that in the props, where
                 a stylesheet had overridden the monospace with !important. */}
             <Text size="xs" color="tertiary" transform="uppercase" weight="medium" family="sans">
-              Local
+              {environment}
             </Text>
           </div>
         )}
