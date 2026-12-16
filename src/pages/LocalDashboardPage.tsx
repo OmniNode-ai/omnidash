@@ -42,7 +42,8 @@ import { NoRunsYet } from '@/pages/local/page-runs';
 import { hideFixtureRuns } from '@/pages/local/fixture-rows';
 import { NoProviderKeys } from '@/pages/local/page-settings';
 import { OverviewStatusStrip } from '@/pages/local/page-overview';
-import { ServedCountCard, WorkFigures, type ServedRows, doneItemsCount, runningRowsCount } from '@/pages/local/served-count-card';
+import { readWorkFiguresSetting, type WorkFiguresReader } from '@/services/feature-flag-service';
+import { ServedCountCard, WorkFigures, WorkFiguresGate, type ServedRows, doneItemsCount, runningRowsCount } from '@/pages/local/served-count-card';
 import { DelegationQualitySection } from '@/pages/local/delegation-quality';
 
 // OMN-23330 AC24: the page's parts live in src/pages/local/page-*.tsx; every name this module exported is still exported
@@ -65,6 +66,8 @@ interface LocalDashboardPageProps {
   navigationCache?: LocalDashboardCache;
   /** OMN-21166 part 26 revised: a section of the one Settings page, drawn without its own main landmark or header. */
   embedded?: boolean;
+  /** OMN-26044: the injected settings reader behind the Running and Done chips. */
+  readWorkFigures?: WorkFiguresReader;
 }
 
 export interface LocalDashboardCache {
@@ -74,7 +77,7 @@ export interface LocalDashboardCache {
 
 export { readableTime };
 
-export function LocalDashboardPage({ pageName, syncUrl = false, navigationCache, embedded = false }: LocalDashboardPageProps) {
+export function LocalDashboardPage({ pageName, syncUrl = false, navigationCache, embedded = false, readWorkFigures = readWorkFiguresSetting }: LocalDashboardPageProps) {
   const [page, setPage] = useState<LocalPageDocument | null>(null);
   // OMN-21166 part 26: API Keys and Credentials are sections of Settings, so they carry its destination identity.
   const destination: AppPage = embedded ? 'local-settings' : `local-${pageName}` as AppPage;
@@ -558,10 +561,12 @@ export function LocalDashboardPage({ pageName, syncUrl = false, navigationCache,
             routingFailed={Boolean(usage && snapshots.find(snapshot => snapshot.topic === usage.data_bindings?.[0]?.projection_topic)?.failure)} />
           {/* OMN-25104 AC10: the work figures, beside the run facts but outside their live region, so a refresh does not
               announce them again. They read no day rows, so the time window never changes them. */}
-          <WorkFigures>
-            {renderWorkFigure('overview-done')}
-            {renderWorkFigure('overview-running')}
-          </WorkFigures>
+          <WorkFiguresGate reader={readWorkFigures}>
+            <WorkFigures>
+              {renderWorkFigure('overview-done')}
+              {renderWorkFigure('overview-running')}
+            </WorkFigures>
+          </WorkFiguresGate>
           </div>;
         })()}
       </header>}

@@ -1,7 +1,8 @@
 // OMN-25104 AC3, OMN-25103 AC2/AC3: a headline figure that is a count of the rows one served projection holds.
 // The figure comes from the served rows alone; the card keeps no list or count of its own. A read that failed, or
 // served no rows, shows Not measured with the reason, never 0: an unread or empty store is not a measured zero.
-import { useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
+import type { WorkFiguresReader } from '@/services/feature-flag-service';
 import { NOT_MEASURED } from '@/theme/format';
 import { Flag, Zap } from '@/theme/design-system/icons';
 import { ColumnTip } from '@/theme/design-system/components';
@@ -106,4 +107,18 @@ export function WorkFigures({ children }: { children: ReactNode }) {
       {children}
     </div>
   );
+}
+
+/**
+ * OMN-26044: the work figures show or hide by one setting. Absent while the setting is being read, and when it is off;
+ * an unreadable setting leaves the local default (on), never an error, and nothing else on the page moves.
+ */
+export function WorkFiguresGate({ reader, children }: { reader: WorkFiguresReader; children: ReactNode }) {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    let live = true;
+    reader().then(value => live && setVisible(value), () => live && setVisible(true));
+    return () => { live = false; };
+  }, [reader]);
+  return visible ? <>{children}</> : null;
 }
