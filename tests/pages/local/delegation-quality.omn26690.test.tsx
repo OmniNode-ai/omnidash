@@ -1,19 +1,21 @@
+// @vitest-environment jsdom
 /**
  * OMN-26690 AC3, the Ended with Claude column of the delegation-quality section; failure modes each test catches:
  * E1 a week that has a hand-back row still reads copy.not_measured, or a number that differs from the exposure;
  * E2 a week with runs and no hand-back reads copy.not_measured instead of a measured 0%, or a week with no runs reads 0%;
  * E3 a filter does not change the figure;
- * E4 cells that carry no ended_with_claude field (a server older than OMN-26690) read a number instead of copy.not_measured.
+ * E4 cells that carry no ended_with_claude field (a server older than OMN-26690) read a number instead of copy.not_measured;
+ * E5 a completely empty exposure (no rows, or one row with an empty cells list) reads copy.not_measured instead of copy.no_runs.
  */
 
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { formatShare } from '@/theme/format';
 // the fixture lives under tests/ because recorded model ids are not page code
-import recorded from '../../../tests/fixtures/omn26623/quality-weekly.recorded.json';
-import copy from './delegation-quality.config.json';
-import { DelegationQualitySection, type QualityCell } from './delegation-quality';
-import { modelOrUnknown } from './page-shared';
+import recorded from '../../fixtures/omn26623/quality-weekly.recorded.json';
+import copy from '@/pages/local/delegation-quality.config.json';
+import { DelegationQualitySection, type QualityCell } from '@/pages/local/delegation-quality';
+import { modelOrUnknown } from '@/pages/local/page-shared';
 
 afterEach(cleanup);
 
@@ -112,5 +114,17 @@ describe('OMN-26690 ended with Claude column', () => {
   it("E4 'cells with no ended_with_claude field keep reading Not measured'", () => {
     render(<DelegationQualitySection rows={OLD_ROWS} now={NOW} />);
     for (const week of WEEKS) expect(returned(week)).toBe(copy.not_measured);
+  });
+
+  it("E5 'a completely empty exposure reads no runs in every week, never Not measured'", () => {
+    const empties = [[], [{ tenant_id: recorded.rows[0].tenant_id, cells: [], total_runs: 0 }]];
+    for (const rows of empties) {
+      render(<DelegationQualitySection rows={rows} now={NOW} />);
+      for (const week of WEEKS) {
+        expect(returned(week)).toBe(copy.no_runs);
+        expect(returned(week)).not.toContain('%');
+      }
+      cleanup();
+    }
   });
 });

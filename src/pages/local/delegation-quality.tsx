@@ -75,8 +75,9 @@ export function weekFigures(
   taskType: string,
   model: string,
 ): WeekFigures[] {
-  // measured only when the exposure serves the figure on every cell (a server older than OMN-26690 does not)
-  const measured = cells.length > 0 && cells.every((cell) => typeof cell.ended_with_claude === 'number');
+  // not measured only when a cell is served without the figure (a server older than OMN-26690); an exposure
+  // with no cells at all has no runs, so every week reads no runs
+  const measured = cells.every((cell) => typeof cell.ended_with_claude === 'number');
   return weeks.map((week) => {
     const matching = cells.filter(
       (cell) =>

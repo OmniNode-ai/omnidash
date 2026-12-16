@@ -1,0 +1,33 @@
+# SPDX-FileCopyrightText: 2026 OmniNode.ai Inc.
+# SPDX-License-Identifier: MIT
+schema_version: "1.0.0"
+ticket_id: "OMN-26690"
+title: "A delegation handed back to Claude is stored as returned_to_caller, not quality_gate_refused"
+summary: >-
+  Acceptance for OMN-26690 in omnidash, the dashboard half of AC3: the Ended with Claude column of the Delegation quality section reads the share of runs from each cell's ended_with_claude, as omnimarket's delegation.quality-weekly.v1 serves it, instead of the fixed Not measured. A week with runs and no hand-back reads a measured 0%, a week with no runs and a completely empty exposure read no runs, and cells served without the field (a server older than OMN-26690) still read Not measured. omnimarket proves AC1, AC2 and the served count in its own contract.
+is_seam_ticket: false
+interface_change: false
+interfaces_touched: []
+requirements:
+  - id: "req-omn26690-ended-with-claude-column"
+    statement: >-
+      The Usage page's Ended with Claude column counts the runs stored returned_to_caller, by week, task type and model, and never shows a number for a week or exposure that has no runs.
+    acceptance:
+      - id: "AC3"
+        statement: >-
+          AC3: the OMN-26623 "ended with Claude" figure counts the returned_to_caller rows -- falsifier: a vitest over the recorded weekly exposure with a hand-back count on its cells fails while the column reads Not measured, and fails if an empty exposure reads anything but no runs.
+evidence_requirements: []
+emergency_bypass:
+  enabled: false
+  justification: ""
+  follow_up_ticket_id: ""
+dod_evidence:
+  - id: "dod-omn26690-ac3-ended-with-claude-column"
+    description: >-
+      AC3, dashboard half: tests/pages/local/delegation-quality.omn26690.test.tsx has five cases. E1 a week with a hand-back reads the exposure's share, E2 a week with runs and none reads a measured share and a week with no runs reads no runs, E3 the task type and model filters change the figure, E4 cells with no ended_with_claude field read Not measured, E5 a completely empty exposure reads no runs in every week. At omnidash dev 4eecd668 (the merge base) E1, E2 and E3 fail with Not measured where a share is expected; at the first head 526fec19 E5 fails with Not measured where no runs is expected; all five pass on the branch.
+    source: "manual"
+    binds_ac: ["AC3"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/pages/local/delegation-quality.omn26690.test.tsx"
+        cwd: "${OMNI_HOME}/omnidash"
