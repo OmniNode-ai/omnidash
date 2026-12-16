@@ -7,7 +7,7 @@ import { LOCAL_WINDOWS } from '@/contracts/local-windows';
 import { readableTime } from '@/theme/format';
 import { dailyMeteringTokens } from '@/lib/daily-metering-tokens';
 import { DailyMeteringTokens } from '@/components/dashboard/usage/DailyMeteringTokens';
-import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { modelTiersFrom } from '@/lib/dashboard-colors';
 import { Link, useLocation, useSearch } from 'wouter';
 import { Maximize2, X } from '@/theme/design-system/icons';
@@ -39,6 +39,7 @@ import { type DeclaredColumn, PAGE_TITLES, PANEL_CONCEPTS, type PanelSlice, Read
 import { type Row, asRecord, asRecords, isMissing, metricConfigFor, timeOf } from '@/pages/local/page-shared';
 import { WorkflowRun } from '@/pages/local/page-workflow';
 import { NoRunsYet } from '@/pages/local/page-runs';
+import { hideFixtureRuns } from '@/pages/local/fixture-rows';
 import { NoProviderKeys } from '@/pages/local/page-settings';
 import { OverviewStatusStrip } from '@/pages/local/page-overview';
 import { readWorkFiguresSetting, type WorkFiguresReader } from '@/services/feature-flag-service';
@@ -81,7 +82,9 @@ export function LocalDashboardPage({ pageName, syncUrl = false, navigationCache,
   // OMN-21166 part 26: API Keys and Credentials are sections of Settings, so they carry its destination identity.
   const destination: AppPage = embedded ? 'local-settings' : `local-${pageName}` as AppPage;
   const Frame = embedded ? 'div' : 'main';
-  const [snapshots, setSnapshots] = useState<BoundProjectionSnapshot[]>([]);
+  const [rawSnapshots, setSnapshots] = useState<BoundProjectionSnapshot[]>([]);
+  // OMN-27629 item 5: fixture runs leave here, so every page below counts the same real rows.
+  const { snapshots, hidden: fixturesHidden } = useMemo(() => hideFixtureRuns(rawSnapshots), [rawSnapshots]);
   // OMN-21166 AC77, OMN-24616 AC6: every page tells the top bar when its rows were last read from the runtime.
   const servedRead = latestServedRead(snapshots);
   // Each mounted part publishes under its own source, so Settings' four sections never overwrite each other's read.
@@ -567,6 +570,8 @@ export function LocalDashboardPage({ pageName, syncUrl = false, navigationCache,
           </div>;
         })()}
       </header>}
+      {fixturesHidden > 0 && <p className="local-dashboard-caption" data-testid="fixtures-hidden" role="note">
+        {`${formatDashboardCount(fixturesHidden)} fixture ${fixturesHidden === 1 ? 'run' : 'runs'} hidden: sample data, not counted on any page.`}</p>}
       {loading && <p role="status">Loading runtime exposures…</p>}
       {/* OMN-26665 AC3: the server cannot be reached, so what is on screen is the last data read. Said once for the page,
           and only when there is something kept to show: a first read that never succeeded has nothing to keep. */}

@@ -12,7 +12,7 @@ import { formatDashboardUsd as formatUsd } from '@/theme/format';
 import { useWorkflowHref } from '@/hooks/useWorkflowHref';
 import { failureCauseLabel, failureDetailText, tierLabel } from '@/pages/local/plain-text';
 import { causeLabelOf } from '@/pages/local/run-filter';
-import { typedFailureCauseOf } from '@/pages/local/insights';
+import { neverReachedModel, typedFailureCauseOf } from '@/pages/local/insights';
 import { shortId } from '@/components/dashboard/event-dash/primitives';
 import { type LocalPageDocument } from '@/layout/local-page-loader';
 import { localeString as fmtLocaleString } from '@/theme/format';
@@ -86,7 +86,7 @@ export function indexBy(rows: readonly unknown[], key: string): Map<string, Row>
   return index;
 }
 
-type RunStatus = 'passed' | 'failed' | 'Not recorded';
+type RunStatus = 'passed' | 'failed' | 'Not graded' | 'Not recorded';
 
 /**
  * A served boolean, read as Postgres sends it (true/false) or as the local SQLite store does (1/0), which has no
@@ -103,6 +103,8 @@ export function servedBoolean(value: unknown): boolean | null {
  * a run whose terminal was served not ok failed even when no verdict was served (it ended before the gate ran).
  */
 export function statusOf(decision: Row | undefined): RunStatus {
+  // OMN-27629 item 4: a run that never reached a model has no answer to grade.
+  if (decision !== undefined && neverReachedModel(decision)) return 'Not graded';
   if (servedBoolean(decision?.terminal_ok) === false) return 'failed';
   const passed = servedBoolean(decision?.quality_gate_passed);
   if (passed === null) return 'Not recorded';
