@@ -1,5 +1,5 @@
 // OMN-27629 item 2: when the provider list cannot be read, the line under it fits where the page is open. A hosted user is
-// not told to use a terminal command; keys are managed in the OmniNode app. Local keeps a line with no terminal command.
+// not told to use a terminal command; keys are managed in the OmniNode app. Local users keep the onex models list line.
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { ModelKeys } from '@/pages/local/model-keys';
@@ -25,12 +25,11 @@ describe.each([
     expect(container.textContent).toMatch(/OmniNode app/);
   });
 
-  it('127.0.0.1: keeps a line, with no terminal command', async () => {
+  it('127.0.0.1: local users keep the onex models list line (Lakshman, YES BATCH-0345)', async () => {
     openAt('127.0.0.1');
     const { container } = render(<ModelKeys client={failing} keys={keys} />);
     await screen.findByText(/503/);
-    expect(container.textContent).not.toMatch(/onex models list|terminal/i);
+    expect(container.textContent).toContain('onex models list');
     expect(container.textContent).not.toMatch(/OmniNode app/);
-    expect(container.textContent).toMatch(/Refresh/);
   });
 });

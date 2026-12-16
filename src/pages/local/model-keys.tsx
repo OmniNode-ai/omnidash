@@ -201,10 +201,11 @@ function ProviderCard({ row, keys, listed = true }: { row: ModelProviderRow; key
   </article>;
 }
 
-/** OMN-27629 item 2: the line after an unread provider list. Hosted users manage keys in the app; no terminal command either way. */
-function unreadHint(): string {
+/** OMN-27629 item 2: the line after an unread provider list. Local users keep the terminal command (Lakshman, YES
+ *  BATCH-0345); hosted users manage keys in the OmniNode app, so no command is named there. */
+function unreadHint(): ReactNode {
   return environmentLabel(window.location.hostname) === 'Local'
-    ? 'Refresh to try again.'
+    ? <>See them in your terminal with <code>onex models list</code>.</>
     : 'Your provider keys are managed in the OmniNode app.';
 }
 

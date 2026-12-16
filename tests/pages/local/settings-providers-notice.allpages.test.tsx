@@ -48,6 +48,19 @@ describe('OMN-23330 AC3: the providers notice shows only when no provider row is
     expect(table.compareDocumentPosition(reason[0]!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
+  // OMN-27629 (Lakshman, YES BATCH-0345): only a hosted page drops the terminal command; keys are managed in the app there.
+  it('N3 hosted: the same line names the OmniNode app and no terminal command', async () => {
+    const spy = vi.spyOn(window, 'location', 'get').mockReturnValue({ ...window.location, hostname: 'dev.dash.omninode.ai', host: 'dev.dash.omninode.ai' } as Location);
+    try {
+      render(<ModelKeys client={failing()} keys={KEYS} />);
+      await screen.findByText(REASON);
+      const reason = within(section()).getAllByText((_, el) => el?.tagName === 'P' && (el.textContent ?? '').includes(REASON));
+      expect(reason).toHaveLength(1);
+      expect(reason[0]!.textContent).not.toContain('onex models list');
+      expect(reason[0]!.textContent).toContain('OmniNode app');
+    } finally { spy.mockRestore(); }
+  });
+
   it('N4: nothing served and the list unread: the notice is the page\'s one statement', async () => {
     render(<ModelKeys client={failing()} keys={[]} />);
     expect(await within(section()).findByText(NOTICE)).toBeInTheDocument();
