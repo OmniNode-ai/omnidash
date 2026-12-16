@@ -1,5 +1,5 @@
 // OMN-19981 Amendment 6 (requirements FR-3): the six local pages are the dashboard's first navigation group.
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Providers } from '@/providers/Providers';
@@ -79,22 +79,5 @@ describe('Opening page (FR-3, F23)', () => {
   it('opens on Overview', () => {
     const slice = createUISlice(() => undefined, () => ({}) as FrameStore, {} as never);
     expect(slice.activePage).toBe('local-overview');
-  });
-});
-
-// OMN-27629 item 1: the group title follows the page's own host name (rendered, not just the helper).
-describe('Sidebar environment title (OMN-27629)', () => {
-  const titleAt = (host: string) => {
-    const spy = vi.spyOn(window, 'location', 'get').mockReturnValue({ ...window.location, hostname: host, host } as Location);
-    try {
-      render(<Sidebar />, { wrapper: Wrapper });
-      return document.querySelector('.sidebar-bottom-title')?.textContent ?? null;
-    } finally { spy.mockRestore(); }
-  };
-  it.each([['127.0.0.1', 'Local'], ['dev.dash.omninode.ai', 'DEV'], ['staging.dash.omninode.ai', 'STAGING']])('%s shows %s', (host, text) => {
-    expect(titleAt(host)).toBe(text);
-  });
-  it('shows no title on prod', () => {
-    expect(titleAt('dash.omninode.ai')).toBeNull();
   });
 });

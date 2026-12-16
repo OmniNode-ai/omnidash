@@ -14,7 +14,7 @@ vi.mock('@/config/generated/data-source-defaults', () => ({
   DECISIONS_PAGE_LIMIT_DEFAULT: 0,
 }));
 
-import { LocalDashboardPage } from './LocalDashboardPage';
+import { LocalDashboardPage } from '@/pages/LocalDashboardPage';
 import { resetExposureMetadataCache } from '@/data-source/projection-tenant';
 
 const DECISIONS = 'onex.snapshot.projection.delegation.decisions.v1';

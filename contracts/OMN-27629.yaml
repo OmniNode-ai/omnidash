@@ -5,7 +5,7 @@ ticket_id: "OMN-27629"
 title: "The hosted dashboard agrees with the local one"
 summary: >-
   AC14 of OMN-27629 (dashboard parity, omnidash), bound to the vitest files that carry its six falsifiers; every one of
-  them is new or extended on this branch, so each fails at the merge base and passes at the head. AC1 to AC13 are onex CLI and
+  them is a new file under tests/ on this branch, so each fails at the merge base and passes at the head. AC1 to AC13 are onex CLI and
   TUI criteria proved in omnimarket and are not claimed here.
 is_seam_ticket: false
 interface_change: false
@@ -29,7 +29,7 @@ dod_evidence:
     binds_ac: ["AC14"]
     checks:
       - check_type: "test_passes"
-        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run src/components/frame/environment-label.test.ts src/components/frame/Sidebar.local.test.tsx"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/components/frame/environment-label.test.ts tests/components/frame/sidebar-environment.omn27629.test.tsx"
         cwd: "${OMNI_HOME}/omnidash"
   - id: "dod-omn27629-model-keys"
     description: "AC14: The model-providers line gives hosted users no terminal command."
@@ -37,7 +37,7 @@ dod_evidence:
     binds_ac: ["AC14"]
     checks:
       - check_type: "test_passes"
-        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run src/pages/local/model-keys.omn27629.test.tsx"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/pages/local/model-keys.omn27629.test.tsx"
         cwd: "${OMNI_HOME}/omnidash"
   - id: "dod-omn27629-backend"
     description: "AC14: The Workflow page names one backend for a run."
@@ -45,7 +45,7 @@ dod_evidence:
     binds_ac: ["AC14"]
     checks:
       - check_type: "test_passes"
-        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run src/pages/local/workflow-backend.omn27629.test.tsx"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/pages/local/workflow-backend.omn27629.test.tsx"
         cwd: "${OMNI_HOME}/omnidash"
   - id: "dod-omn27629-not-graded"
     description: "AC14: A run that never reached a model reads Not graded and is left out of pass rates."
@@ -53,7 +53,7 @@ dod_evidence:
     binds_ac: ["AC14"]
     checks:
       - check_type: "test_passes"
-        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run src/pages/local/quality-not-graded.omn27629.test.ts"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/pages/local/quality-not-graded.omn27629.test.ts"
         cwd: "${OMNI_HOME}/omnidash"
   - id: "dod-omn27629-fixtures"
     description: "AC14: Every page counts the same real runs and says how many fixture runs are hidden."
@@ -61,7 +61,7 @@ dod_evidence:
     binds_ac: ["AC14"]
     checks:
       - check_type: "test_passes"
-        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run src/pages/local/fixture-rows.test.ts src/pages/LocalDashboardPage.omn27629.fixtures.test.tsx"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/pages/local/fixture-rows.test.ts tests/pages/LocalDashboardPage.omn27629.fixtures.test.tsx"
         cwd: "${OMNI_HOME}/omnidash"
   - id: "dod-omn27629-unknown-spend"
     description: "AC14: A run with unknown spend reads Not measured, never $0.00."
@@ -69,5 +69,5 @@ dod_evidence:
     binds_ac: ["AC14"]
     checks:
       - check_type: "test_passes"
-        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run src/pages/local/spend-not-measured.omn27629.test.tsx"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/pages/local/spend-not-measured.omn27629.test.tsx"
         cwd: "${OMNI_HOME}/omnidash"

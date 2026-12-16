@@ -1,6 +1,6 @@
 // OMN-27629 item 1: the sidebar names the environment from the page's own host name, never a fixed "Local".
 import { describe, it, expect } from 'vitest';
-import { environmentLabel } from './environment-label';
+import { environmentLabel } from '@/components/frame/environment-label';
 
 describe('environmentLabel', () => {
   it.each([
