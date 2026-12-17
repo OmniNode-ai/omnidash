@@ -1,26 +1,49 @@
-import { DELEGATION_DECISIONS_TOPIC, type BoundProjectionSnapshot } from '@/layout/local-page-loader';
+import { runSource, type RunScope } from '@/contracts/run-source';
+import { DELEGATION_DECISIONS_TOPIC, RUN_DECISION_SNAPSHOT, type BoundProjectionSnapshot } from '@/layout/local-page-loader';
 
-/**
- * OMN-27629 item 5: a row whose served data_source names anything but real data is fixture data (FR-2). A row with no
- * data_source, or a blank one, is not called a fixture.
- */
 export function isFixtureRow(row: unknown): boolean {
-  const source = row !== null && typeof row === 'object' ? (row as { data_source?: unknown }).data_source : undefined;
-  return typeof source === 'string' && source !== '' && source !== 'real';
+  return runSource(row) === 'fixture';
+}
+
+export function isExperimentRow(row: unknown): boolean {
+  return runSource(row) === 'experiment';
 }
 
 /**
- * The one place fixture runs leave the page. Every page reads the decisions list from these snapshots, so Overview, Runs,
- * Usage and the charts count the same real rows, and `hidden` is how many fixture runs the page can say it left out.
- * Only the decisions list is filtered; a failed read and every other topic come back as they were.
+ * Count both kinds of recorded calls before selecting the visible list. Keep the original cursor even when
+ * the selected page is empty. A failed refresh can carry last-good rows, which need the same selection.
  */
-export function hideFixtureRuns(snapshots: readonly BoundProjectionSnapshot[]): { snapshots: BoundProjectionSnapshot[]; hidden: number } {
+export function selectRunSnapshots(snapshots: readonly BoundProjectionSnapshot[], scope: RunScope) {
   let hidden = 0;
+  let experiments = 0;
+  let real = 0;
   const visible = snapshots.map((snapshot) => {
-    if (snapshot.topic !== DELEGATION_DECISIONS_TOPIC || snapshot.failure || !snapshot.rows?.some(isFixtureRow)) return snapshot;
-    const rows = snapshot.rows.filter((row) => !isFixtureRow(row));
-    hidden += snapshot.rows.length - rows.length;
-    return { ...snapshot, rows, rowCount: rows.length };
+    if (snapshot.topic !== DELEGATION_DECISIONS_TOPIC || !snapshot.rows?.length) return snapshot;
+    const rows = snapshot.rows.filter((row) => {
+      const source = runSource(row);
+      if (source === 'fixture') hidden++;
+      else if (source === 'experiment') experiments++;
+      else real++;
+      return source === scope;
+    });
+    return rows.length === snapshot.rows.length ? snapshot : { ...snapshot, rows, rowCount: rows.length };
   });
+  return { snapshots: visible, hidden, experiments, real };
+}
+
+/** Overview, Usage and the default Runs list count the same real decisions. */
+export function hideFixtureRuns(snapshots: readonly BoundProjectionSnapshot[]): { snapshots: BoundProjectionSnapshot[]; hidden: number } {
+  const { snapshots: visible, hidden } = selectRunSnapshots(snapshots, 'real');
   return { snapshots: visible, hidden };
+}
+
+/** A pasted id may be absent from the newest page. Prefer its exact decision, checking both ids. */
+export function workflowScope(snapshots: readonly BoundProjectionSnapshot[], id: string | null): RunScope {
+  if (!id) return 'real';
+  const matches = (row: unknown) => row !== null && typeof row === 'object'
+    && 'correlation_id' in row && row.correlation_id === id;
+  const exact = snapshots.find(read => read.topic === RUN_DECISION_SNAPSHOT && read.runId === id);
+  const decision = exact?.rows.find(matches)
+    ?? snapshots.find(read => read.topic === DELEGATION_DECISIONS_TOPIC)?.rows.find(matches);
+  return isExperimentRow(decision) ? 'experiment' : 'real';
 }

@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, type ReactNode } from 'react';
 import { DEFAULT_RUNS_VIEW, writeRunsSearch } from '@/navigation/runs-url-state';
 import { failureCauseOf } from './insights';
+import type { RunScope } from '@/contracts/run-source';
 
 /**
  * OMN-21166 (approved mockup, 2026-10-18): one filter for the Overview's latest runs, shared by the runs table's own
@@ -50,6 +51,6 @@ export function causeLabelOf(row: Readonly<Record<string, unknown>>): string {
 }
 
 /** OMN-19919 AC7 (OV-7): the Runs page filtered to the failed runs of one cause, through the Runs URL state. */
-export function causeHref(cause: string): string {
-  return `/runs?${writeRunsSearch('', { ...DEFAULT_RUNS_VIEW, status: 'failed', cause })}`;
+export function causeHref(cause: string, scope: RunScope = 'real'): string {
+  return `/runs?${writeRunsSearch(scope === 'experiment' ? 'source=experiment' : '', { ...DEFAULT_RUNS_VIEW, status: 'failed', cause })}`;
 }

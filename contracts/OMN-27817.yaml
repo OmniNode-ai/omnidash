@@ -1,0 +1,59 @@
+# SPDX-FileCopyrightText: 2026 OmniNode.ai Inc.
+# SPDX-License-Identifier: MIT
+schema_version: "1.0.0"
+ticket_id: "OMN-27817"
+title: "Show recorded experiments in OmniDash Runs without changing organic totals"
+summary: >-
+  Runs separates experiments from ordinary traffic using records already served for the signed-in tenant.
+  The automated checks cover the rendered page and row selection. AC3 also requires an isolated lab readback
+  and browser walkthrough at the pushed head. A local Vitest pass alone cannot establish that evidence.
+is_seam_ticket: false
+interface_change: false
+interfaces_touched: []
+requirements:
+  - id: "req-omn27817-runs-view"
+    statement: "Runs defaults to real traffic and keeps search, status and export within the selected view."
+    acceptance:
+      - id: "AC1"
+        statement: >-
+          AC1: Runs offers a visible Experiments view, retains its selection in the URL and labels the served
+          experiment records. Search, status and export respect the selected view. Real traffic stays the default
+          and actual fixtures stay hidden -- falsifier: npm test -- --run src/pages/LocalDashboardPage.experiments.test.tsx
+  - id: "req-omn27817-details-and-totals"
+    statement: "A selected experiment retains its own details across reloads and stays out of Overview and Usage."
+    acceptance:
+      - id: "AC2"
+        statement: >-
+          AC2: opening an experiment shows that exact run with its served tokens and outcome, even after reload.
+          Overview and Usage exclude experiment records. A fixture and an unknown source cannot be opted in as
+          an experiment -- falsifier: npm test -- --run src/pages/LocalDashboardPage.experiments.test.tsx
+  - id: "req-omn27817-isolated-lab"
+    statement: "Exercise both views and the selected run for one synthetic tenant on the isolated lab host at the pushed head."
+    acceptance:
+      - id: "AC3"
+        statement: >-
+          AC3: integrated: the rendered Runs page on an isolated lab host at the pushed head switches between real
+          and experiment rows from the same synthetic tenant and opens the selected run without altering the projection
+          or deploying the dashboard -- falsifier: the lab host readback is missing or mismatched for
+          npm test -- --run src/pages/LocalDashboardPage.experiments.test.tsx or a browser walkthrough on the same head
+          displays a fixture
+evidence_requirements: []
+emergency_bypass:
+  enabled: false
+  justification: ""
+  follow_up_ticket_id: ""
+dod_evidence:
+  - id: "dod-omn27817-runs-and-selection"
+    description: >-
+      Exercise the Runs view, filters, export, reloaded details and ordinary totals. Check the served experiment
+      marker independently so fixtures and unknown sources cannot enter the view. AC3 also needs the separate
+      same-head lab and browser evidence described above.
+    source: "manual"
+    binds_ac: ["AC1", "AC2", "AC3"]
+    checks:
+      - check_type: "test_passes"
+        check_value: >-
+          npm ci --prefer-offline --no-audit --no-fund &&
+          npm test -- --run src/pages/LocalDashboardPage.experiments.test.tsx &&
+          npm test -- --run tests/pages/local/fixture-rows.test.ts
+        cwd: "${OMNI_HOME}/omnidash"

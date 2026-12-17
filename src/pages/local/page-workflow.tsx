@@ -18,6 +18,7 @@ import { rowsForLocalBinding, DELEGATION_DECISIONS_TOPIC, RUN_TRACE_TOPIC, CORRE
 import { useModelIdentityStyle } from '@/components/dashboard/model-tiers';
 import { CopyButton, type Row, asRecords, causeTextOf, duration, isMissing, measuredText, modelOrUnknown, newestFirst, recorded, recordedCount, recordedTokens, statusOf, tierOf, tokensTitle } from '@/pages/local/page-shared';
 import { NoRunsYet } from '@/pages/local/page-runs';
+import { isExperimentRow, isFixtureRow } from '@/pages/local/fixture-rows';
 
 /** A served flag as a word. The stores serve it as 1 and 0 or as true and false; anything else is shown as served. */
 function yesOrNo(value: unknown): string {
@@ -371,6 +372,10 @@ export function WorkflowRun({ component, snapshots, requested, onOpen }: Workflo
   const runDecisionRead = snapshots.find((snapshot) => snapshot.topic === RUN_DECISION_SNAPSHOT && snapshot.runId === runId);
   const decision = asRecords(runDecisionRead?.rows ?? []).find((row) => row.correlation_id === runId)
     ?? decisions.find((row) => row.correlation_id === runId);
+  if (isFixtureRow(decision)) return <>
+    <RunPicker key={requested ?? ''} requested={requested} onOpen={onOpen} />
+    <EmptyState>This run has a fixture or unrecognized source.</EmptyState>
+  </>;
   const unread = (read: BoundProjectionSnapshot | undefined) => Boolean(read?.failure) && !read?.lastGoodAt;
   const deciding = runDecisionRead ?? decisionsRead;
   const decisionUnreadBy = decision === undefined && unread(deciding) ? deciding?.failure : undefined;
@@ -379,6 +384,7 @@ export function WorkflowRun({ component, snapshots, requested, onOpen }: Workflo
       <RunPicker key={requested ?? ''} requested={requested} onOpen={onOpen} />
       <p className="local-dashboard-subtitle local-run-title">
         Run <code>{runId}</code>
+        {isExperimentRow(decision) && <Badge>Experiment</Badge>}
         {requested === null && <span className="local-run-tag">newest run</span>}
         <CopyButton text={runId} label="Copy the run id" />
         <RunsBackLink />

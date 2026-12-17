@@ -10,6 +10,7 @@ import { passBand } from '@/pages/local/plain-text';
 import { BarTrack, ChartCard, ChartEmpty, ChartReadout, CumulativeColumns, DayAxis, DayColumns, Histogram, HourHeatmap, LinePlot, NamedByPanel, RankedBars, SeriesLegend, SeriesToggles, SpendColumns, dayTicks } from '@/theme/design-system/charts';
 import { ConceptIcon } from '@/components/dashboard/FieldIcon';
 import { causeHref, useSharedRunFilter } from './run-filter';
+import type { RunScope } from '@/contracts/run-source';
 import { escalationReason, failureCauseLabel } from './plain-text';
 import { Link, useLocation, useSearch } from 'wouter';
 import { DEFAULT_RUNS_VIEW, readRunsSearch, writeRunsSearch } from '@/navigation/runs-url-state';
@@ -290,7 +291,7 @@ function SeenAt({ label, at }: { label: string; at: number }) {
  * OV-7 (OMN-19919 AC7): failed runs per cause, each with its count, first and last seen, and a link to Runs filtered
  * to status=failed and that cause. The cause is failureCauseOf's, the same one the filter and the Runs list key on.
  */
-function FailureCauses({ runs, onInspectFailure, limit }: { runs: InsightRun[]; onInspectFailure?: (cause: string) => void; limit?: number }) {
+function FailureCauses({ runs, onInspectFailure, limit, runScope }: { runs: InsightRun[]; runScope?: RunScope; onInspectFailure?: (cause: string) => void; limit?: number }) {
   // OMN-21166 AC65: Overview shows the top causes only, ranked as Runs ranks them, with a link to the full list there.
   const all = causes(runs);
   const list = limit === undefined ? all : all.slice(0, limit);
@@ -314,7 +315,7 @@ function FailureCauses({ runs, onInspectFailure, limit }: { runs: InsightRun[]; 
               <span className="ins-list-value" data-field-tone="fail">{count(entry.count)}</span>
               <span className="ins-list-seen">
                 <span><SeenAt label="First seen" at={entry.firstSeen} /> · <SeenAt label="Last seen" at={entry.lastSeen} /></span>
-                <Link href={causeHref(entry.cause)} aria-label={`View runs failed by ${failureCauseLabel(entry.cause)}`}>View runs</Link>
+                <Link href={causeHref(entry.cause, runScope)} aria-label={`View runs failed by ${failureCauseLabel(entry.cause)}`}>View runs</Link>
               </span>
             </li>
           ))}
@@ -712,8 +713,8 @@ export function chartLimitLine(undatedCount: number): string | null {
   return parts.length > 0 ? parts.join(' · ') : null;
 }
 
-export function InsightsSection({ decisions, now, view = 'all', onInspectFailure, more, servedDays = null, complete = false, servedFailures = null }: {
-  decisions: readonly unknown[]; now: number; view?: 'all' | 'summary' | 'analysis' | 'runs' | 'tokens' | 'failures'; onInspectFailure?: (cause: string) => void;
+export function InsightsSection({ decisions, now, view = 'all', runScope, onInspectFailure, more, servedDays = null, complete = false, servedFailures = null }: {
+  runScope?: RunScope; decisions: readonly unknown[]; now: number; view?: 'all' | 'summary' | 'analysis' | 'runs' | 'tokens' | 'failures'; onInspectFailure?: (cause: string) => void;
   /** OMN-21970 AC2: delegation.daily.v1's per-day totals; when served, the daily charts draw them instead of the rows. */
   servedDays?: readonly ServedDay[] | null;
   /** OMN-21970 AC3: true when the decisions read walked every page, so the rows are every served run. */
@@ -741,7 +742,7 @@ export function InsightsSection({ decisions, now, view = 'all', onInspectFailure
   // Each row-drawn chart below is gated by the one coverage test above; served totals and categories are drawn whatever the rows reach.
   const taskMix = rowsUncovered ? notFullWindow : <TaskMix runs={runs} />;
   const passRate = rowChartsUncovered ? notFullWindow : <PassRateTrend days={chartDays} />;
-  const failures = servedFailures !== null ? <ServedFailureCategories categories={servedFailures} /> : rowFailuresUncovered ? notFullWindow : <FailureCauses runs={runs} onInspectFailure={onInspectFailure} />;
+  const failures = servedFailures !== null ? <ServedFailureCategories categories={servedFailures} /> : rowFailuresUncovered ? notFullWindow : <FailureCauses runs={runs} runScope={runScope} onInspectFailure={onInspectFailure} />;
   const duration = rowsUncovered ? notFullWindow : <DurationHistogram runs={runs} />;
   const models = rowsUncovered ? notFullWindow : <ModelScoreboard runs={runs} />;
   const hours = rowsUncovered ? notFullWindow : <ActivityHeatmap runs={runs} days={chartDaysList} window={window} />;

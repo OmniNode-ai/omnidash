@@ -3,6 +3,7 @@ import { ProjectionReadRefusedError } from '../data-source/http-snapshot-source'
 import type { ModelComponentContract } from '../shared/types/generated/onex-models';
 import { COMPONENT_WIDGET_KINDS } from '@shared/types/component-manifest';
 import { isTenantNotConfiguredError } from '../data-source/projection-tenant';
+import { runSource } from '../contracts/run-source';
 import { withDecisionsWindow } from '../contracts/local-read-budget';
 
 export type LocalPageName = 'overview' | 'runs' | 'workflow' | 'usage' | 'credentials' | 'api-keys' | 'status' | 'pricing';
@@ -553,7 +554,7 @@ function failedSnapshot(topic: string, failure: ProjectionReadFailure): BoundPro
 }
 
 /**
- * WF-3: the correlation id of the newest run, by the declared ordering authority of the decisions binding that sits
+ * WF-3: the correlation id of the newest real run, by the declared ordering authority of the decisions binding that sits
  * beside the run-trace binding. Null when that read failed, served no run, or its newest run records no id.
  */
 export function newestRunId(page: LocalPageDocument, snapshots: readonly BoundProjectionSnapshot[]): string | null {
@@ -567,7 +568,7 @@ export function newestRunId(page: LocalPageDocument, snapshots: readonly BoundPr
   let newest: Record<string, unknown> | null = null;
   let newestAt = Number.NEGATIVE_INFINITY;
   for (const row of snapshot.rows) {
-    if (!isRecord(row)) continue;
+    if (!isRecord(row) || runSource(row) !== 'real') continue;
     const value = row[binding.ordering_authority_field];
     const parsed = typeof value === 'string' ? Date.parse(value) : Number.NaN;
     const at = Number.isFinite(parsed) ? parsed : Number.NEGATIVE_INFINITY;

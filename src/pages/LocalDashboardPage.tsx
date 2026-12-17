@@ -39,7 +39,8 @@ import { type DeclaredColumn, PAGE_TITLES, PANEL_CONCEPTS, type PanelSlice, Read
 import { type Row, asRecord, asRecords, isMissing, metricConfigFor, timeOf } from '@/pages/local/page-shared';
 import { WorkflowRun } from '@/pages/local/page-workflow';
 import { NoRunsYet } from '@/pages/local/page-runs';
-import { hideFixtureRuns } from '@/pages/local/fixture-rows';
+import { selectRunSnapshots, workflowScope } from '@/pages/local/fixture-rows';
+import type { RunScope } from '@/contracts/run-source';
 import { NoProviderKeys } from '@/pages/local/page-settings';
 import { OverviewStatusStrip } from '@/pages/local/page-overview';
 import { readWorkFiguresSetting, type WorkFiguresReader } from '@/services/feature-flag-service';
@@ -87,8 +88,28 @@ export function LocalDashboardPage({ pageName, syncUrl = false, navigationCache,
   const destination: AppPage = embedded ? 'local-settings' : `local-${pageName}` as AppPage;
   const Frame = embedded ? 'div' : 'main';
   const [rawSnapshots, setSnapshots] = useState<BoundProjectionSnapshot[]>([]);
-  // OMN-27629 item 5: fixture runs leave here, so every page below counts the same real rows.
-  const { snapshots, hidden: fixturesHidden } = useMemo(() => hideFixtureRuns(rawSnapshots), [rawSnapshots]);
+  // WF-3: the run Workflow shows is the one its address names (or, without address sync, the one picked here).
+  const search = useSearch();
+  const [, navigate] = useLocation();
+  const [pickedRunId, setPickedRunId] = useState<string | null>(null);
+  const requestedRunId = pageName !== 'workflow' ? null : syncUrl ? readWorkflowRunId(search) : pickedRunId;
+  const [pickedScope, setPickedScope] = useState<RunScope>('real');
+  const selectedScope = syncUrl ? (new URLSearchParams(search).get('source') === 'experiment' ? 'experiment' : 'real') : pickedScope;
+  // Filter only the rendered decisions. Paging and refresh merge the unfiltered snapshots in latest.current.
+  const runScope = pageName === 'runs' ? selectedScope : workflowScope(rawSnapshots, requestedRunId);
+  const { snapshots, hidden: fixturesHidden, experiments, real } = useMemo(
+    () => selectRunSnapshots(rawSnapshots, runScope), [rawSnapshots, runScope],
+  );
+  const decisionsRead = snapshots.find(snapshot => snapshot.topic === DELEGATION_DECISIONS_TOPIC);
+  const chooseScope = (scope: RunScope) => {
+    if (scope === runScope) return;
+    if (!syncUrl) return setPickedScope(scope);
+    const params = new URLSearchParams(search);
+    if (scope === 'experiment') params.set('source', scope);
+    else params.delete('source');
+    params.delete('page');
+    navigate(PAGE_PATHS['local-runs'] + (params.size ? '?' + params.toString() : ''));
+  };
   // OMN-21166 AC77, OMN-24616 AC6: every page tells the top bar when its rows were last read from the runtime.
   const servedRead = latestServedRead(snapshots);
   // Each mounted part publishes under its own source, so Settings' four sections never overwrite each other's read.
@@ -145,11 +166,6 @@ export function LocalDashboardPage({ pageName, syncUrl = false, navigationCache,
   const recent = navigationCache ?? ownCache.current;
   // One source per mounted page, so a double mount (React's development mode) shares its reads in flight.
   const source = useRef<ReturnType<typeof createSnapshotSource> | null>(null);
-  // WF-3: the run Workflow shows is the one its address names (or, without address sync, the one picked here).
-  const search = useSearch();
-  const [, navigate] = useLocation();
-  const [pickedRunId, setPickedRunId] = useState<string | null>(null);
-  const requestedRunId = pageName !== 'workflow' ? null : syncUrl ? readWorkflowRunId(search) : pickedRunId;
   const openRun = (runId: string | null) => {
     if (!syncUrl) {
       setPickedRunId(runId);
@@ -340,7 +356,10 @@ export function LocalDashboardPage({ pageName, syncUrl = false, navigationCache,
     }
   };
 
-  const emptyState = page ? resolveLocalPageEmptyState(page, snapshots) : null;
+  const pageState = page ? resolveLocalPageEmptyState(page, snapshots) : null;
+  // An empty selection may still have a cursor. The run table owns its scoped empty state and load control.
+  const emptyState = pageName === 'runs' && pageState === 'NO_RUNS_YET'
+    && (runScope === 'experiment' || decisionsRead?.truncated || experiments > 0) ? null : pageState;
   const now = Date.now();
   const interval = pageRefreshMs(page?.dashboard.refresh_interval_seconds) / 1000;
 
@@ -400,6 +419,8 @@ export function LocalDashboardPage({ pageName, syncUrl = false, navigationCache,
               snapshots={snapshots}
               pageSize={pageSize}
               syncUrl={syncUrl}
+              runScope={pageName === 'runs' ? runScope : undefined}
+              hasRecordedRuns={real + experiments > 0}
               activityWindow={activityWindow}
               meteringView={meteringView}
               slice={slice}
@@ -538,10 +559,18 @@ export function LocalDashboardPage({ pageName, syncUrl = false, navigationCache,
         {/* Live review 2026-10-25: no "Explore runs" button; the sidebar's Runs and Recent runs' "View all runs" lead there. */}
         {/* OMN-21166 AC63: the owning page's summary strip, part of its header, from the same served rows its panels
             read; a read that failed draws no strip (its panels say why). */}
-        {!loading && !error && page && pageName === 'runs' && (() => {
-          const read = snapshots.find(snapshot => snapshot.topic === DELEGATION_DECISIONS_TOPIC);
-          return read && !read.failure ? <RunsKpis rows={read.rows} now={now} complete={read.truncated !== true} /> : null;
-        })()}
+        {!loading && !error && page && pageName === 'runs' && decisionsRead && (!decisionsRead.failure || decisionsRead.lastGoodAt) && <>
+          <div className="local-run-scope" role="group" aria-label="Run source">
+            <button type="button" aria-pressed={runScope === 'real'} onClick={() => chooseScope('real')}>
+              Real runs <span>{formatDashboardCount(real)}</span>
+            </button>
+            <button type="button" aria-pressed={runScope === 'experiment'} onClick={() => chooseScope('experiment')}>
+              Experiments <span>{formatDashboardCount(experiments)}</span>
+            </button>
+            {decisionsRead.truncated && <small>Loaded runs only</small>}
+          </div>
+          {!decisionsRead.failure && <RunsKpis rows={decisionsRead.rows} now={now} complete={!decisionsRead.truncated} />}
+        </>}
         {!loading && !error && page && pageName === 'usage' && (() => {
           const read = snapshots.find(snapshot => snapshot.topic === METERING_SUMMARY_TOPIC);
           return read && !read.failure ? <UsageKpis rows={read.rows} /> : null;
@@ -763,7 +792,7 @@ export function LocalDashboardPage({ pageName, syncUrl = false, navigationCache,
                   return insights ? renderComponent(insights) : null;
                 })()}
                 {(() => {
-                  const tiers = page.components.find(component => component.component_id === 'runs-tier-mix');
+                  const tiers = runScope === 'real' && page.components.find(component => component.component_id === 'runs-tier-mix');
                   return (
                     <Panel className="local-runs-routing-panel" aria-labelledby="runs-routing-title" aria-busy="false">
                       <PanelTitle id="runs-routing-title"><ConceptIcon concept="runs-analysis" label="Routing" size={16} />Routing</PanelTitle>

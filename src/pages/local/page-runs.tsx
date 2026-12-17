@@ -24,7 +24,8 @@ import { PassRateSparkline, TaskIcon } from '@/pages/local/insight-charts';
 import { RoutingAnalysis } from '@/pages/local/usage-analysis';
 import { Badge, ConfirmDialog, DashboardTabs, DataTable, Dialog, Dropdown, EmptyState, Fact, FactList, InfoTip, Panel, PanelTitle, Tooltip } from '@/theme/design-system/components';
 import { Bot, ChartArea, CircleCheck, CircleDollarSign, FileJson, FileSpreadsheet, Gauge, Layers, ListChecks, Server, Timer, TriangleAlert } from '@/theme/design-system/icons';
-import { isFixtureRow } from '@/pages/local/fixture-rows';
+import { isExperimentRow, isFixtureRow } from '@/pages/local/fixture-rows';
+import type { RunScope } from '@/contracts/run-source';
 import { failureCauseLabel, failureDetailText, taskLabel, tierLabel } from '@/pages/local/plain-text';
 import { causeLabelOf, useRunFilter } from '@/pages/local/run-filter';
 import { Meter } from '@/theme/design-system/charts';
@@ -212,6 +213,7 @@ export function NoRunsYet() {
 }
 
 interface RunsTableProps {
+  runScope?: RunScope;
   /** delegation.decisions.v1 rows: every run, failed ones included (RU-1's source). */
   decisions: readonly unknown[];
   /** delegation.savings.v1 sessions, looked up by session_id = correlation_id for the cost and baseline-label columns. */
@@ -238,9 +240,6 @@ interface RunsTableProps {
 function breakableHost(host: string): ReactNode[] {
   return host.split(/(?<=\.)/).flatMap((part, index) => (index === 0 ? [part] : [<wbr key={index} />, part]));
 }
-
-/** A row whose served data_source names anything but real data is fixture data (FR-2). */
-const isFixture = isFixtureRow;
 
 /**
  * OMN-21166 part 10 AC58: a passed run has no failure cause; its cell reads a dash with an accessible "No failure",
@@ -316,7 +315,7 @@ function FailedStatus({ run }: { run: Row }) {
  * paged. The backend is the served backend_id; a run served without one is filtered as Not recorded. No
  * per-run saving or baseline price: savings are window totals from metering-summary.v1 only (OMN-19980 AC2).
  */
-export function RunsTable({ decisions, sessions, now = Date.now(), pageSize = 25, syncUrl = false, truncated = false, onLoadMore, loadingMore = false, loadMoreError = null }: RunsTableProps) {
+export function RunsTable({ decisions, sessions, runScope, now = Date.now(), pageSize = 25, syncUrl = false, truncated = false, onLoadMore, loadingMore = false, loadMoreError = null }: RunsTableProps) {
   const hosted = useHostedDashboard();
   const chartsSlot = useContext(RunChartsSlot);
   const routingSlot = useContext(RunRoutingSlot);
@@ -342,6 +341,10 @@ export function RunsTable({ decisions, sessions, now = Date.now(), pageSize = 25
   const [location, navigate] = useLocation();
   const [localView, setLocalView] = useState<RunsViewState>(DEFAULT_RUNS_VIEW);
   const [selectedRunId, setSelectedRunId] = useState<string | null>(null);
+  useEffect(() => {
+    if (!syncUrl) setLocalView(current => current.page === 1 ? current : { ...current, page: 1 });
+    setSelectedRunId(null);
+  }, [runScope, syncUrl]);
   const view = syncUrl ? readRunsSearch(search) : localView;
   const { status, cause, model, backend, tier = 'all', span, day = '', task = 'all', query = '' } = view;
   const pageIndex = view.page - 1;
@@ -477,6 +480,14 @@ export function RunsTable({ decisions, sessions, now = Date.now(), pageSize = 25
     link.click();
     URL.revokeObjectURL(href);
   };
+  // The cursor belongs to the full decisions read. The next page can supply the first match for the current view.
+  const history = <>
+    {truncated && onLoadMore && <>
+      <button type="button" aria-label="Load more runs" disabled={loadingMore} onClick={onLoadMore}>{loadingMore ? 'Loading…' : 'Load more runs'}</button>
+      <span>Each press reads one more page from the oldest end of the run history.</span>
+    </>}
+    {loadMoreError != null && <span role="alert">{loadMoreError}</span>}
+  </>;
   // OMN-21166 part 13: no day chips; the Window filter covers them, and a day in the address still filters.
   const weekChart = (
     <figure className="local-chart local-runs-week" aria-label="This week">
@@ -560,7 +571,12 @@ export function RunsTable({ decisions, sessions, now = Date.now(), pageSize = 25
       {/* Lakshman 2026-11-04: the scope line ("N recent runs returned; earlier history is not included") and the totals
           line under it are removed from Runs; the pager below still counts the matching runs. */}
       {routingSlot && createPortal(<RoutingAnalysis rows={runs} complete={!truncated} />, routingSlot)}
-      {shown.length === 0 ? <EmptyState>No runs match these filters</EmptyState> : (
+      {shown.length === 0 ? <>
+        <EmptyState>{truncated ? 'No matches in the runs loaded so far.'
+          : runs.length === 0 && runScope ? (runScope === 'experiment' ? 'No experiment runs recorded.' : 'No real runs recorded.')
+          : 'No runs match these filters'}</EmptyState>
+        {((truncated && onLoadMore) || loadMoreError != null) && <div className="local-dashboard-pager">{history}</div>}
+      </> : (
         <>
           <div className={`local-runs-list-detail${selectedRun ? ' local-runs-list-detail--selected' : ''}`}>
             <div className="local-runs-table-column">
@@ -643,7 +659,8 @@ export function RunsTable({ decisions, sessions, now = Date.now(), pageSize = 25
                   <td data-label="Run" className="local-dashboard-cell-token">
                     {/* WF-3: a run opens its own path on Workflow; a run with no recorded id has nothing to open. */}
                     <RunRef id={run.correlation_id} short />
-                    {isFixture(run) && <Badge>fixture</Badge>}
+                    {isExperimentRow(run) && <Badge>Experiment</Badge>}
+                    {isFixtureRow(run) && <Badge>fixture</Badge>}
                   </td>
                   <td data-label="Time" className="local-dashboard-cell-token local-dashboard-cell-time"><RunTimeCell value={run.created_at} /></td>
                   <td data-label="Task type">{isMissing(run.task_type) ? recorded(run.task_type) : <span className="local-task-cell"><TaskIcon task={String(run.task_type)} />{taskLabel(run.task_type)}</span>}</td>
@@ -700,6 +717,7 @@ export function RunsTable({ decisions, sessions, now = Date.now(), pageSize = 25
             {selectedRun && <div className="local-run-detail">
             <p className="local-dashboard-caption local-run-selected-facts">
               <OutcomePill value={statusOf(selectedRun)} />
+              {isExperimentRow(selectedRun) && <Badge>Experiment</Badge>}
               <CellTime value={selectedRun.created_at} />
             </p>
             {/* Lakshman 2026-11-11: the dialog shows the fields the table shows, in its order: with both switches off the
@@ -748,15 +766,7 @@ export function RunsTable({ decisions, sessions, now = Date.now(), pageSize = 25
             <span>{`Runs ${current * pageSize + 1}–${current * pageSize + page.length} of ${formatDashboardCount(shown.length)}`}</span>
             <button type="button" aria-label="Previous page" disabled={current === 0} onClick={() => updateView({ page: current })}>Previous</button>
             <button type="button" aria-label="Next page" disabled={current >= pages - 1} onClick={() => updateView({ page: current + 2 })}>Next</button>
-            {/* OMN-19998: no load walks the run history, so a truncated list offers the viewer the rest, one page per
-                press. The next cursor starts an ASCENDING walk from the OLDEST run, so a press adds the earliest unread
-                page of history — the copy names that and claims no contiguity with the rows above. No button when the
-                read is complete (not truncated). */}
-            {truncated && onLoadMore && <>
-              <button type="button" aria-label="Load more runs" disabled={loadingMore} onClick={onLoadMore}>{loadingMore ? 'Loading…' : 'Load more runs'}</button>
-              <span>Showing the runs read so far; each press reads one more page of runs from the oldest end.</span>
-            </>}
-            {loadMoreError != null && <span role="alert">{loadMoreError}</span>}
+            {history}
           </div>
           {/* OMN-21166 part 18 AC118: the run charts sit in the page's one "More analysis" (RunChartsSlot). */}
           {/* Outside the Runs page (no slot provided) the list draws its charts after itself. */}

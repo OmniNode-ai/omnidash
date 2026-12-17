@@ -15,6 +15,7 @@ import { UsageInsights } from '@/pages/local/usage-insights';
 import { DataTable, EmptyState } from '@/theme/design-system/components';
 import { plainFailureMessage } from '@/pages/local/plain-text';
 import { causeHref } from '@/pages/local/run-filter';
+import type { RunScope } from '@/contracts/run-source';
 import { meteringFilledDays, servedDailyDays } from '@/pages/local/insights';
 import { DashboardAccess, dashboardAccessRow } from '@/pages/local/access';
 import { ConceptIcon } from '@/components/dashboard/FieldIcon';
@@ -153,7 +154,9 @@ export function MeteringDayTable({ title, rows, columns }: {
  */
 export interface PanelSlice { key: string; title: string; concept: string }
 
-export function TableComponent({ component, snapshots, pageSize, syncUrl, columns, activityWindow, meteringView = 'all', slice, onLoadMore, loadingMore, loadMoreError }: {
+export function TableComponent({ component, snapshots, pageSize, syncUrl, columns, activityWindow, meteringView = 'all', slice, runScope, hasRecordedRuns, onLoadMore, loadingMore, loadMoreError }: {
+  runScope?: RunScope;
+  hasRecordedRuns?: boolean;
   slice?: PanelSlice;
   component: LocalPageDocument['components'][number];
   snapshots: readonly BoundProjectionSnapshot[];
@@ -214,10 +217,13 @@ export function TableComponent({ component, snapshots, pageSize, syncUrl, column
       : null} />
   </>;
   }
-  if (component.component_id === 'runs-insights') return <>{rows.length === 0 ? <NoRunsYet /> : <InsightsSection decisions={rows} now={Date.now()} view="analysis" complete={decisionsComplete} onInspectFailure={cause => {
-    navigate(causeHref(cause));
-    document.querySelector('[data-component="recent-runs"]')?.scrollIntoView?.({ block: 'start' });
-  }} />}</>;
+  if (component.component_id === 'runs-insights') {
+    if (rows.length === 0) return <EmptyState status={false}>No runs to analyze in this view.</EmptyState>;
+    return <InsightsSection decisions={rows} now={Date.now()} view="analysis" runScope={runScope} complete={decisionsComplete} onInspectFailure={cause => {
+      navigate(causeHref(cause, runScope));
+      document.querySelector('[data-component="recent-runs"]')?.scrollIntoView?.({ block: 'start' });
+    }} />;
+  }
   if (component.component_id === 'overview-trend') {
     // The Overview window, as the activity charts receive it.
     const now = Date.now();
@@ -308,8 +314,11 @@ export function TableComponent({ component, snapshots, pageSize, syncUrl, column
   // which draws the Runs columns and the run filters over whatever rows it was handed: an alert row rendered as
   // one run of "Not recorded". A table that reads another exposure needs its own renderer named here.
   if (component.component_id === 'status-alerts') return <AlertsTable rows={rows} columns={columns} />;
-  return rows.length === 0 ? <NoRunsYet /> : <RunsTable decisions={rows} sessions={lookup} pageSize={pageSize} syncUrl={syncUrl}
-    truncated={snapshots.find(snapshot => snapshot.topic === DELEGATION_DECISIONS_TOPIC)?.truncated}
+  if (rows.length === 0 && !decisionsWalk?.truncated && !hasRecordedRuns) {
+    return runScope === 'experiment' ? <EmptyState>No experiment runs recorded.</EmptyState> : <NoRunsYet />;
+  }
+  return <RunsTable decisions={rows} sessions={lookup} pageSize={pageSize} syncUrl={syncUrl} runScope={runScope}
+    truncated={decisionsWalk?.truncated}
     onLoadMore={onLoadMore} loadingMore={loadingMore} loadMoreError={loadMoreError} />;
 }
 
