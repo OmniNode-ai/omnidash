@@ -1,7 +1,8 @@
 // OMN-23330 AC24: part of the local pages, split out of LocalDashboardPage.tsx (3,926 lines) with no change to what
 // any page draws. The Runs page: the run list, its table, filters and column widths.
 import { NOT_MEASURED } from '@/theme/format';
-import { runDurationOf } from '@/contracts/run-duration';
+import { durationText, runDurationOf } from '@/contracts/run-duration';
+import { useHostedDashboard } from '@/services/hosted-dashboard';
 import { formatDashboardCount } from '@/theme/format';
 import { readableTime } from '@/theme/format';
 import { exactMs } from '@/theme/format';
@@ -316,6 +317,7 @@ function FailedStatus({ run }: { run: Row }) {
  * per-run saving or baseline price: savings are window totals from metering-summary.v1 only (OMN-19980 AC2).
  */
 export function RunsTable({ decisions, sessions, now = Date.now(), pageSize = 25, syncUrl = false, truncated = false, onLoadMore, loadingMore = false, loadMoreError = null }: RunsTableProps) {
+  const hosted = useHostedDashboard();
   const chartsSlot = useContext(RunChartsSlot);
   const routingSlot = useContext(RunRoutingSlot);
   const id = useId();
@@ -714,7 +716,8 @@ export function RunsTable({ decisions, sessions, now = Date.now(), pageSize = 25
                     <Fact key="Tokens out" term={<><ConceptIcon concept="tokens-out" size={13} />Tokens out</>} data-field-tone="tokens-out" data-field-unavailable={isMissing(run.tokens_output)} valueTitle={tokensTitle(run.tokens_output, 'out')}>{recordedTokens(run.tokens_output)}</Fact>];
                   case 'cost': return [<Fact key="Cost" term={<><ConceptIcon concept="cost" size={13} />Cost</>} data-field-tone="cost">{costOf(selectedSession, run)}</Fact>];
                   case 'savings': return [<Fact key="Modelled saving" term={<><ConceptIcon concept="savings" size={13} />Modelled saving</>} data-field-tone="savings">{runModelledCell(run)}</Fact>];
-                  case 'duration': return [<Fact key="Duration" term={<><ConceptIcon concept="duration" size={13} />Duration</>} data-field-tone="duration">{duration(runDurationOf(run))}</Fact>];
+                  // OMN-27474 AC4: on the hosted dashboard a run with no whole-run time says why.
+                  case 'duration': return [<Fact key="Duration" term={<><ConceptIcon concept="duration" size={13} />Duration</>} data-field-tone="duration">{durationText(duration(runDurationOf(run)), runDurationOf(run), hosted)}</Fact>];
                   case 'backend': return [<Fact key="Backend" term={<><ConceptIcon concept="backend" size={13} />Backend</>} data-field-tone="backend">{recorded(run.backend_id)}</Fact>];
                   case 'host': return [<Fact key="Host" term={<><ConceptIcon concept="host" size={13} />Host</>} data-field-tone="host">{recorded(run.host)}</Fact>];
                   case 'baseline': return [<Fact key="Baseline model" term={<><ConceptIcon concept="baseline" size={13} />Baseline model</>} data-field-tone="baseline">{recorded(isMissing(run.savings_baseline_model) ? selectedSession?.baseline_model : run.savings_baseline_model)}</Fact>];

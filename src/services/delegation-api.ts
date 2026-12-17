@@ -45,6 +45,8 @@ export interface DelegationDecisionRow {
   quality_gate_passed: boolean;
   quality_gate_detail: string | null;
   latency_ms: number | null;
+  /** OMN-27474 AC4: a cloud run's model call time; latency_ms is empty on those rows. */
+  delegation_latency_ms?: number | null;
   created_at: string;
 }
 

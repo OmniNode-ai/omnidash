@@ -43,6 +43,7 @@ import { hideFixtureRuns } from '@/pages/local/fixture-rows';
 import { NoProviderKeys } from '@/pages/local/page-settings';
 import { OverviewStatusStrip } from '@/pages/local/page-overview';
 import { readWorkFiguresSetting, type WorkFiguresReader } from '@/services/feature-flag-service';
+import { hostedPage, useHostedDashboard } from '@/services/hosted-dashboard';
 import { ServedCountCard, WorkFigures, WorkFiguresGate, type ServedRows, doneItemsCount, runningRowsCount } from '@/pages/local/served-count-card';
 import { DelegationQualitySection } from '@/pages/local/delegation-quality';
 
@@ -78,7 +79,10 @@ export interface LocalDashboardCache {
 export { readableTime };
 
 export function LocalDashboardPage({ pageName, syncUrl = false, navigationCache, embedded = false, readWorkFigures = readWorkFiguresSetting }: LocalDashboardPageProps) {
-  const [page, setPage] = useState<LocalPageDocument | null>(null);
+  const [loadedPage, setPage] = useState<LocalPageDocument | null>(null);
+  // OMN-27474 AC6: the hosted dashboard leaves out the components nothing writes in the cloud.
+  const hosted = useHostedDashboard();
+  const page = useMemo(() => hostedPage(loadedPage, hosted), [loadedPage, hosted]);
   // OMN-21166 part 26: API Keys and Credentials are sections of Settings, so they carry its destination identity.
   const destination: AppPage = embedded ? 'local-settings' : `local-${pageName}` as AppPage;
   const Frame = embedded ? 'div' : 'main';
@@ -552,7 +556,7 @@ export function LocalDashboardPage({ pageName, syncUrl = false, navigationCache,
           const walk = snapshots.find(snapshot => snapshot.topic === DELEGATION_DECISIONS_TOPIC);
           const meteringRead = snapshots.find(snapshot => snapshot.topic === METERING_SUMMARY_TOPIC);
           return <div className="local-overview-statusline">
-          <OverviewStatusStrip env={record(rawRowsFor(status, snapshots, 0)[0])} now={now} window={overviewWindow}
+          <OverviewStatusStrip hosted={hosted} env={record(rawRowsFor(status, snapshots, 0)[0])} now={now} window={overviewWindow}
             metering={meteringRead && !meteringRead.failure ? meteringRead.rows : null}
             complete={walk !== undefined && !walk.failure && walk.truncated !== true} decisions={walk?.rows ?? []}
             statusFailed={bindingFailedEmpty(status, snapshots)}

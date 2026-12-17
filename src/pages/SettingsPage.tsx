@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ConceptIcon } from '@/components/dashboard/FieldIcon';
 import { DestinationIcon } from '@/navigation/destination-icons';
 import { LocalDashboardPage, type LocalDashboardCache } from './LocalDashboardPage';
+import { HOSTED_HIDDEN_SETTINGS, useHostedDashboard } from '@/services/hosted-dashboard';
 
 // OMN-21970 AC10 (Lakshman 2026-11-02, "yes best way", after a review of how leading AI products lay out settings):
 // Settings has a section menu down its left side and shows the chosen section beside it, as Linear, Vercel and
@@ -61,7 +62,12 @@ function useSectionInView(current: SectionHash) {
 }
 
 export function SettingsPage({ navigationCache }: { navigationCache: LocalDashboardCache }) {
-  const current = useSectionHash();
+  const requested = useSectionHash();
+  // OMN-27474 AC6: Access and System status describe this machine, so the hosted dashboard leaves them out, and a
+  // hash that names one opens Model providers.
+  const hosted = useHostedDashboard();
+  const sections = hosted ? SETTINGS_SECTIONS.filter(section => !HOSTED_HIDDEN_SETTINGS.has(section.hash)) : SETTINGS_SECTIONS;
+  const current = sections.some(section => section.hash === requested) ? requested : 'providers';
   useSectionInView(current);
   return <main data-destination="local-settings" aria-label="Settings page" className="local-dashboard-page local-dashboard-page--settings">
     <header className="local-dashboard-header">
@@ -73,7 +79,7 @@ export function SettingsPage({ navigationCache }: { navigationCache: LocalDashbo
     <div className="local-settings-layout">
       <nav className="local-settings-menu" aria-label="Settings sections">
         <p className="local-settings-menu-label">Sections</p>
-        <ol>{SETTINGS_SECTIONS.map((section, index) => {
+        <ol>{sections.map((section, index) => {
           const active = section.hash === current;
           return <li key={section.id}>
             {/* Overview's stat tabs (Lakshman 2026-11-05, "Settings ... like runs, overview"): each section in its concept colour,
@@ -89,9 +95,9 @@ export function SettingsPage({ navigationCache }: { navigationCache: LocalDashbo
       </nav>
       <div className="local-settings-content">
         {/* A section takes no landmark name, so the "Model providers" region stays the provider list's own (OMN-20816). */}
-        {SETTINGS_SECTIONS.map((section, index) => <section key={section.id} id={section.id} hidden={section.hash !== current}
+        {sections.map((section, index) => <section key={section.id} id={section.id} hidden={section.hash !== current}
           className={`local-settings-section${section.single ? ' local-settings-section--single' : ''}`}>
-          <p className="local-settings-eyebrow mono" aria-hidden="true">{`Section ${String(index + 1).padStart(2, '0')} of ${String(SETTINGS_SECTIONS.length).padStart(2, '0')}`}</p>
+          <p className="local-settings-eyebrow mono" aria-hidden="true">{`Section ${String(index + 1).padStart(2, '0')} of ${String(sections.length).padStart(2, '0')}`}</p>
           <h2 id={`${section.id}-heading`}>{section.title}</h2>
           <p className="local-settings-description">{section.description}</p>
           <LocalDashboardPage pageName={section.page} embedded navigationCache={navigationCache} />

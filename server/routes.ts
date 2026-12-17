@@ -198,8 +198,12 @@ export async function checkProjectionReachable(): Promise<boolean> {
 // the caller's query is forwarded, and tenantScopedQuery still sets the tenant.
 // Each name is written as a literal, so no property name comes from the request
 // (CodeQL js/remote-property-injection), and the signed-in tenant is spread last.
+// OMN-27474 AC5: correlation_id is forwarded too. A per-run read (Workflow's run steps and
+// its decision row) names one run with it, and the projection API filters by it; without it
+// a one-run read on dev.dash.omninode.ai returned every run of the tenant.
 function projectionPagingQuery(query: Record<string, unknown>): Record<string, unknown> {
   return {
+    ...(query.correlation_id !== undefined ? { correlation_id: query.correlation_id } : {}),
     ...(query.since !== undefined ? { since: query.since } : {}),
     ...(query.limit !== undefined ? { limit: query.limit } : {}),
     ...(query.order !== undefined ? { order: query.order } : {}),
@@ -644,10 +648,12 @@ router.get('/api/settings/feature-flags', (_req, res) => {
 // without a release. A setting that cannot be read is never an error: the default is off hosted, on local.
 router.get('/api/settings/dashboard', async (_req, res) => {
   const hosted = (() => { try { return loadAuthConfig().tenantMode === 'required'; } catch { return false; } })();
-  res.json(await readDashboardSettings(async (name) => {
+  const settings = await readDashboardSettings(async (name) => {
     await primeStoreSecrets([`store:${name}`]);
     return readPrimedStoreSecret(`store:${name}`);
-  }, hosted));
+  }, hosted);
+  // OMN-27474 AC6: the pages hide what nothing writes in the cloud, from this one answer.
+  res.json({ ...settings, hosted });
 });
 
 router.get('/api/runtime-config', (_req, res) => {
