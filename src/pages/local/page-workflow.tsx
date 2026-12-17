@@ -1,6 +1,6 @@
 // OMN-23330 AC24: part of the local pages, split out of LocalDashboardPage.tsx (3,926 lines) with no change to what
 // any page draws. The Workflow page: one run, its summary, neighbours and timeline.
-import { MODEL_CALL_TIME_LABEL, RUN_DURATION, runDurationOf } from '@/contracts/run-duration';
+import { MODEL_CALL_TIME_LABEL, RUN_DURATION, modelCallTimeOf, runDurationOf } from '@/contracts/run-duration';
 import { formatDashboardCount } from '@/theme/format';
 import { readableTime } from '@/theme/format';
 import { useId, useState, type CSSProperties, type ReactNode } from 'react';
@@ -58,12 +58,12 @@ export function RunSummary({ decision, showAnalysis = false }: { decision: Row |
     ['Queue wait', duration(decision.queue_wait_ms)],
     // OMN-24615 AC8: Duration is the served run duration, as on Runs; the model call is its own, named tile.
     [RUN_DURATION.label, duration(runDurationOf(decision))],
-    [MODEL_CALL_TIME_LABEL, duration(decision.latency_ms)],
+    [MODEL_CALL_TIME_LABEL, duration(modelCallTimeOf(decision))],
   ];
   const timings = [
     { key: 'queue_wait_ms', label: 'Queue wait', value: decision.queue_wait_ms },
     { key: RUN_DURATION.column, label: RUN_DURATION.label, value: runDurationOf(decision) },
-    { key: 'latency_ms', label: MODEL_CALL_TIME_LABEL, value: decision.latency_ms },
+    { key: 'latency_ms', label: MODEL_CALL_TIME_LABEL, value: modelCallTimeOf(decision) },
   ];
   // OMN-21166 part 13: a chart whose one drawable bar is the total duration repeats the Duration tile, so it is left
   // out; the chart's own rule decides what is drawable, and the tiles still say Not recorded for the rest.

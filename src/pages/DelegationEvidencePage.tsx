@@ -1,4 +1,5 @@
 import { formatDashboardCount } from '@/theme/format';
+import { modelCallTimeOf } from '@/contracts/run-duration';
 import { NOT_MEASURED, NOT_RECORDED } from '@/theme/format';
 /**
  * OMN-12943 — Delegation Evidence (ported from prototype view-delegation.jsx).
@@ -154,7 +155,7 @@ function buildChain(row: CorrelationTraceRow): ChainStep[] {
     { step: 2, label: 'Model routed', detail: `${row.model_name}${row.routing_rule ? ` (rule: ${row.routing_rule})` : ''}`, evidence: 'observed', kind: '' },
     { step: 3, label: 'Answer returned', detail: row.response_text ? 'Answer recorded' : 'No answer recorded', evidence: row.response_text ? 'observed' : 'inferred', kind: '' },
     { step: 4, label: 'Quality gate', detail: ok ? 'Passed' : escalationReason(row.quality_gate_detail ?? 'Failed').text, evidence: 'observed', kind: ok ? 'ok' : 'fail' },
-    { step: 5, label: 'Run recorded', detail: fmtLatency(row.latency_ms), evidence: 'observed', kind: ok ? 'ok' : 'fail' },
+    { step: 5, label: 'Run recorded', detail: fmtLatency(modelCallTimeOf(row) as number | null | undefined), evidence: 'observed', kind: ok ? 'ok' : 'fail' },
   ];
 }
 
@@ -221,7 +222,7 @@ function SelectedRun({ correlationId, decision, decisionsFailure, unidentified =
           { k: 'Correlation', v: row.correlation_id, accent: true },
           { k: 'Task type', v: taskLabel(row.task_type) },
           { k: 'Model', v: row.model_name },
-          { k: 'Model call time', v: fmtLatency(row.latency_ms) },
+          { k: 'Model call time', v: fmtLatency(modelCallTimeOf(row) as number | null | undefined) },
           { k: 'Tokens in', v: <TokenCount value={row.tokens_input} direction="in" /> },
           { k: 'Tokens out', v: <TokenCount value={row.tokens_output} direction="out" /> },
           // A measured zero is the run table's muted "$0.00", the served text its title (OMN-22168; OMN-24616 AC6).
@@ -660,7 +661,7 @@ function DecisionDetail({ row }: { row: DelegationDecisionRow }) {
           { k: 'Model', v: row.model_name },
           { k: 'Quality detail', v: row.quality_gate_detail ? escalationReason(row.quality_gate_detail).text : '—' },
           { k: 'Tokens in / out', v: <><span data-field-tone="tokens-in" data-field-unavailable={row.tokens_input == null}><TokenCount value={row.tokens_input} direction="in" /></span>{' / '}<span data-field-tone="tokens-out" data-field-unavailable={row.tokens_output == null}><TokenCount value={row.tokens_output} direction="out" /></span></> },
-          { k: 'Model call time', v: fmtLatency(row.latency_ms) },
+          { k: 'Model call time', v: fmtLatency(modelCallTimeOf(row) as number | null | undefined) },
           { k: 'Created', v: readableTime(row.created_at) ?? row.created_at },
         ]}
       />
@@ -700,7 +701,7 @@ function RecentDelegations({ decisions, available }: { decisions: DelegationDeci
       column is as wide as its longest name, so nothing breaks at the joins. */}{r.model_name}</span> },
     { key: 'state', label: 'State', width: '120px', concept: 'run-outcome', tip: 'Whether the run passed or failed its quality gate.', render: (r) => <StateBadge passed={r.quality_gate_passed} /> },
     { key: 'tokens', label: 'Tokens', num: true, width: '112px', concept: 'tokens', tip: 'Tokens the run took to reach a compliant answer.', render: (r) => formatDashboardCount(r.tokens_to_compliance) },
-    { key: 'latency_ms', label: 'Model call time', num: true, width: '120px', concept: 'duration', tip: 'How long the model call took (latency_ms). A run\'s whole duration is on Runs.', render: (r) => fmtLatency(r.latency_ms) },
+    { key: 'latency_ms', label: 'Model call time', num: true, width: '120px', concept: 'duration', tip: 'How long the model call took (latency_ms, or delegation_latency_ms for a cloud run). A run\'s whole duration is on Runs.', render: (r) => fmtLatency(modelCallTimeOf(r) as number | null | undefined) },
     // OMN-21166 AC60: the time reads as on the other pages; the served value is the title.
     { key: 'created_at', label: 'Created', num: true, width: '200px', concept: 'age', tip: 'When the run was recorded, in UTC. Hover a time for the exact value.', render: (r) => <span className="dim" title={r.created_at}>{readableTime(r.created_at) ?? r.created_at}</span> },
   ];
