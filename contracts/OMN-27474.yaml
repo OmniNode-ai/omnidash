@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 schema_version: "1.0.0"
 ticket_id: "OMN-27474"
-title: "The local dashboard's run count, saved and measured figures and correlation ids agree with its own runs"
+title: "Every dashboard figure comes from the runs it lists, on the local and the hosted dashboard"
 summary: >-
   AC1, AC2 and AC3 of OMN-27474, each bound to the vitest file that carries its falsifier; all three files are new on
   this branch, so each check fails at the merge base and passes at the head. AC3's falsifier also names a read of the
@@ -30,6 +30,30 @@ requirements:
       - id: "AC3"
         statement: >-
           AC3: two runs with different correlation ids show two different ids on the Runs page, in run details and in the JSON export -- falsifier: a vitest with two fixture runs asserting the rendered and exported ids differ, plus a read of the installed store for the 0.0.4 runs recorded on the ticket to settle whether the stored values are distinct
+  - id: "req-omn27474-model-call-time"
+    statement: "A cloud run's model call time shows on Runs, Workflow and Delegation Evidence; Duration keeps one meaning."
+    acceptance:
+      - id: "AC4"
+        statement: >-
+          AC4: Model call time reads latency_ms and, where that is empty, delegation_latency_ms on Runs (run details), Workflow and Delegation Evidence; Duration stays execution_ms and, on the hosted dashboard where it is empty, reads Not measured with a one-sentence reason -- falsifier: a vitest where a row with only delegation_latency_ms = 15636 reads 15.6 s as Model call time and its Duration never reads 15.6 s, failing at the merge base
+  - id: "req-omn27474-run-filter"
+    statement: "A trace read for one run returns only that run."
+    acceptance:
+      - id: "AC5"
+        statement: >-
+          AC5: a read with correlation_id=A reaches the projection API with correlation_id=A and the signed-in tenant, and returns only run A -- falsifier: a server vitest with a local projection API that filters by correlation_id, failing at the merge base where every run came back
+  - id: "req-omn27474-hosted"
+    statement: "The hosted dashboard shows only what the cloud records and does not speak of this machine."
+    acceptance:
+      - id: "AC6"
+        statement: >-
+          AC6: the hosted dashboard hides system status, alerts, local identity and dashboard access, usage by model and day, and run steps, and is not named Local; the local dashboard keeps them -- falsifier: vitests rendering each in hosted and local mode, of which the hosted cases fail at the merge base
+  - id: "req-omn27474-savings-agree"
+    statement: "Overview Savings, Usage Saved and Delegation Evidence savings show one figure."
+    acceptance:
+      - id: "AC7"
+        statement: >-
+          AC7: the three Savings figures show the same value for one metering summary row -- falsifier: a vitest over one row asserting the three agree, with a positive control that a page fed another row reads another figure
 evidence_requirements: []
 emergency_bypass:
   enabled: false
@@ -59,4 +83,36 @@ dod_evidence:
     checks:
       - check_type: "test_passes"
         check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run src/pages/local/omn27474.correlation-ids.test.tsx"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn27474-ac4-model-call-time"
+    description: "AC4: a cloud run's delegation_latency_ms reads 15.6 s as Model call time on Workflow and Delegation Evidence; Duration reads Not measured, never 15.6 s."
+    source: "manual"
+    binds_ac: ["AC4"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run src/pages/OMN-27474.model-call-time.test.tsx"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn27474-ac5-run-filter"
+    description: "AC5: a one-run read forwards correlation_id with the signed-in tenant and returns that run alone."
+    source: "manual"
+    binds_ac: ["AC5"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/server/projection-run-filter.omn27474.test.ts"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn27474-ac6-hosted"
+    description: "AC6: hosted pages leave out the five local sections, Settings offers two sections, the strip names no runtime status, a cloud Duration says why, and the server answers hosted."
+    source: "manual"
+    binds_ac: ["AC6"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run src/pages/OMN-27474.hosted.test.tsx tests/server/settings-hosted.omn27474.test.ts src/components/frame/Sidebar.omn27474-hosted.test.tsx"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn27474-ac7-savings-agree"
+    description: "AC7: Overview, Usage and Delegation Evidence show $12.34 for one metering row; fed another row, each reads another figure."
+    source: "manual"
+    binds_ac: ["AC7"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run src/pages/OMN-27474.savings-agree.test.tsx"
         cwd: "${OMNI_HOME}/omnidash"
