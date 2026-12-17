@@ -43,7 +43,7 @@ import { hideFixtureRuns } from '@/pages/local/fixture-rows';
 import { NoProviderKeys } from '@/pages/local/page-settings';
 import { OverviewStatusStrip } from '@/pages/local/page-overview';
 import { readWorkFiguresSetting, type WorkFiguresReader } from '@/services/feature-flag-service';
-import { hostedPage, useHostedDashboard } from '@/services/hosted-dashboard';
+import { hostedPage, useHostedDashboard } from '@/hooks/useHostedDashboard';
 import { ServedCountCard, WorkFigures, WorkFiguresGate, type ServedRows, doneItemsCount, runningRowsCount } from '@/pages/local/served-count-card';
 import { DelegationQualitySection } from '@/pages/local/delegation-quality';
 

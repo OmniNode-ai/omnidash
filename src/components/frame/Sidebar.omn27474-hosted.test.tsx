@@ -5,7 +5,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { Providers } from '@/providers/Providers';
 import { RegistryProvider } from '@/registry/RegistryProvider';
-import { HostedReaderContext } from '@/services/hosted-dashboard';
+import { HostedReaderContext } from '@/hooks/useHostedDashboard';
 import { Sidebar } from './Sidebar';
 import { useFrameStore } from '@/store/store';
 import type { RegistryManifest } from '@/registry/types';

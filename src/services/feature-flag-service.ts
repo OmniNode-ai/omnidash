@@ -70,7 +70,7 @@ export async function fetchFeatureFlags(baseUrl = ''): Promise<FetchFlagsResult>
 // The reader is injected into the page so a test (or another host) supplies its own.
 export type WorkFiguresReader = () => Promise<boolean>;
 
-const DASHBOARD_SETTINGS_ENDPOINT = '/api/settings/dashboard';
+export const DASHBOARD_SETTINGS_ENDPOINT = '/api/settings/dashboard';
 
 /** Whether the Running and Done figures show. A server that cannot be read leaves the local default, on. */
 export const readWorkFiguresSetting: WorkFiguresReader = async () => {

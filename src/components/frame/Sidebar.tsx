@@ -28,7 +28,7 @@ import { DeleteDashboardDialog } from './DeleteDashboardDialog';
 import { pageForPath, pagePath } from '@/navigation/page-routes';
 import { DestinationIcon } from '@/navigation/destination-icons';
 import { environmentLabel } from './environment-label';
-import { useHostedDashboard } from '@/services/hosted-dashboard';
+import { useHostedDashboard } from '@/hooks/useHostedDashboard';
 
 /** The local pages in the required order; Settings holds API Keys and Credentials (OMN-21166 part 26). */
 const LOCAL_PAGES: ReadonlyArray<{ page: AppPage; label: string; icon: React.ReactNode }> = [

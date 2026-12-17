@@ -2,7 +2,7 @@
 /**
  * OMN-27474 AC6: the dashboard settings answer says whether this dashboard is hosted.
  *
- * The pages hide the sections nothing writes in the cloud (src/services/hosted-dashboard.ts), and they learn that they
+ * The pages hide the sections nothing writes in the cloud (src/hooks/useHostedDashboard.ts), and they learn that they
  * are on the hosted dashboard from GET /api/settings/dashboard. The server is hosted when it signs customers in
  * (auth.tenant_mode 'required', as on dev.dash.omninode.ai); the local dashboard runs with it disabled.
  *

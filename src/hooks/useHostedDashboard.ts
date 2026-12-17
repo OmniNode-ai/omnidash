@@ -5,10 +5,10 @@
 // words that only fit one machine. The local dashboard is unchanged.
 import { createContext, useContext, useEffect, useState } from 'react';
 import { environmentLabel } from '@/components/frame/environment-label';
+import { DASHBOARD_SETTINGS_ENDPOINT } from '@/services/feature-flag-service';
 
 export type HostedReader = () => Promise<boolean>;
 
-const DASHBOARD_SETTINGS_ENDPOINT = '/api/settings/dashboard';
 let pending: Promise<boolean> | null = null;
 
 /** The server's answer, read once per page load; a failed read is tried again next time it is asked. */

@@ -32,7 +32,7 @@ vi.mock('@/data-source/authed-fetch', () => ({
   authedFetch: async () => new Response(JSON.stringify({ rows: [] }), { status: 200, headers: { 'Content-Type': 'application/json' } }),
 }));
 
-import { HostedReaderContext, hostedPage } from '@/services/hosted-dashboard';
+import { HostedReaderContext, hostedPage } from '@/hooks/useHostedDashboard';
 import { loadLocalPageConfig } from '@/layout/local-page-loader';
 import { OverviewStatusStrip } from '@/pages/local/page-overview';
 import { RunSummary } from './LocalDashboardPage';
