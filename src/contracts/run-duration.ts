@@ -20,6 +20,14 @@ export function modelCallTimeOf(
   return latency === null || latency === undefined ? run?.delegation_latency_ms : latency;
 }
 
+/** OMN-27474 AC4: why a cloud run has no Duration. Its run result carries the model call alone (ModelDelegationResult). */
+export const HOSTED_DURATION_REASON = 'the cloud does not record the whole-run time yet.';
+
+/** The Duration text: as formatted, except a hosted run with no served duration says why it is not measured. */
+export function durationText(formatted: string, value: unknown, hosted: boolean): string {
+  return hosted && (value === null || value === undefined) ? `Not measured: ${HOSTED_DURATION_REASON}` : formatted;
+}
+
 /** The run's served duration, read from the one column the backend names. */
 export function runDurationOf(run: Readonly<Record<string, unknown>> | null | undefined): unknown {
   return run?.[RUN_DURATION.column];

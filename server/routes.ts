@@ -648,10 +648,12 @@ router.get('/api/settings/feature-flags', (_req, res) => {
 // without a release. A setting that cannot be read is never an error: the default is off hosted, on local.
 router.get('/api/settings/dashboard', async (_req, res) => {
   const hosted = (() => { try { return loadAuthConfig().tenantMode === 'required'; } catch { return false; } })();
-  res.json(await readDashboardSettings(async (name) => {
+  const settings = await readDashboardSettings(async (name) => {
     await primeStoreSecrets([`store:${name}`]);
     return readPrimedStoreSecret(`store:${name}`);
-  }, hosted));
+  }, hosted);
+  // OMN-27474 AC6: the pages hide what nothing writes in the cloud, from this one answer.
+  res.json({ ...settings, hosted });
 });
 
 router.get('/api/runtime-config', (_req, res) => {

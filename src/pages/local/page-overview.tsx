@@ -56,7 +56,7 @@ export function ModelUsagePanel({ row }: { row: Row | null }) {
  * reason. The last run is the newest served decision's time, the run total delegation.model-routing.v1's served
  * total_delegations, and the median run time the served decisions' durations, as the Runs page reads them.
  */
-export function OverviewStatusStrip({ env, decisions, routing, now, window = 'all', metering = null, routingFailed = false, complete = false, decisionsRead = 'served', statusFailed = false }: {
+export function OverviewStatusStrip({ env, decisions, routing, now, window = 'all', metering = null, routingFailed = false, complete = false, decisionsRead = 'served', statusFailed = false, hosted = false }: {
   env: Row | null; decisions: readonly unknown[]; routing: Row | null; now: number; complete?: boolean;
   /** OMN-26665 AC4: how the decisions read stands. An empty list means an empty store only when it was served; a read
    * still out is loading, and one that failed or timed out was not read. */
@@ -68,6 +68,8 @@ export function OverviewStatusStrip({ env, decisions, routing, now, window = 'al
   window?: OverviewWindow; metering?: readonly unknown[] | null;
   /** OMN-26515: the routing read could not be read, so an empty metering read is not a measured zero. */
   routingFailed?: boolean;
+  /** OMN-27474 AC6: the hosted dashboard shows the run facts only; the runtime status is this machine's. */
+  hosted?: boolean;
 }) {
   const observed = env && !isMissing(env.observed_state) ? String(env.observed_state) : null;
   const state = observed === null ? 'unknown' : observed === 'running' ? 'running' : 'attention';
@@ -107,8 +109,8 @@ export function OverviewStatusStrip({ env, decisions, routing, now, window = 'al
     <div className="local-overview-status" role="status" aria-label="Runtime status" data-state={state}>
       <span className="local-overview-status-dot" aria-hidden="true" />
       {/* OMN-22168 ("do all", item 3): the state opens Settings' System status, where the runtime's details are. */}
-      <strong><Link href="/settings#system" className="local-overview-status-link">{observed === null ? (statusFailed ? 'Runtime status unavailable' : 'Runtime status not recorded') : `Runtime ${observed}`}</Link></strong>
-      {reason && <span className="local-overview-status-reason">{reason}</span>}
+      {!hosted && <strong><Link href="/settings#system" className="local-overview-status-link">{observed === null ? (statusFailed ? 'Runtime status unavailable' : 'Runtime status not recorded') : `Runtime ${observed}`}</Link></strong>}
+      {!hosted && reason && <span className="local-overview-status-reason">{reason}</span>}
       {/* Lakshman 2026-11-04 ("colourful"): each fact is a chip with its own glyph and tone. */}
       <span className="local-status-chip" data-tone="blue"><Clock3 size={14} aria-hidden="true" data-semantic-concept="status:last-run" />{lastRun}</span>
       <span className="local-status-chip" data-tone="purple"><Rows3 size={14} aria-hidden="true" data-semantic-concept="status:runs-read" />{total}</span>
