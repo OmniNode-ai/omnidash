@@ -9,7 +9,6 @@ import { PostgresProjectionReader } from './postgres-projection-reader.js';
 import { loadAuthConfig, loadDataSourceConfig } from './data-source-contract.js';
 import { primeStoreSecrets, readPrimedStoreSecret } from '../src/handlers/secret-store.js';
 import { readDashboardSettings } from '../src/handlers/dashboard-settings.js';
-import { environmentLabel } from '../src/components/frame/environment-label.js';
 import {
   invokeRuntimeCommand,
   RuntimeEdgeError,
@@ -649,8 +648,12 @@ router.get('/api/settings/feature-flags', (_req, res) => {
  * OMN-27474 AC6, AC20: whether this server is the hosted dashboard. It is when it requires a tenant token, or when
  * its OMNIDASH_BASE_URL (set by every cloud overlay) names a host that is not a loopback address: dev.dash signs
  * customers in through its session login with tenant mode disabled. The rule matches the page's own first guess
- * (environmentLabel). An unset, empty or malformed base URL is local. Never throws.
+ * (environmentLabel: loopback is Local, any other host is hosted). An unset, empty or malformed base URL is local.
+ * Never throws.
  */
+// The loopback names src/components/frame/environment-label.ts calls Local; the server project does not import src/.
+const LOOPBACK_HOSTS: ReadonlySet<string> = new Set(['localhost', '127.0.0.1', '[::1]', '::1']);
+
 function isHostedServer(): boolean {
   try {
     if (loadAuthConfig().tenantMode === 'required') return true;
@@ -660,7 +663,7 @@ function isHostedServer(): boolean {
   const base = process.env.OMNIDASH_BASE_URL?.trim();
   if (!base) return false;
   try {
-    return environmentLabel(new URL(base).hostname) !== 'Local';
+    return !LOOPBACK_HOSTS.has(new URL(base).hostname.toLowerCase());
   } catch {
     return false;
   }
