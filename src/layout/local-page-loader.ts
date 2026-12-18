@@ -61,6 +61,13 @@ export interface LocalPageLoadOptions {
    * panel, so a failed read leaves the header without the figure and adds no notice.
    */
   headerTopics?: readonly string[];
+  /**
+   * OMN-27474 r6 AC25: the work-figures setting (WorkFiguresReader). When it reads off, the Running and Done feeds
+   * (done-items.v1, floor-integration-rows.v1) are not requested at all: on the hosted dashboard they are internal
+   * tables with no tenant column and answer an error for a figure the page hides anyway. Read once per load; an
+   * unreadable setting keeps the local default (on), as WorkFiguresGate does. Absent reads both feeds as before.
+   */
+  workFigures?: () => Promise<boolean>;
 }
 
 /**
@@ -490,7 +497,16 @@ export async function loadLocalPageSnapshots(
     const { truncated: _truncated, nextCursor: _next, ...rest } = first;
     return complete ? { ...rest, rows, rowCount: rows.length } : { ...rest, rows, rowCount: rows.length, truncated: true, nextCursor: cursor };
   };
+  let workFiguresOn: Promise<boolean> | undefined;
+  const workFiguresAllowed = (): Promise<boolean> => options.workFigures === undefined
+    ? Promise.resolve(true)
+    : (workFiguresOn ??= options.workFigures().then(value => value, () => true));
   const readTopic = async (topic: string, params?: Readonly<Record<string, string>>) => {
+    if (params === undefined && WALKED_COUNT_TOPICS.has(topic) && !(await workFiguresAllowed())) {
+      const unread = unreadSnapshot(topic);
+      publish(unread);
+      return unread;
+    }
     // OMN-24458: the decisions list names its window; a windowed page has no cursor, so it is never walked.
     const readParams = topic === DELEGATION_DECISIONS_TOPIC && params === undefined && options.decisionsRouteWindow !== undefined
       ? { window: options.decisionsRouteWindow }

@@ -277,6 +277,8 @@ export function LocalDashboardPage({ pageName, syncUrl = false, navigationCache,
           isCurrent: current,
           decisionsWalk: decisionsWalkFor(pageName, trigger, latest.current.find(snapshot => snapshot.topic === DELEGATION_DECISIONS_TOPIC)),
           ...(pageName === 'runs' ? { headerTopics: [METERING_SUMMARY_TOPIC] } : {}),
+          // OMN-27474 r6 AC25: Running and Done are not read at all while the work-figures setting is off.
+          workFigures: readWorkFigures,
           ...(decisionsRouteWindow === undefined ? {} : { decisionsRouteWindow }),
         });
         if (current()) {
@@ -319,7 +321,7 @@ export function LocalDashboardPage({ pageName, syncUrl = false, navigationCache,
       clearInterval(timer);
       unsubscribeRefresh();
     };
-  }, [pageName, requestedRunId, recent, decisionsRouteWindow]);
+  }, [pageName, requestedRunId, recent, decisionsRouteWindow, readWorkFigures]);
 
   /**
    * OMN-19998: the Runs page's Load more. No load walks the run history, so a truncated decisions snapshot names where

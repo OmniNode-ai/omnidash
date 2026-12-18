@@ -21,6 +21,7 @@
     "server",
     "src/handlers/secret-store.ts",
     "src/handlers/dashboard-settings.ts",
+    "src/handlers/cloud-models.ts",
     "shared/types/command-topics.ts",
     "shared/types/web-renderer-capability.ts"
   ]

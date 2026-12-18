@@ -109,6 +109,25 @@ requirements:
           cost_usd or its session local_cost_usd is served 0) and in the Delegation Evidence selected-run Cost card; a
           measured free run keeps its muted $0.00 and a priced run its figure -- falsifier:
           src/pages/omn27474.unknown-spend-cost.test.tsx, which fails on dev d00991508575ee2fc60803a82aafe3ae644da2c8.
+  - id: "req-omn27474-cloud-models"
+    statement: "The hosted dashboard serves the provider list Settings reads, in the shape the local dashboard serves."
+    acceptance:
+      - id: "AC24"
+        statement: >-
+          AC24: GET /models on the hosted server answers {"providers": [...]} with one row per provider that has a live
+          saved key (provider, set_up, ordered models, last_test, tried_first, first_model), read from the OmniNode API
+          with the signed-in user's own token; no key, key prefix, key ref or fingerprint is served, and no token, no API
+          address or an API failure is one plain refusal code -- falsifier: tests/server/cloud-models.omn27474.test.ts,
+          which fails on dev 9f816bb3d13b2c6bdb5cf5fd911042e287ebd33a.
+  - id: "req-omn27474-hosted-work-figures-unread"
+    statement: "With the work-figures setting off, the pages never request the Running and Done feeds."
+    acceptance:
+      - id: "AC25"
+        statement: >-
+          AC25: with show_work_figures false the page loader sends no request for done-items.v1 or
+          floor-integration-rows.v1 and leaves their snapshots without a failure; on, unreadable or absent it reads both;
+          the setting is read once per load -- falsifier:
+          tests/layout/local-page-loader.omn27474-r6-work-figures.test.ts, W1/W2 and W5 fail on dev 9f816bb3d13b2c6bdb5cf5fd911042e287ebd33a.
 evidence_requirements: []
 emergency_bypass:
   enabled: false
@@ -237,4 +256,20 @@ dod_evidence:
     checks:
       - check_type: "test_passes"
         check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run src/pages/omn27474.unknown-spend-cost.test.tsx"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn27474-ac24-cloud-models"
+    description: "AC24: the hosted GET /models serves the local row shape from the user's own saved keys, never a key."
+    source: "manual"
+    binds_ac: ["AC24"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/server/cloud-models.omn27474.test.ts"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn27474-ac25-work-figures-unread"
+    description: "AC25: Running and Done are not requested while the work-figures setting is off."
+    source: "manual"
+    binds_ac: ["AC25"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/layout/local-page-loader.omn27474-r6-work-figures.test.ts"
         cwd: "${OMNI_HOME}/omnidash"
