@@ -13,7 +13,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useFrameStore } from '@/store/store';
-import { NOT_READ } from '@/lib/customer-reason';
+import { NOT_READ } from '@/pages/local/customer-reason';
 /** OMN-27474 spec r5 AC13: with developer tools on, a failed read's technical reason follows the plain sentence. */
 const dev = (reason: string) => `${NOT_READ} (${reason})`;
 import { Router } from 'wouter';

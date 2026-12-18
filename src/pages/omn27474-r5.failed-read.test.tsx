@@ -8,7 +8,7 @@
 //       string or a crash. Guard: a tenant-not-configured refusal keeps its own typed state.
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { customerReason } from '@/lib/customer-reason';
+import { customerReason } from '@/pages/local/customer-reason';
 import { ServedCountCard } from '@/pages/local/served-count-card';
 import { failedReadReason, readFailureReason } from '@/pages/DelegationEvidencePage';
 import { EvEmpty } from '@/components/dashboard/event-dash/primitives';

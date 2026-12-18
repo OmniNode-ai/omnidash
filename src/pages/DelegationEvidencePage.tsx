@@ -11,7 +11,7 @@ import { NOT_MEASURED, NOT_RECORDED } from '@/theme/format';
  */
 
 import { useEffect, useState, type ReactNode, type CSSProperties } from 'react';
-import { customerReason, withDeveloperDetail } from '@/lib/customer-reason';
+import { customerReason, withDeveloperDetail } from '@/pages/local/customer-reason';
 import { useFrameStore } from '@/store/store';
 import { isTenantNotConfiguredReason } from '@/data-source/projection-tenant';
 import { publishLocalPageRead } from '@/services/local-page-refresh';
