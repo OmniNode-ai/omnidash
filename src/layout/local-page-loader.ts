@@ -29,6 +29,12 @@ export interface LocalPageDocument {
   empty_state_reasons: LocalPageEmptyState[];
 }
 
+/**
+ * OMN-27474 r6 AC25: how long a page load waits for the work-figures setting before it keeps the local default (on)
+ * and reads the Running and Done feeds anyway.
+ */
+export const WORK_FIGURES_READ_TIMEOUT_MS = 2000;
+
 export interface LocalPageLoadOptions {
   mode: 'http' | 'file';
   availableTopics: ReadonlySet<string>;
@@ -498,9 +504,20 @@ export async function loadLocalPageSnapshots(
     return complete ? { ...rest, rows, rowCount: rows.length } : { ...rest, rows, rowCount: rows.length, truncated: true, nextCursor: cursor };
   };
   let workFiguresOn: Promise<boolean> | undefined;
-  const workFiguresAllowed = (): Promise<boolean> => options.workFigures === undefined
-    ? Promise.resolve(true)
-    : (workFiguresOn ??= options.workFigures().then(value => value, () => true));
+  const workFiguresAllowed = (): Promise<boolean> => {
+    const reader = options.workFigures;
+    if (reader === undefined) return Promise.resolve(true);
+    // A setting read that throws, fails or does not answer in time keeps the local default (on), and never holds
+    // up the load (review of #574).
+    workFiguresOn ??= new Promise<boolean>((resolve) => {
+      const timer = setTimeout(() => resolve(true), WORK_FIGURES_READ_TIMEOUT_MS);
+      const settle = (value: boolean) => { clearTimeout(timer); resolve(value); };
+      Promise.resolve()
+        .then(() => reader())
+        .then(value => settle(value !== false), () => settle(true));
+    });
+    return workFiguresOn;
+  };
   const readTopic = async (topic: string, params?: Readonly<Record<string, string>>) => {
     if (params === undefined && WALKED_COUNT_TOPICS.has(topic) && !(await workFiguresAllowed())) {
       const unread = unreadSnapshot(topic);

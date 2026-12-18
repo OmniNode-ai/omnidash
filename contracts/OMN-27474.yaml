@@ -263,7 +263,7 @@ dod_evidence:
     binds_ac: ["AC24"]
     checks:
       - check_type: "test_passes"
-        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/server/cloud-models.omn27474.test.ts"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/server/cloud-models.omn27474.test.ts tests/server/cloud-models.omn27474-review.test.ts"
         cwd: "${OMNI_HOME}/omnidash"
   - id: "dod-omn27474-ac25-work-figures-unread"
     description: "AC25: Running and Done are not requested while the work-figures setting is off."
@@ -271,5 +271,5 @@ dod_evidence:
     binds_ac: ["AC25"]
     checks:
       - check_type: "test_passes"
-        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/layout/local-page-loader.omn27474-r6-work-figures.test.ts"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/layout/local-page-loader.omn27474-r6-work-figures.test.ts tests/layout/local-page-loader.omn27474-r6-setting-stall.test.ts"
         cwd: "${OMNI_HOME}/omnidash"
