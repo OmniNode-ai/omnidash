@@ -22,7 +22,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import express from 'express';
 import request from 'supertest';
-import { readCloudModelProviders } from '../../server/cloud-models.js';
+import { readCloudModelProviders } from '../../src/handlers/cloud-models.js';
 
 const BASE = 'https://api.example.test';
 const TOKEN = 'header.payload.signature';
@@ -31,7 +31,7 @@ const json = (body: unknown, status = 200) =>
 
 const live = {
   api_key_ref: 'ref-live-1', name: 'OpenRouter key', provider: 'openrouter', created_at: '2026-12-18T06:51:51Z',
-  revoked_at: null, models: ['deepseek/deepseek-v4-flash', 'nvidia/nemotron-3.5-super-vl:free'], version: 3,
+  revoked_at: null, models: ['example-vendor/model-alpha', 'example-vendor/model-beta:free'], version: 3,
   fingerprint: '22f4419a', key_value: 'sk-or-v1-PLACEHOLDER', key_prefix: 'sk-or-v1',
 };
 
@@ -42,7 +42,7 @@ describe('OMN-27474 r6 AC24: cloud GET /models', () => {
     expect(out.status).toBe(200);
     expect(out.body).toEqual({ providers: [{
       provider: 'openrouter', set_up: true, models: live.models, last_test: null, tried_first: null,
-      first_model: 'deepseek/deepseek-v4-flash',
+      first_model: 'example-vendor/model-alpha',
     }] });
     const text = JSON.stringify(out.body);
     for (const hidden of ['PLACEHOLDER', 'sk-or', 'ref-live-1', '22f4419a']) expect(text).not.toContain(hidden);
@@ -53,7 +53,7 @@ describe('OMN-27474 r6 AC24: cloud GET /models', () => {
   });
 
   it('M2/M3: a withdrawn key is left out, and one provider with two live keys gives one row from the newest key', async () => {
-    const older = { ...live, api_key_ref: 'ref-old', created_at: '2026-12-16T15:04:12Z', models: ['meta/muse-ember-1.1:free'] };
+    const older = { ...live, api_key_ref: 'ref-old', created_at: '2026-12-16T15:04:12Z', models: ['example-vendor/model-gamma:free'] };
     const withdrawn = { ...live, provider: 'gemini', api_key_ref: 'ref-gone', revoked_at: '2026-12-17T00:00:00Z' };
     const out = await readCloudModelProviders({ accessToken: TOKEN, baseUrl: BASE, fetchImpl: async () => json([older, withdrawn, live]) });
     const rows = (out.body as { providers: Array<{ provider: string; models: string[] }> }).providers;
@@ -85,7 +85,7 @@ describe('OMN-27474 r6 AC24: cloud GET /models', () => {
   });
 
   it('M7: malformed models read as no models, never a crash or a non-text entry', async () => {
-    for (const models of [null, undefined, 'deepseek', [1, null, 'kept/model']]) {
+    for (const models of [null, undefined, 'model-alpha', [1, null, 'kept/model']]) {
       const out = await readCloudModelProviders({ accessToken: TOKEN, baseUrl: BASE, fetchImpl: async () => json([{ ...live, models }]) });
       const row = (out.body as { providers: Array<{ models: unknown; first_model: unknown }> }).providers[0]!;
       expect(row.models).toEqual(Array.isArray(models) ? ['kept/model'] : []);

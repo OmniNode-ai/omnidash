@@ -15,7 +15,7 @@ import {
 } from './runtime-skill-client.js';
 import { sanitizeForLog, describeError } from './projection-utils.js';
 import { getActiveTenantId } from './auth/tenant-context.js';
-import { accessTokenFromRequest, readCloudModelProviders } from './cloud-models.js';
+import { accessTokenFromRequest, readCloudModelProviders } from '../src/handlers/cloud-models.js';
 import delegateSkillTaskTypeContract from '../shared/contracts/delegation-task-types.json';
 
 const router = Router();
@@ -683,7 +683,7 @@ router.get('/api/settings/dashboard', async (_req, res) => {
 });
 
 // OMN-27474 r6 AC24: the provider list Settings reads, in the shape `onex dashboard` serves locally. The hosted
-// server reads it from the OmniNode API with the signed-in user's own token (server/cloud-models.ts).
+// server reads it from the OmniNode API with the signed-in user's own token (src/handlers/cloud-models.ts).
 router.get('/models', async (req, res) => {
   const answer = await readCloudModelProviders({
     accessToken: accessTokenFromRequest(req),
