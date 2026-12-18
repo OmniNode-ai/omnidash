@@ -11,6 +11,9 @@ import { NOT_MEASURED, NOT_RECORDED } from '@/theme/format';
  */
 
 import { useEffect, useState, type ReactNode, type CSSProperties } from 'react';
+import { customerReason, withDeveloperDetail } from '@/lib/customer-reason';
+import { useFrameStore } from '@/store/store';
+import { isTenantNotConfiguredReason } from '@/data-source/projection-tenant';
 import { publishLocalPageRead } from '@/services/local-page-refresh';
 import { formatDashboardUsd as formatUsd } from '@/theme/format';
 import { isUnavailableField } from '@/components/dashboard/field-identity';
@@ -130,11 +133,21 @@ export function plainUnservedReason(reason: string | null | undefined): string |
 export function failedReadReason(data: { failureReason: string | null } | undefined, error: unknown): string | null {
   if (data === undefined) return error ? readFailureReason(error) : null;
   if (data.failureReason === null || data.failureReason === undefined) return null;
-  return plainUnservedReason(data.failureReason) ?? data.failureReason;
+  return plainReason(data.failureReason);
 }
 
 export function readFailureReason(error: unknown): string {
-  return error instanceof Error && error.message ? error.message : 'The read failed and gave no reason';
+  return plainReason(error instanceof Error ? error.message : null);
+}
+
+/**
+ * OMN-27474 spec r5 AC13: the reason a customer reads -- one plain sentence -- with the technical text after it only
+ * while developer tools are on (read when the page renders). A tenant-not-configured refusal keeps its code, so
+ * EvEmpty draws its own typed state.
+ */
+function plainReason(raw: string | null): string {
+  if (isTenantNotConfiguredReason(raw)) return raw!;
+  return withDeveloperDetail(customerReason(raw), raw, useFrameStore.getState().showDeveloperTools);
 }
 
 // ── golden chain (stage labels justified by the trace row) ───────────────────

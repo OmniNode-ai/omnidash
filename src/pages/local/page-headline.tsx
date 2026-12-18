@@ -27,6 +27,7 @@ import { fixed as fmtFixed, localeDate as fmtLocaleDate, localeString as fmtLoca
 import { type Row, asRecord, asRecords, countOf, isMissing, recordedCount, servedBoolean, timeOf, utcDay } from '@/pages/local/page-shared';
 import { NoRunsYet } from '@/pages/local/page-runs';
 import { tileReason } from '@/pages/local/tile-reason';
+import { runsCountLine } from '@/pages/local/runs-count';
 // OMN-23330 AC25: this file's fixed inline styles are classes in page-headline.static.css.
 import './page-headline.static.css';
 
@@ -831,7 +832,7 @@ const SPARK_DAYS = 14;
  * runs, pass rate with its coverage, median and p95 duration with what is unrecorded, failed runs and escalated runs.
  * The sparkline is runs per UTC day over the same rows; a day with no row is a gap, never zero.
  */
-export function RunsKpis({ rows, now, complete = false }: { rows: readonly unknown[]; now: number; complete?: boolean }) {
+export function RunsKpis({ rows, now, complete = false, total = null }: { rows: readonly unknown[]; now: number; complete?: boolean; total?: number | null }) {
   const runs = toInsightRuns(rows);
   if (runs.length === 0) return null;
   const totals = runSummary(runs);
@@ -847,7 +848,7 @@ export function RunsKpis({ rows, now, complete = false }: { rows: readonly unkno
     // One concept, one colour: a count of runs is Overview's Agent calls concept and colour.
     { label: 'Runs', value: formatDashboardCount(totals.runs), accent: 'var(--ds-field-calls)', concept: 'calls',
       // OMN-21970 AC3: a read that walked every page holds every served run, so the caption does not call them the latest.
-      lines: [complete ? `All ${formatDashboardCount(totals.runs)} served runs` : `Latest ${formatDashboardCount(totals.runs)} returned runs`],
+      lines: [runsCountLine(totals.runs, complete, total)],
       trend: { days: dayKeys, values: days.map(day => (day.runs > 0 ? day.runs : null)), format: value => formatDashboardCount(value) } },
     // OMN-24616 AC2: the rate and its trend are 0-1 shares, written by the one share formatter.
     { label: 'Pass rate', value: totals.passRate === null ? NOT_MEASURED : formatShare(totals.passRate), unavailable: totals.passRate === null,
@@ -860,7 +861,7 @@ export function RunsKpis({ rows, now, complete = false }: { rows: readonly unkno
     { label: 'p95 duration', value: p95 === null ? NOT_MEASURED : formatDuration(p95), unavailable: p95 === null, title: p95 === null ? undefined : exactMs(p95),
       accent: 'var(--ds-field-duration-p95)', concept: 'duration-p95', lines: [p95 === null ? null : `Exactly ${exactMs(p95)}`, `Over ${formatDashboardCount(latencies.length)} recorded durations`] },
     { label: 'Failed', value: formatDashboardCount(totals.failed), accent: 'var(--ds-field-fail)', concept: 'fail',
-      lines: [totals.unrecorded > 0 ? `${formatDashboardCount(totals.unrecorded)} without a verdict` : 'Of the returned runs'] },
+      lines: [totals.unrecorded > 0 ? `${formatDashboardCount(totals.unrecorded)} without a verdict` : 'Of the runs listed'] },
     { label: 'Escalated', value: escalationServed.length === 0 ? NOT_MEASURED : formatDashboardCount(escalated), unavailable: escalationServed.length === 0,
       accent: 'var(--ds-field-escalated)', concept: 'escalated',
       lines: [escalationServed.length === 0 ? null : `Of ${formatDashboardCount(escalationServed.length)} runs recording escalations`] },

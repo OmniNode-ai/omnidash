@@ -39,6 +39,7 @@ import { type DeclaredColumn, PAGE_TITLES, PANEL_CONCEPTS, type PanelSlice, Read
 import { type Row, asRecord, asRecords, isMissing, metricConfigFor, timeOf } from '@/pages/local/page-shared';
 import { WorkflowRun } from '@/pages/local/page-workflow';
 import { NoRunsYet } from '@/pages/local/page-runs';
+import { meteringRunsTotal } from '@/pages/local/runs-count';
 import { hideFixtureRuns } from '@/pages/local/fixture-rows';
 import { NoProviderKeys } from '@/pages/local/page-settings';
 import { OverviewStatusStrip } from '@/pages/local/page-overview';
@@ -89,6 +90,10 @@ export function LocalDashboardPage({ pageName, syncUrl = false, navigationCache,
   const [rawSnapshots, setSnapshots] = useState<BoundProjectionSnapshot[]>([]);
   // OMN-27629 item 5: fixture runs leave here, so every page below counts the same real rows.
   const { snapshots, hidden: fixturesHidden } = useMemo(() => hideFixtureRuns(rawSnapshots), [rawSnapshots]);
+  // OMN-27474 spec r5 AC11: the Runs card names the all-time total beside the returned runs, from the metering
+  // summary the loader reads for the Runs header. A failed or unusable read leaves it unknown ("Latest N runs").
+  const meteringRead = pageName === 'runs' ? snapshots.find(snapshot => snapshot.topic === METERING_SUMMARY_TOPIC && !snapshot.failure) : undefined;
+  const runsTotal = meteringRead ? meteringRunsTotal(meteringRead.rows) : null;
   // OMN-21166 AC77, OMN-24616 AC6: every page tells the top bar when its rows were last read from the runtime.
   const servedRead = latestServedRead(snapshots);
   // Each mounted part publishes under its own source, so Settings' four sections never overwrite each other's read.
@@ -271,6 +276,7 @@ export function LocalDashboardPage({ pageName, syncUrl = false, navigationCache,
           onSnapshot: publish,
           isCurrent: current,
           decisionsWalk: decisionsWalkFor(pageName, trigger, latest.current.find(snapshot => snapshot.topic === DELEGATION_DECISIONS_TOPIC)),
+          ...(pageName === 'runs' ? { headerTopics: [METERING_SUMMARY_TOPIC] } : {}),
           ...(decisionsRouteWindow === undefined ? {} : { decisionsRouteWindow }),
         });
         if (current()) {
@@ -540,7 +546,7 @@ export function LocalDashboardPage({ pageName, syncUrl = false, navigationCache,
             read; a read that failed draws no strip (its panels say why). */}
         {!loading && !error && page && pageName === 'runs' && (() => {
           const read = snapshots.find(snapshot => snapshot.topic === DELEGATION_DECISIONS_TOPIC);
-          return read && !read.failure ? <RunsKpis rows={read.rows} now={now} complete={read.truncated !== true} /> : null;
+          return read && !read.failure ? <RunsKpis rows={read.rows} now={now} complete={read.truncated !== true} total={runsTotal} /> : null;
         })()}
         {!loading && !error && page && pageName === 'usage' && (() => {
           const read = snapshots.find(snapshot => snapshot.topic === METERING_SUMMARY_TOPIC);

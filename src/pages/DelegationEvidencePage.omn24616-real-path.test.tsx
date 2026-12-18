@@ -12,6 +12,10 @@
 //   E7 a nested row without its name crashes the page; a run with no id leaves Selected run waiting, its task "undefined"
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useFrameStore } from '@/store/store';
+import { NOT_READ } from '@/lib/customer-reason';
+/** OMN-27474 spec r5 AC13: with developer tools on, a failed read's technical reason follows the plain sentence. */
+const dev = (reason: string) => `${NOT_READ} (${reason})`;
 import { Router } from 'wouter';
 import { memoryLocation } from 'wouter/memory-location';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -40,7 +44,7 @@ vi.mock('@/data-source/authed-fetch', () => ({
 
 import { DelegationEvidencePage } from '@/pages/DelegationEvidencePage';
 
-afterEach(() => cleanup());
+afterEach(() => { cleanup(); useFrameStore.setState({ showDeveloperTools: false }); });
 
 const EMPTY_NOTES = [
   'Awaiting a delegation decision on the bus.',
@@ -79,6 +83,7 @@ describe('OMN-24616 AC5: Delegation Evidence on the real read path', () => {
   });
 
   it('E2: malformed bodies and rows, and a degraded answer with no reason, are failed reads with their reason', async () => {
+    useFrameStore.setState({ showDeveloperTools: true });
     network.serve = (topic) => {
       if (topic.includes('decisions')) return { status: 200, body: { rows: 'oops' } };
       if (topic.includes('model-routing')) return { status: 200, body: { rows: [{}] } };
@@ -89,12 +94,12 @@ describe('OMN-24616 AC5: Delegation Evidence on the real read path', () => {
     };
     await renderPage();
     expectNoEmptyNotes();
-    expect(screen.getAllByText('malformed projection response: rows is a string').length).toBe(2);
-    expect(screen.getByText('malformed projection response: row 1 rows is missing')).toBeTruthy();
-    expect(screen.getByText('malformed projection response: row 1 by_model is missing')).toBeTruthy();
-    expect(screen.getAllByText('the runtime reported this read as degraded').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(dev('malformed projection response: rows is a string')).length).toBe(2);
+    expect(screen.getByText(dev('malformed projection response: row 1 rows is missing'))).toBeTruthy();
+    expect(screen.getByText(dev('malformed projection response: row 1 by_model is missing'))).toBeTruthy();
+    expect(screen.getAllByText(dev('the runtime reported this read as degraded')).length).toBeGreaterThanOrEqual(1);
     // The summary and metering reads served {"rows":[null]}: refused by the row check, named on the headline cards.
-    expect(screen.getAllByText(/^(Metering|Summary) data is unavailable\. malformed projection response: row 1 is null$/).length).toBeGreaterThanOrEqual(4);
+    expect(screen.getAllByText(/^(Metering|Summary) data is unavailable\. The data could not be read just now \(malformed projection response: row 1 is null\)$/).length).toBeGreaterThanOrEqual(4);
   });
 
   it('E3: a failed trace read after a served decision is a failed read, not "nothing was recorded"', async () => {
@@ -116,6 +121,7 @@ describe('OMN-24616 AC5: Delegation Evidence on the real read path', () => {
   });
 
   it('E6: a degraded answer with an empty rows array, and nested rows that are not objects, are failed reads', async () => {
+    useFrameStore.setState({ showDeveloperTools: true });
     network.serve = (topic) => {
       if (topic.includes('decisions')) return { status: 200, body: { status: 'degraded', reason: 'table not found', rows: [] } };
       if (topic.includes('model-routing')) return { status: 200, body: { rows: [{ total_delegations: 1, rows: [null] }] } };
@@ -125,13 +131,14 @@ describe('OMN-24616 AC5: Delegation Evidence on the real read path', () => {
     };
     await renderPage();
     expectNoEmptyNotes();
-    expect(screen.getAllByText('table not found').length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText('malformed projection response: row 1 rows item 1 is null')).toBeTruthy();
-    expect(screen.getByText('malformed projection response: row 1 by_model item 1 is null')).toBeTruthy();
-    expect(screen.getAllByText('malformed projection response: row 1 failure_categories item 1 is null').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(dev('table not found')).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText(dev('malformed projection response: row 1 rows item 1 is null'))).toBeTruthy();
+    expect(screen.getByText(dev('malformed projection response: row 1 by_model item 1 is null'))).toBeTruthy();
+    expect(screen.getAllByText(dev('malformed projection response: row 1 failure_categories item 1 is null')).length).toBeGreaterThanOrEqual(1);
   });
 
   it('E7: nested rows without a name are named failed reads; decisions without an id say none can be opened', async () => {
+    useFrameStore.setState({ showDeveloperTools: true });
     network.serve = (topic) => {
       if (topic.includes('decisions')) return { status: 200, body: { rows: [{ written_at: '2026-11-16T10:00:00Z', model_name: 'm' }] } };
       if (topic.includes('model-routing')) return { status: 200, body: { rows: [{ total_delegations: 1, rows: [{ count: 1 }] }] } };
@@ -139,8 +146,8 @@ describe('OMN-24616 AC5: Delegation Evidence on the real read path', () => {
       return { status: 200, body: { rows: [] } };
     };
     await renderPage();
-    expect(screen.getByText('malformed projection response: row 1 rows item 1 model_name is missing')).toBeTruthy();
-    expect(screen.getByText('malformed projection response: row 1 by_model item 1 model_name is missing')).toBeTruthy();
+    expect(screen.getByText(dev('malformed projection response: row 1 rows item 1 model_name is missing'))).toBeTruthy();
+    expect(screen.getByText(dev('malformed projection response: row 1 by_model item 1 model_name is missing'))).toBeTruthy();
     expect(screen.getByText('The served decisions carry no run id, so none can be opened.')).toBeTruthy();
     expect(screen.queryByText('Awaiting a delegation decision on the bus.')).toBeNull();
     expect(screen.queryByText('undefined')).toBeNull();

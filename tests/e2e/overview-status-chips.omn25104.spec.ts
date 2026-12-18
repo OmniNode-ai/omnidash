@@ -149,7 +149,7 @@ test.describe('touch', () => {
 
 for (const [name, given, reason] of [
   ['no rows', { done: [], running: [] }, /The read returned no rows\./],
-  ['a failed read', { done: doneRows, running: runningRows, mode: 'failed' }, /The read failed: /],
+  ['a failed read', { done: doneRows, running: runningRows, mode: 'failed' }, /This figure could not be read just now\./],
   ['a truncated read', { done: doneRows, running: runningRows, mode: 'truncated' }, /one page of a longer list/],
 ] as const) {
   test(`AC10 C4 ${name} shows Not measured with its reason, never a number`, async ({ page }) => {

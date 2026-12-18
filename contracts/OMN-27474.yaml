@@ -54,6 +54,33 @@ requirements:
       - id: "AC7"
         statement: >-
           AC7: the three Savings figures show the same value for one metering summary row -- falsifier: a vitest over one row asserting the three agree, with a positive control that a page fed another row reads another figure
+  - id: "req-omn27474-r5-tile-reasons"
+    statement: "Spec r5: a not-measured tile names every cause in plain words, in number, with the route rule."
+    acceptance:
+      - id: "AC9"
+        statement: >-
+          AC9: tileReason writes "1 run has", "N runs have", "their model", names both causes when both counts are positive, and treats a missing, null, negative or fractional count as absent -- falsifier: src/pages/local/omn27474-r5.tile-reason.test.ts, 7 of 19 cases fail on aa1ff2d5.
+      - id: "AC10"
+        statement: >-
+          AC10: the reason names the route rule ("no price for their model, and their route is not one the routing settings count as free"), never the old "used a model with no price" sentence -- falsifier: the same file.
+  - id: "req-omn27474-r5-runs-total"
+    statement: "Spec r5: the Runs card names the all-time total beside the returned runs."
+    acceptance:
+      - id: "AC11"
+        statement: >-
+          AC11: the Runs card reads "Latest 100 of 209 runs" when the metering summary's all-time total is larger, "All N served runs" when equal or complete, and "Latest N runs" when the total is unknown or smaller; the loader reads the total as a header topic -- falsifier: src/pages/RunsKpis.omn27474-r5.test.tsx (14 of 15 fail on aa1ff2d5) and src/layout/local-page-loader.omn27474-r5-header-topics.test.ts (2 of 4 fail on the dev loader).
+  - id: "req-omn27474-r5-cloud-columns"
+    statement: "Spec r5: the hosted Runs table drops a column the cloud records for no run, and says so once."
+    acceptance:
+      - id: "AC12"
+        statement: >-
+          AC12: hosted only, Backend, Host and Duration are dropped when every returned run lacks them, with one sentence naming what is dropped; a column one run fills stays, the local dashboard drops none, and the export keeps every field -- falsifier: src/pages/RunsTable.omn27474-r5-hosted-columns.test.tsx, 3 of 6 fail on aa1ff2d5.
+  - id: "req-omn27474-r5-failed-reads"
+    statement: "Spec r5: a failed read is one plain sentence for a customer; technical text only with developer tools on."
+    acceptance:
+      - id: "AC13"
+        statement: >-
+          AC13: the Overview chips and Delegation Evidence show one plain sentence for a failed read (no reason, network error, unknown topic, degraded or malformed answer, HTTP status), with the technical reason only while Show developer tools is on, and a tenant-not-configured refusal keeps its own state -- falsifier: src/pages/omn27474-r5.failed-read.test.tsx, 24 of 30 fail on aa1ff2d5.
 evidence_requirements: []
 emergency_bypass:
   enabled: false
@@ -123,4 +150,36 @@ dod_evidence:
     checks:
       - check_type: "test_passes"
         check_value: "test -f src/hooks/useHostedDashboard.ts && test ! -e src/services/hosted-dashboard.ts && npm ci --prefer-offline --no-audit --no-fund && npx vitest run src/pages/OMN-27474.hosted.test.tsx tests/server/settings-hosted.omn27474.test.ts src/components/frame/Sidebar.omn27474-hosted.test.tsx"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn27474-r5-ac9-ac10-tile-reasons"
+    description: "AC9, AC10: the Saved and Measured reasons agree in number, name both causes and the route rule, and ignore unusable counts."
+    source: "manual"
+    binds_ac: ["AC9", "AC10"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run src/pages/local/omn27474-r5.tile-reason.test.ts src/pages/local/omn27474.tiles.test.tsx"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn27474-r5-ac11-runs-total"
+    description: "AC11: the Runs card joins the returned runs to the all-time total, read by the loader as a header topic."
+    source: "manual"
+    binds_ac: ["AC11"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run src/pages/RunsKpis.omn27474-r5.test.tsx src/pages/RunsKpis.omn21970.test.tsx src/layout/local-page-loader.omn27474-r5-header-topics.test.ts"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn27474-r5-ac12-cloud-columns"
+    description: "AC12: hosted Runs drops the columns no cloud run fills and names them once; local and export keep every field."
+    source: "manual"
+    binds_ac: ["AC12"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run src/pages/RunsTable.omn27474-r5-hosted-columns.test.tsx"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn27474-r5-ac13-failed-reads"
+    description: "AC13: a failed read is one plain sentence on the Overview chips and Delegation Evidence; developer tools show the technical reason."
+    source: "manual"
+    binds_ac: ["AC13"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run src/pages/omn27474-r5.failed-read.test.tsx src/pages/DelegationEvidencePage.omn24616-failed-read.test.tsx src/pages/DelegationEvidencePage.omn24616-real-path.test.tsx tests/pages/local/served-count-card.omn25103.test.tsx tests/pages/local/served-count-card.omn25104.test.tsx"
         cwd: "${OMNI_HOME}/omnidash"

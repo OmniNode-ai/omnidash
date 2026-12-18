@@ -108,7 +108,7 @@ describe('done_figure_from_served_projection', () => {
     expect(card).not.toBeNull();
     expect(within(card!).getByText('Not measured')).toBeInTheDocument();
     // The reason the read gave, not only that it failed.
-    expect(within(card!).getByText(/The read failed: .*503/)).toBeInTheDocument();
+    expect(within(card!).getByText(/This figure could not be read just now\./)).toBeInTheDocument();
     expect(within(card!).queryByText(/^\s*0\b/)).toBeNull();
   });
 

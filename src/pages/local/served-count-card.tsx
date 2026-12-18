@@ -1,6 +1,7 @@
 // OMN-25104 AC3, OMN-25103 AC2/AC3: a headline figure that is a count of the rows one served projection holds.
 // The figure comes from the served rows alone; the card keeps no list or count of its own. A read that failed, or
 // served no rows, shows Not measured with the reason, never 0: an unread or empty store is not a measured zero.
+import { useFrameStore } from '@/store/store';
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import type { WorkFiguresReader } from '@/services/feature-flag-service';
 import { NOT_MEASURED } from '@/theme/format';
@@ -51,8 +52,10 @@ export function ServedCountCard({ label, rows, failure, count, pending = false, 
   truncated?: boolean;
 }) {
   const { id, tone, Icon, counts } = IDENTITY[label];
+  // OMN-27474 spec r5 AC13: one plain sentence for a failed read; the technical reason only with developer tools on.
+  const developer = useFrameStore((state) => state.showDeveloperTools);
   const reason = pending ? null : failure
-    ? `The read failed: ${failure.reason.replace(/\.+$/, '')}.`
+    ? `This figure could not be read just now.${developer && failure.reason.trim() !== '' ? ` Technical detail: ${failure.reason.trim().replace(/\.+$/, '')}.` : ''}`
     : truncated
       ? 'The read returned one page of a longer list, so a count of it would be short.'
       : rows.length === 0

@@ -55,6 +55,12 @@ export interface LocalPageLoadOptions {
    * one run's own row or another exposure.
    */
   decisionsRouteWindow?: string;
+  /**
+   * OMN-27474 spec r5 AC11: topics the page's header reads that no panel binds (the Runs card's all-time total from
+   * metering-summary.v1). Read like every other topic -- tenant, deadline and typed failure -- and never drawn by a
+   * panel, so a failed read leaves the header without the figure and adds no notice.
+   */
+  headerTopics?: readonly string[];
 }
 
 /**
@@ -371,11 +377,12 @@ export async function loadLocalPageSnapshots(
     throw new Error('Local dashboard pages require HTTP mode for runtime exposures');
   }
   if (!source.readSnapshot) throw new Error('HTTP snapshot source does not support snapshots');
-  const topics = new Set(
-    page.components.flatMap((component) =>
+  const topics = new Set([
+    ...page.components.flatMap((component) =>
       (component.data_bindings ?? []).map((binding) => binding.projection_topic),
     ),
-  );
+    ...(options.headerTopics ?? []),
+  ]);
   const readTopicResult = async (
     topic: string,
     params?: Readonly<Record<string, string>>,
