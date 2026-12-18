@@ -52,7 +52,7 @@ describe('OMN-27474 AC20: the deployed dashboard is hosted', () => {
   });
 
   it('F3: a loopback base URL stays local', async () => {
-    for (const base of ['http://localhost:3000', 'http://127.0.0.1:5173/', 'http://[::1]:3002']) {
+    for (const base of ['http://localhost', 'http://127.0.0.1:5173/', 'http://[::1]:8080']) {
       expect(await answer(base)).toEqual({ show_work_figures: true, hosted: false });
     }
   });
