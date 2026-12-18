@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ConceptIcon } from '@/components/dashboard/FieldIcon';
 import { DestinationIcon } from '@/navigation/destination-icons';
 import { LocalDashboardPage, type LocalDashboardCache } from './LocalDashboardPage';
-import { HOSTED_HIDDEN_SETTINGS, useHostedDashboard } from '@/services/hosted-dashboard';
+import { HOSTED_HIDDEN_SETTINGS, useHostedDashboard } from '@/hooks/useHostedDashboard';
 
 // OMN-21970 AC10 (Lakshman 2026-11-02, "yes best way", after a review of how leading AI products lay out settings):
 // Settings has a section menu down its left side and shows the chosen section beside it, as Linear, Vercel and

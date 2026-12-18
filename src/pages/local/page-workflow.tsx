@@ -1,7 +1,7 @@
 // OMN-23330 AC24: part of the local pages, split out of LocalDashboardPage.tsx (3,926 lines) with no change to what
 // any page draws. The Workflow page: one run, its summary, neighbours and timeline.
 import { MODEL_CALL_TIME_LABEL, RUN_DURATION, durationText, modelCallTimeOf, runDurationOf } from '@/contracts/run-duration';
-import { useHostedDashboard } from '@/services/hosted-dashboard';
+import { useHostedDashboard } from '@/hooks/useHostedDashboard';
 import { formatDashboardCount } from '@/theme/format';
 import { readableTime } from '@/theme/format';
 import { useId, useState, type CSSProperties, type ReactNode } from 'react';

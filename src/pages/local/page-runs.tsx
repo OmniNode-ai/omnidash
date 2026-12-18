@@ -2,7 +2,7 @@
 // any page draws. The Runs page: the run list, its table, filters and column widths.
 import { NOT_MEASURED } from '@/theme/format';
 import { durationText, runDurationOf } from '@/contracts/run-duration';
-import { useHostedDashboard } from '@/services/hosted-dashboard';
+import { useHostedDashboard } from '@/hooks/useHostedDashboard';
 import { formatDashboardCount } from '@/theme/format';
 import { readableTime } from '@/theme/format';
 import { exactMs } from '@/theme/format';

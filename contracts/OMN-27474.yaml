@@ -116,3 +116,11 @@ dod_evidence:
       - check_type: "test_passes"
         check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run src/pages/OMN-27474.savings-agree.test.tsx"
         cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn27474-ac6-hook-canonical-folder"
+    description: "AC6: the hosted reader is src/hooks/useHostedDashboard.ts, a canonical location, and no file is left at src/services/hosted-dashboard.ts; the hosted page, settings and sidebar tests import it from there and pass. At the merge base the hook file is absent, so it fails there."
+    source: "manual"
+    binds_ac: ["AC6"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "test -f src/hooks/useHostedDashboard.ts && test ! -e src/services/hosted-dashboard.ts && npm ci --prefer-offline --no-audit --no-fund && npx vitest run src/pages/OMN-27474.hosted.test.tsx tests/server/settings-hosted.omn27474.test.ts src/components/frame/Sidebar.omn27474-hosted.test.tsx"
+        cwd: "${OMNI_HOME}/omnidash"
