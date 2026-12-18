@@ -81,6 +81,16 @@ requirements:
       - id: "AC13"
         statement: >-
           AC13: the Overview chips and Delegation Evidence show one plain sentence for a failed read (no reason, network error, unknown topic, degraded or malformed answer, HTTP status), with the technical reason only while Show developer tools is on, and a tenant-not-configured refusal keeps its own state -- falsifier: src/pages/omn27474-r5.failed-read.test.tsx, 24 of 30 fail on aa1ff2d5.
+  - id: "req-omnidash-1119"
+    statement: "omnidash releases 1.1.19 so the bundle an install serves carries the r5 dashboard changes (omnidash#569, omnidash#570)."
+    acceptance:
+      - id: "AC17"
+        statement: >-
+          AC17 (version part): omnidash dev declares 1.1.19 in package.json version, package-lock.json version and
+          package-lock.json packages[""].version. The signed tag v1.1.19 and its release assets are the rest of AC17; they
+          exist only after the merge and are not proved here -- falsifier:
+          tests/ci/test_release_version_omn21469.py with RELEASE = "1.1.19", which fails on dev
+          9a6d2bd8b734f6626186fec94299086aa0ecfe89
 evidence_requirements: []
 emergency_bypass:
   enabled: false
@@ -182,4 +192,15 @@ dod_evidence:
     checks:
       - check_type: "test_passes"
         check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run src/pages/omn27474-r5.failed-read.test.tsx src/pages/DelegationEvidencePage.omn24616-failed-read.test.tsx src/pages/DelegationEvidencePage.omn24616-real-path.test.tsx tests/pages/local/served-count-card.omn25103.test.tsx tests/pages/local/served-count-card.omn25104.test.tsx"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn27474-release-1119-version"
+    description: >-
+      AC17 (version part): tests/ci/test_release_version_omn21469.py pins package.json version, package-lock.json version
+      and package-lock.json packages[""].version to 1.1.19. On dev 9a6d2bd8b734f6626186fec94299086aa0ecfe89 all three
+      tests fail; on this change all three pass. It does not prove the tag or the release assets.
+    source: "manual"
+    binds_ac: ["AC17"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "uv run --no-project --python 3.12 --with pytest python -m pytest tests/ci/test_release_version_omn21469.py -q --noconftest -p no:cacheprovider -c /dev/null"
         cwd: "${OMNI_HOME}/omnidash"
