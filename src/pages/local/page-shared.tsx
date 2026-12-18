@@ -195,7 +195,17 @@ export function measuredText(value: unknown): string {
  */
 export const COST_NOT_MEASURED = NOT_MEASURED;
 
+/**
+ * OMN-27474 AC22: a run served savings_measurement 'unknown_spend' has no measured cost, even when its cost_usd or its
+ * session's local_cost_usd is served as 0 (a catalogue ':free' price on a metered route), so it reads Not measured.
+ * The same rule as decision-analysis.ts servedCostOf.
+ */
+export function unknownSpend(decision: Row | undefined): boolean {
+  return decision?.savings_measurement === 'unknown_spend';
+}
+
 export function costOf(session: Row | undefined, decision: Row): string {
+  if (unknownSpend(decision)) return COST_NOT_MEASURED;
   const value = isMissing(session?.local_cost_usd) ? decision.cost_usd : session?.local_cost_usd;
   if (isMissing(value)) return COST_NOT_MEASURED;
   const amount = Number(value);
@@ -210,7 +220,7 @@ export function costOf(session: Row | undefined, decision: Row): string {
  */
 export function CostCell({ session, run }: { session: Row | undefined; run: Row }) {
   const text = costOf(session, run);
-  const value = isMissing(session?.local_cost_usd) ? run.cost_usd : session?.local_cost_usd;
+  const value = unknownSpend(run) ? null : isMissing(session?.local_cost_usd) ? run.cost_usd : session?.local_cost_usd;
   // Lakshman 2026-11-05 (a free cheap-frontier run read in ink beside the local runs' grey zero): every served zero is
   // muted, whatever the route; the route is named in its title. OMN-24616 AC6 (Lakshman 2026-11-18, "$0.00" everywhere,
   // reversing the 11-05 short "$0"): it reads "$0.00", the one money rule's zero, so one amount is never written two ways.
