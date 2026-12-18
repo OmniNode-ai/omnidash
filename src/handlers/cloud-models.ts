@@ -74,24 +74,28 @@ export async function readCloudModelProviders(input: CloudModelsInput): Promise<
   const base = input.baseUrl?.trim().replace(/\/+$/, '');
   if (!base) return { status: 503, body: { error: 'models_not_configured' } };
   const fetchImpl = input.fetchImpl ?? ((url: string, init: RequestInit) => fetch(url, init));
+  // The time limit covers the whole read, headers and body, and a timed-out request is cancelled (review of #574).
+  const controller = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
-  const timeout = new Promise<'timeout'>((resolve) => {
-    timer = setTimeout(() => resolve('timeout'), input.timeoutMs ?? DEFAULT_TIMEOUT_MS);
+  const timeout = new Promise<CloudModelsAnswer>((resolve) => {
+    timer = setTimeout(() => {
+      controller.abort();
+      resolve(UNREADABLE);
+    }, input.timeoutMs ?? DEFAULT_TIMEOUT_MS);
   });
-  try {
-    const answer = await Promise.race([
-      fetchImpl(`${base}${CREDENTIALS_PATH}`, {
-        method: 'GET',
-        headers: { Authorization: `Bearer ${input.accessToken}`, Accept: 'application/json' },
-      }),
-      timeout,
-    ]);
-    if (answer === 'timeout' || !answer.ok) return UNREADABLE;
-    const body: unknown = await answer.json().catch(() => null);
+  const read = (async (): Promise<CloudModelsAnswer> => {
+    const answer = await fetchImpl(`${base}${CREDENTIALS_PATH}`, {
+      method: 'GET',
+      headers: { Authorization: `Bearer ${input.accessToken}`, Accept: 'application/json' },
+      signal: controller.signal,
+    });
+    if (!answer.ok) return UNREADABLE;
+    const body: unknown = await answer.json();
     if (!Array.isArray(body)) return UNREADABLE;
     return { status: 200, body: { providers: providerRows(body) } };
-  } catch {
-    return UNREADABLE;
+  })().catch((): CloudModelsAnswer => UNREADABLE);
+  try {
+    return await Promise.race([read, timeout]);
   } finally {
     if (timer !== undefined) clearTimeout(timer);
   }
