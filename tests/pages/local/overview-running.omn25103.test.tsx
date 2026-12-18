@@ -121,7 +121,7 @@ describe('running_figure_unavailable', () => {
     const card = await renderOverview();
     expect(card).not.toBeNull();
     expect(within(card!).getByText('Not measured')).toBeInTheDocument();
-    expect(within(card!).getByText(/The read failed: .*503/)).toBeInTheDocument();
+    expect(within(card!).getByText(/This figure could not be read just now\./)).toBeInTheDocument();
     expect(within(card!).queryByText(/^\s*0\b/)).toBeNull();
   });
 

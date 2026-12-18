@@ -32,7 +32,9 @@ describe('OMN-25103 Running figure from floor-integration-rows.v1', () => {
   it('running_figure_unavailable failed read', () => {
     const container = card([], { reason: 'projection_unavailable' });
     expect(container.querySelector('[data-part="figure"]')?.textContent).toBe('Not measured');
-    expect(container.querySelector('[data-part="reason"]')?.textContent).toContain('projection_unavailable');
+    // OMN-27474 spec r5 AC13: the customer reads one plain sentence; the code is developer detail.
+    expect(container.querySelector('[data-part="reason"]')?.textContent).toBe('This figure could not be read just now.');
+    expect(container.textContent).not.toContain('projection_unavailable');
   });
 
   it('running_figure_unavailable empty read', () => {

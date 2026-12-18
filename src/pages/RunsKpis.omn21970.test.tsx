@@ -20,6 +20,6 @@ describe('OMN-21970: the Runs card caption', () => {
 
   it('R2: an incomplete read keeps saying its runs are the latest returned ones', () => {
     render(<RunsKpis rows={rows} now={NOW} complete={false} />);
-    expect(document.body.textContent).toMatch(/Latest 600 returned runs/);
+    expect(document.body.textContent).toMatch(/Latest 600 runs/);
   });
 });

@@ -350,6 +350,9 @@ export function RunsTable({ decisions, sessions, now = Date.now(), pageSize = 25
   // its Time column shows, the run's created_at, newest first. The served page is still the newest by written_at; a run
   // re-written later keeps its own place in the day it ran.
   const runs = byRunTime(decisions);
+  // OMN-27474 spec r5 AC12: on the hosted dashboard, the columns the cloud records for no returned run.
+  const dropped = hostedUnrecordedColumns(hosted, runs);
+  const droppedNote = unrecordedNote(dropped);
   const models = [...new Set(runs.map((run) => modelOrUnknown(run.model_name)))].sort();
   const causes = [...new Set(runs.filter((run) => statusOf(run) === 'failed').map((run) => causeOf(run)))].sort();
   const backends = [...new Set(runs.map((run) => recorded(run.backend_id)))].sort();
@@ -394,7 +397,7 @@ export function RunsTable({ decisions, sessions, now = Date.now(), pageSize = 25
   // own width plus the same share of the room left, so no column grows more than another. The share is read from the
   // panel's measured width (a calc() of px and % on a fixed-layout cell is resolved unevenly by Chrome: measured extras
   // from -21 to +49 px); at or below the columns' sum it is 0 and each column is its own width.
-  const shownNow = [...RUN_DEFAULT_COLUMNS, ...(showAllFields ? RUN_EXTRA_COLUMNS : []), ...(showRouting ? RUN_ROUTING_COLUMNS : [])];
+  const shownNow = [...RUN_DEFAULT_COLUMNS, ...(showAllFields ? RUN_EXTRA_COLUMNS : []), ...(showRouting ? RUN_ROUTING_COLUMNS : [])].filter(concept => !dropped.has(concept as CloudColumn));
   const shownWidth = shownNow.reduce((sum, concept) => sum + fixedWidth(concept), 0);
   const share = panelWidth === null ? 0 : Math.max(0, (panelWidth - shownWidth) / shownNow.length);
   const columnWidth = (concept: string) => fixedWidth(concept) + share;
@@ -540,13 +543,13 @@ export function RunsTable({ decisions, sessions, now = Date.now(), pageSize = 25
             ...(tier !== 'all' && !tiers.includes(tier) ? [{ value: tier, label: `${tierLabel(tier)} (not in current data)` }] : []),
             ...tiers.map(name => ({ value: name, label: tierLabel(name), tone: tierColor(name) }))]} />
         </div>
-        <div className="local-filter-field">
+        {!dropped.has('backend') && <div className="local-filter-field">
         <Dropdown id={`${id}-backend`} label="Backend" value={backend} icon={<Server size={15} />} tone="var(--ds-field-backend)"
           onChange={value => filter('backend')({ target: { value } })}
           options={[{ value: 'all', label: 'All backends' },
             ...(backend !== 'all' && !backends.includes(backend) ? [{ value: backend, label: `${backend} (not in current data)` }] : []),
             ...backends.map(name => ({ value: name, label: name, icon: <Server size={15} />, tone: 'var(--ds-field-backend)' }))]} />
-        </div>
+        </div>}
         <div className="local-filter-field">
         <Dropdown id={`${id}-window`} label="Window" value={span} icon={<CalendarDays size={15} />} tone="var(--ds-field-activity)"
           onChange={value => filter('span')({ target: { value } })}
@@ -596,12 +599,13 @@ export function RunsTable({ decisions, sessions, now = Date.now(), pageSize = 25
               and "Routing columns" adds requested model, finish reason and escalations (the last two shown only when unusual). OMN-21166 AC27 P2: every
               field stays in the page in either view; the all-fields columns (data-extra) are drawn always and hidden by the
               layout until the switch is on, and that view also lists baseline model and basis after saving. */}
+          {droppedNote && <p className="local-dashboard-caption" data-testid="cloud-unrecorded">{droppedNote}</p>}
           {(() => {
             const baselineOf = (run: Row) => (isMissing(run.savings_baseline_model) ? bySession.get(String(run.correlation_id))?.baseline_model : run.savings_baseline_model);
             const baselines = new Set(page.map(baselineOf).filter(value => !isMissing(value)).map(String));
             const sharedBaseline = baselines.size === 1 ? [...baselines][0]! : null;
             const byDay = !view.sort || view.sort === 'created';
-            const shownColumns = [...RUN_DEFAULT_COLUMNS, ...(showAllFields ? RUN_EXTRA_COLUMNS : []), ...(showRouting ? RUN_ROUTING_COLUMNS : [])];
+            const shownColumns = [...RUN_DEFAULT_COLUMNS, ...(showAllFields ? RUN_EXTRA_COLUMNS : []), ...(showRouting ? RUN_ROUTING_COLUMNS : [])].filter(concept => !dropped.has(concept as CloudColumn));
             // The table is as wide as its panel, or its columns when they need more. Its own width (not a min-width that
             // forces it wider) lets the browser give the room left to the one column with no width, not to every column.
             const tableWidth = shownColumns.reduce((sum, concept) => sum + fixedWidth(concept), 0);
@@ -610,11 +614,11 @@ export function RunsTable({ decisions, sessions, now = Date.now(), pageSize = 25
                 <tr>
                   {plainHeader('identity', 'Run')}{sortHeader('created', 'Time', 'age')}{plainHeader('task', 'Task type')}{plainHeader('run-outcome', 'Status')}
                   {plainHeader('score', 'Quality score', true)}
-                  {plainHeader('model', 'Model')}{plainHeader('backend', 'Backend', true)}
+                  {plainHeader('model', 'Model')}{!dropped.has('backend') && plainHeader('backend', 'Backend', true)}
                   {/* OMN-21166 AC206 D10: Routing columns adds requested model, finish reason and escalations. */}
                   {showRouting && <>{plainHeader('routing-model', 'Requested model')}{plainHeader('completion', 'Finish reason')}{plainHeader('escalated', 'Escalations')}</>}
-                  {plainHeader('host', 'Host', true)}{plainHeader('tier', 'Route tier', true)}
-                  {sortHeader('duration', 'Duration', 'duration')}
+                  {!dropped.has('host') && plainHeader('host', 'Host', true)}{plainHeader('tier', 'Route tier', true)}
+                  {!dropped.has('duration') && sortHeader('duration', 'Duration', 'duration')}
                   {plainHeader('tokens', 'Tokens')}{plainHeader('tokens-completion', 'Tokens to compliance', true)}{sortHeader('cost', 'Cost', 'cost')}
                   {/* The shared baseline is named in the header's tooltip and accessible name, not on the page. */}
                   <th data-column="savings" data-width={RUN_COLUMN_WIDTHS.savings} style={{ width: columnWidth('savings') }} aria-label={sharedBaseline ? `Saving vs ${sharedBaseline}` : undefined}>
@@ -659,19 +663,19 @@ export function RunsTable({ decisions, sessions, now = Date.now(), pageSize = 25
                       {breakableName(answered)}
                     </button>
                   </td>
-                  <td data-label="Backend" className="local-dashboard-cell-token" data-extra="">
+                  {!dropped.has('backend') && <td data-label="Backend" className="local-dashboard-cell-token" data-extra="">
                     <button type="button" className="local-cell-filter" aria-label={`Show only runs of backend ${recorded(run.backend_id)}`} onClick={() => updateView({ backend: recorded(run.backend_id), page: 1 })}>
                       {breakableName(recorded(run.backend_id))}
                     </button>
-                  </td>
+                  </td>}
                   {showRouting && <>
                     <td data-label="Requested model" className="local-dashboard-cell-token" data-cell="requested-model">{recorded(run.requested_model)}</td>
                     <td data-label="Finish reason" data-cell="finish-reason"><QuietUnlessUnusual value={run.finish_reason} usual={text => text === 'stop'} usualText="Finished normally (stop)" /></td>
                     <td data-label="Escalations" data-cell="escalations" data-num=""><QuietUnlessUnusual figure value={run.escalation_count} usual={text => Number(text) === 0} usualText="No escalation" /></td>
                   </>}
-                  <td data-label="Host" className="local-dashboard-cell-token" data-extra="">{breakableHost(recorded(run.host))}</td>
+                  {!dropped.has('host') && <td data-label="Host" className="local-dashboard-cell-token" data-extra="">{breakableHost(recorded(run.host))}</td>}
                   <td data-label="Route tier" data-extra="">{tierOf(run)}</td>
-                  <td data-label="Duration" data-num="" title={exactMs(runDurationOf(run))}>{duration(runDurationOf(run))}</td>
+                  {!dropped.has('duration') && <td data-label="Duration" data-num="" title={exactMs(runDurationOf(run))}>{duration(runDurationOf(run))}</td>}
                   {/* Item 4: tokens in and out in one cell; their total is the two added, so it is not a column of its own. */}
                   <td data-label="Tokens" data-num="" title={`${tokensTitle(run.tokens_input, 'in') ?? 'Tokens in not measured'}, ${tokensTitle(run.tokens_output, 'out') ?? 'tokens out not measured'}`}>
                     {isMissing(run.tokens_input) && isMissing(run.tokens_output) ? NOT_MEASURED
@@ -907,6 +911,31 @@ export function runModelColumnWidth(runs: readonly Row[]): number {
 /** The dialog's first fact, a failed run's cause, which goes with its status at the dialog's head. */
 const RUN_OUTCOME_FACT = 'outcome-cause';
 // OMN-26623 AC8 (Jonah, #standups 2026-12-06): the task type is a default column, not an all-fields extra.
+/** OMN-27474 spec r5 AC12: the Runs columns the cloud's run result has no field for yet (Jonah 2026-12-17: until after the beta). */
+type CloudColumn = 'backend' | 'host' | 'duration';
+const CLOUD_COLUMN_WORDS: Readonly<Record<CloudColumn, string>> = { backend: 'backend', host: 'host', duration: 'whole-run time' };
+
+/**
+ * OMN-27474 spec r5 AC12: on the hosted dashboard, the columns no returned run fills. A column one run fills stays; the
+ * local dashboard, and a read with no runs, drops none. The export is built from the rows, so it keeps every field.
+ */
+export function hostedUnrecordedColumns(hosted: boolean, runs: readonly Row[]): ReadonlySet<CloudColumn> {
+  const dropped = new Set<CloudColumn>();
+  if (!hosted || runs.length === 0) return dropped;
+  if (runs.every(run => isMissing(run.backend_id))) dropped.add('backend');
+  if (runs.every(run => isMissing(run.host))) dropped.add('host');
+  if (runs.every(run => isMissing(runDurationOf(run)))) dropped.add('duration');
+  return dropped;
+}
+
+/** The one sentence naming the dropped columns, in column order, or null when none is dropped. */
+export function unrecordedNote(dropped: ReadonlySet<CloudColumn>): string | null {
+  const words = (['backend', 'host', 'duration'] as const).filter(column => dropped.has(column)).map(column => CLOUD_COLUMN_WORDS[column]);
+  if (words.length === 0) return null;
+  const list = words.length === 1 ? words[0]! : `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}`;
+  return `${list.charAt(0).toUpperCase()}${list.slice(1)} ${words.length === 1 ? 'is' : 'are'} not recorded for cloud runs yet.`;
+}
+
 const RUN_DEFAULT_COLUMNS = ['identity', 'age', 'task', 'run-outcome', 'model', 'duration', 'tokens', 'cost', 'savings'];
 const RUN_EXTRA_COLUMNS = ['score', 'backend', 'host', 'tier', 'tokens-completion', 'baseline', 'basis'];
 const RUN_ROUTING_COLUMNS = ['routing-model', 'completion', 'escalated'];

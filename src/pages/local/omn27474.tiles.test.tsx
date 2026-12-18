@@ -28,10 +28,10 @@ describe('OMN-27474 AC2 Saved and Measured tiles', () => {
   });
   it('names the missing price for an unpriced paid run on Saved', () => {
     const text = card('overview-savings', unpriced).container.textContent ?? '';
-    expect(text).toContain('Saved is not measured: 1 run used a model with no price in pricing v1.0.0.');
+    expect(text).toContain('Saved is not measured: 1 run has no price for its model in pricing v1.0.0, and its route is not one the routing settings count as free.');
   });
   it('names the missing input for Measured when no run was measured', () => {
     const text = card('overview-measured', unpriced).container.textContent ?? '';
-    expect(text).toContain('No run is measured: 1 run has no spend because its model has no price.');
+    expect(text).toContain('No run is measured: 1 run has no price for its model, and its route is not one the routing settings count as free.');
   });
 });

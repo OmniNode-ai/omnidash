@@ -34,7 +34,9 @@ describe('ServedCountCard', () => {
     const figure = container.querySelector('[data-part="figure"]');
     expect(figure?.textContent).toBe('Not measured');
     const caption = container.querySelector('[data-part="reason"]');
-    expect(caption?.textContent).toContain('projection_table_missing');
+    // OMN-27474 spec r5 AC13: the customer reads one plain sentence; the code is developer detail.
+    expect(caption?.textContent).toBe('This figure could not be read just now.');
+    expect(container.textContent).not.toContain('projection_table_missing');
     expect(figure?.textContent).not.toBe('0');
   });
 
