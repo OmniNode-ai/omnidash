@@ -100,6 +100,15 @@ requirements:
           loopback address (dev.dash.omninode.ai, dash.omninode.ai), even with tenant mode disabled, with the work
           figures off unless the store turns them on; a loopback, empty or malformed base URL stays local -- falsifier:
           tests/server/settings-hosted-base-url.omn27474.test.ts, F1 and F2 fail on dev 70f0bd2e62017c838d1a88bc5e48acee358ea8b6.
+  - id: "req-omn27474-unknown-spend-cost"
+    statement: "A run whose spend is unknown shows its cost as Not measured on Runs and Delegation Evidence, never $0.00."
+    acceptance:
+      - id: "AC22"
+        statement: >-
+          AC22: a run served savings_measurement unknown_spend reads Not measured in the Runs cost cell (even when its
+          cost_usd or its session local_cost_usd is served 0) and in the Delegation Evidence selected-run Cost card; a
+          measured free run keeps its muted $0.00 and a priced run its figure -- falsifier:
+          src/pages/omn27474.unknown-spend-cost.test.tsx, which fails on dev d00991508575ee2fc60803a82aafe3ae644da2c8.
 evidence_requirements: []
 emergency_bypass:
   enabled: false
@@ -220,4 +229,12 @@ dod_evidence:
     checks:
       - check_type: "test_passes"
         check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/server/settings-hosted-base-url.omn27474.test.ts tests/server/settings-hosted.omn27474.test.ts"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn27474-ac22-unknown-spend-cost"
+    description: "AC22: unknown spend reads Not measured on Runs and the Evidence cost card; measured zero and priced runs keep theirs."
+    source: "manual"
+    binds_ac: ["AC22"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run src/pages/omn27474.unknown-spend-cost.test.tsx"
         cwd: "${OMNI_HOME}/omnidash"

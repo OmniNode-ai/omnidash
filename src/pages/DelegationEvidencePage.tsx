@@ -11,6 +11,7 @@ import { NOT_MEASURED, NOT_RECORDED } from '@/theme/format';
  */
 
 import { useEffect, useState, type ReactNode, type CSSProperties } from 'react';
+import { COST_NOT_MEASURED } from './local/page-shared';
 import { customerReason, withDeveloperDetail } from '@/pages/local/customer-reason';
 import { useFrameStore } from '@/store/store';
 import { isTenantNotConfiguredReason } from '@/data-source/projection-tenant';
@@ -192,6 +193,17 @@ function Chain({ steps }: { steps: ChainStep[] }) {
 
 // ── selected run (latest decision → correlation trace) ───────────────────────
 
+/**
+ * The selected run's cost. A measured zero is the run table's muted "$0.00", the served text its title (OMN-22168;
+ * OMN-24616 AC6). OMN-27474 AC22: a run whose decision row says its spend is unknown reads Not measured, as the Runs
+ * table does, even when the trace serves cost_usd 0.
+ */
+export function selectedRunCost(cost: unknown, decision?: { savings_measurement?: unknown } | null): ReactNode {
+  if (decision?.savings_measurement === 'unknown_spend') return COST_NOT_MEASURED;
+  const text = recordedMoney(cost);
+  return text === formatUsd(0) ? <span className="local-cost-free" title={text}>{text}</span> : text;
+}
+
 function SelectedRun({ correlationId, decision, decisionsFailure, unidentified = false }: {
   correlationId: string | null; decision?: DelegationDecisionRow; decisionsFailure?: string | null; unidentified?: boolean;
 }) {
@@ -239,9 +251,7 @@ function SelectedRun({ correlationId, decision, decisionsFailure, unidentified =
           { k: 'Tokens in', v: <TokenCount value={row.tokens_input} direction="in" /> },
           { k: 'Tokens out', v: <TokenCount value={row.tokens_output} direction="out" /> },
           // A measured zero is the run table's muted "$0.00", the served text its title (OMN-22168; OMN-24616 AC6).
-          { k: 'Cost', v: recordedMoney(row.cost_usd) === formatUsd(0)
-            ? <span className="local-cost-free" title={recordedMoney(row.cost_usd)}>{recordedMoney(row.cost_usd)}</span>
-            : recordedMoney(row.cost_usd) },
+          { k: 'Cost', v: selectedRunCost(row.cost_usd, decision) },
           // OMN-21166 AC37: the run's one modelled saving, the figure Runs shows (delegation.decisions.v1), not the
           // event's legacy cost_savings_usd, which is 0 for a run the savings writer never priced.
           { k: 'Savings (modelled)', v: decisionModelledSaving(decision) },
