@@ -91,6 +91,15 @@ requirements:
           exist only after the merge and are not proved here -- falsifier:
           tests/ci/test_release_version_omn21469.py with RELEASE = "1.1.19", which fails on dev
           9a6d2bd8b734f6626186fec94299086aa0ecfe89
+  - id: "req-omn27474-hosted-server"
+    statement: "The deployed dashboard answers hosted true, so the hosted-only behaviour (AC6, AC12) switches on in the cloud."
+    acceptance:
+      - id: "AC20"
+        statement: >-
+          AC20: GET /api/settings/dashboard answers hosted true when OMNIDASH_BASE_URL names a host that is not a
+          loopback address (dev.dash.omninode.ai, dash.omninode.ai), even with tenant mode disabled, with the work
+          figures off unless the store turns them on; a loopback, empty or malformed base URL stays local -- falsifier:
+          tests/server/settings-hosted-base-url.omn27474.test.ts, F1 and F2 fail on dev 70f0bd2e62017c838d1a88bc5e48acee358ea8b6.
 evidence_requirements: []
 emergency_bypass:
   enabled: false
@@ -203,4 +212,12 @@ dod_evidence:
     checks:
       - check_type: "test_passes"
         check_value: "uv run --no-project --python 3.12 --with pytest python -m pytest tests/ci/test_release_version_omn21469.py -q --noconftest -p no:cacheprovider -c /dev/null"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn27474-ac20-hosted-server"
+    description: "AC20: the deployed dashboard answers hosted true; a loopback, empty or malformed base URL stays local."
+    source: "manual"
+    binds_ac: ["AC20"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/server/settings-hosted-base-url.omn27474.test.ts tests/server/settings-hosted.omn27474.test.ts"
         cwd: "${OMNI_HOME}/omnidash"

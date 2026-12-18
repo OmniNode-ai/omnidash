@@ -644,10 +644,35 @@ router.get('/api/settings/feature-flags', (_req, res) => {
   });
 });
 
+/**
+ * OMN-27474 AC6, AC20: whether this server is the hosted dashboard. It is when it requires a tenant token, or when
+ * its OMNIDASH_BASE_URL (set by every cloud overlay) names a host that is not a loopback address: dev.dash signs
+ * customers in through its session login with tenant mode disabled. The rule matches the page's own first guess
+ * (environmentLabel: loopback is Local, any other host is hosted). An unset, empty or malformed base URL is local.
+ * Never throws.
+ */
+// The loopback names src/components/frame/environment-label.ts calls Local; the server project does not import src/.
+const LOOPBACK_HOSTS: ReadonlySet<string> = new Set(['localhost', '127.0.0.1', '[::1]', '::1']);
+
+function isHostedServer(): boolean {
+  try {
+    if (loadAuthConfig().tenantMode === 'required') return true;
+  } catch {
+    // an unreadable auth config is not a reason to call this server hosted; the base URL below decides
+  }
+  const base = process.env.OMNIDASH_BASE_URL?.trim();
+  if (!base) return false;
+  try {
+    return !LOOPBACK_HOSTS.has(new URL(base).hostname.toLowerCase());
+  } catch {
+    return false;
+  }
+}
+
 // OMN-26044: the dashboard display settings, read from the settings store on every call so a change takes effect
 // without a release. A setting that cannot be read is never an error: the default is off hosted, on local.
 router.get('/api/settings/dashboard', async (_req, res) => {
-  const hosted = (() => { try { return loadAuthConfig().tenantMode === 'required'; } catch { return false; } })();
+  const hosted = isHostedServer();
   const settings = await readDashboardSettings(async (name) => {
     await primeStoreSecrets([`store:${name}`]);
     return readPrimedStoreSecret(`store:${name}`);
