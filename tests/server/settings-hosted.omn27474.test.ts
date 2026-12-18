@@ -4,7 +4,8 @@
  *
  * The pages hide the sections nothing writes in the cloud (src/hooks/useHostedDashboard.ts), and they learn that they
  * are on the hosted dashboard from GET /api/settings/dashboard. The server is hosted when it signs customers in
- * (auth.tenant_mode 'required', as on dev.dash.omninode.ai); the local dashboard runs with it disabled.
+ * (auth.tenant_mode 'required'); the local dashboard runs with it disabled. AC20 adds the deployed base URL
+ * (tests/server/settings-hosted-base-url.omn27474.test.ts): dev.dash runs with tenant mode disabled.
  *
  * Failure modes this file is written against:
  * - the answer carries no hosted field, so every page falls back to the host-name guess;
