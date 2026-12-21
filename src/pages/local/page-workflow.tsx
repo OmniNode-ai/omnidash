@@ -335,9 +335,8 @@ interface WorkflowRunProps {
  * refused rather than shown under this run's id.
  */
 export function WorkflowRun({ component, snapshots, requested, onOpen }: WorkflowRunProps) {
-  // OMN-27474 AC6: nothing writes run-trace.v1 in the cloud, so the hosted dashboard shows the run's prompt and answer
-  // card in place of a timeline of steps that can never be recorded there.
-  const hosted = useHostedDashboard();
+  // OMN-27474 AC6 amended 2026-12-21: dev runs the run-trace writer (omninode_infra AC33), so a hosted run shows its
+  // timeline like a local one; a run whose steps cannot be read falls back to the prompt and answer card as before.
   const decisionsRead = snapshots.find((snapshot) => snapshot.topic === DELEGATION_DECISIONS_TOPIC);
   const decisionsBinding = (component.data_bindings ?? [])
     .findIndex((binding) => binding.projection_topic === DELEGATION_DECISIONS_TOPIC);
@@ -391,16 +390,16 @@ export function WorkflowRun({ component, snapshots, requested, onOpen }: Workflo
       {!decisionsNotServed && (decisionUnreadBy
         ? <EmptyState>{plainFailureMessage(decisionUnreadBy, { topic: DELEGATION_DECISIONS_TOPIC, subject: "This run's decision" })}</EmptyState>
         : <RunSummary decision={decision} showAnalysis />)}
-      {stepsUnread || hosted ? null : foreign ? (
+      {stepsUnread ? null : foreign ? (
         <p className="local-dashboard-error" role="alert">run-trace.v1 answered steps of another run; none are shown</p>
       ) : null}
       {/* OMN-19920: the run's answer, read for this run only; the page binds it only where its contract declares it.
           Part 18 AC125: the row of step boxes is gone (the timeline below shows the same steps, with time and detail). */}
       {/* The answer card only when the timeline cannot carry the prompt and answer (its steps unread or another run's). */}
-      {(component.data_bindings ?? []).some((binding) => binding.projection_topic === CORRELATION_TRACE_TOPIC) && (stepsUnread || foreign || hosted) && (
+      {(component.data_bindings ?? []).some((binding) => binding.projection_topic === CORRELATION_TRACE_TOPIC) && (stepsUnread || foreign) && (
         <RunAnswer read={snapshots.find((snapshot) => snapshot.topic === CORRELATION_TRACE_TOPIC)} runId={runId} />
       )}
-      {stepsUnread || foreign || hosted ? null : (
+      {stepsUnread || foreign ? null : (
         <>
           {/* A titled card as every other part of the run (Lakshman 2026-11-05). */}
           <section className="local-run-timeline workflow-analysis-card workflow-run-timeline-card" aria-label="Run timeline">

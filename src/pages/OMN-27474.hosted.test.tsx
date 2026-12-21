@@ -53,9 +53,9 @@ describe('OMN-27474 AC6: the hosted dashboard shows what the cloud records', () 
       const page = loadLocalPageConfig(name);
       expect(ids(hostedPage(page, false))).toEqual(ids(page));
     }
-    expect(ids(hostedPage(loadLocalPageConfig('usage'), true))).not.toContain('usage-by-model-day');
-    expect(ids(hostedPage(loadLocalPageConfig('usage'), true))).toEqual(
-      ['usage-savings-series', 'usage-tokens-by-day', 'usage-insights', 'usage-delegation-quality']);
+    // 2026-12-21: the cloud now writes usage by model and day (tenant-projection writer, omnimarket #8237), so the
+    // hosted Usage page keeps every section: src/pages/hosted-steps-usage.omn27474.test.tsx U1.
+    expect(ids(hostedPage(loadLocalPageConfig('usage'), true))).toEqual(ids(loadLocalPageConfig('usage')));
     expect(ids(hostedPage(loadLocalPageConfig('status'), true))).toEqual(['status-environment']);
     expect(ids(hostedPage(loadLocalPageConfig('api-keys'), true))).toEqual([]);
     // The pages the cloud does fill keep every section.
