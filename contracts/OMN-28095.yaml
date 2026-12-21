@@ -9,8 +9,6 @@ summary: >-
   The hook rev and the ci.yml job model-config-guard now name one core revision that carries them, CI Summary needs the
   job and its negative control, the baseline holds the findings at that revision and only shrinks, and the six read
   deadlines are read from contract.yaml's timeouts section through the generated defaults.
-# AC4 of the ticket is read on the merged dev branch after this change lands, so this change delivers AC1 to AC3 (OMN-26961).
-delivers: ["AC1", "AC2", "AC3"]
 is_seam_ticket: false
 interface_change: false
 interfaces_touched: []
@@ -36,6 +34,11 @@ requirements:
           with no literal in source, and the baseline holds fewer family O entries than at adoption -- falsifier: npx
           vitest run tests/scripts/generate-data-source-config.test.ts fails when a deadline is changed in the contract
           without the generated file
+      - id: "AC4"
+        statement: >-
+          AC4: integrated: on the merged dev branch the CI run of the merge commit ends success on the job
+          model-config-guard and on CI Summary -- falsifier: onex scm pr-checks OmniNode-ai/omnidash on the merged head
+          shows model-config-guard and CI Summary success
 evidence_requirements: []
 emergency_bypass:
   enabled: false
@@ -57,4 +60,12 @@ dod_evidence:
     checks:
       - check_type: "test_passes"
         check_value: "bash -c 'npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/scripts/generate-data-source-config.test.ts'"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn28095-ac4-summary-reads-the-guard"
+    description: "AC4: at the head, CI Summary reads the result of the model-config-guard job (the same grep exits 1 on the merge base, which has no such job); the run of the merge commit is read back through onex scm pr-checks after the merge."
+    source: "manual"
+    binds_ac: ["AC4"]
+    checks:
+      - check_type: "command"
+        check_value: "bash -c 'git show HEAD:.github/workflows/ci.yml | grep -F needs.model-config-guard.result'"
         cwd: "${OMNI_HOME}/omnidash"
