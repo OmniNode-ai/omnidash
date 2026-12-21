@@ -8,6 +8,10 @@ const __dirname = resolve(fileURLToPath(import.meta.url), '..');
 const CONTRACT_PATH = resolve(__dirname, '..', 'contract.yaml');
 const CONTRACT_OVERLAY_PATH = resolve(__dirname, '..', 'contract.local.yaml');
 
+/** OMN-28030: a read deadline is a whole number of milliseconds in this range (scripts/generate-data-source-config.ts holds the same bounds). */
+const TIMEOUT_MS_FLOOR = 100;
+const TIMEOUT_MS_CEILING = 3_600_000;
+
 export type DataSourceMode = 'sqlite' | 'postgres' | 'file' | 'http';
 
 export type TenantAuthMode = 'disabled' | 'required';
@@ -27,6 +31,10 @@ interface RuntimeContract {
   renderer_capability: {
     heartbeat_enabled: string;
     heartbeat_interval_ms: string;
+  };
+  /** OMN-28030: the read deadlines the server holds, whole milliseconds (the contract owns the values). */
+  timeouts: {
+    cloud_models_timeout_ms: string;
   };
   auth: {
     tenant_mode: string;
@@ -52,6 +60,7 @@ type RuntimeContractPatch = {
   data_source?: Partial<RuntimeContract['data_source']>;
   runtime_edge?: Partial<RuntimeContract['runtime_edge']>;
   renderer_capability?: Partial<RuntimeContract['renderer_capability']>;
+  timeouts?: Partial<RuntimeContract['timeouts']>;
   auth?: Partial<RuntimeContract['auth']>;
   onboarding?: Partial<RuntimeContract['onboarding']>;
 };
@@ -72,6 +81,10 @@ function defaultContract(): RuntimeContract {
     renderer_capability: {
       heartbeat_enabled: 'true',
       heartbeat_interval_ms: '30000',
+    },
+    // OMN-28030: no value of its own; contract.yaml's timeouts section declares it and loadCloudModelsTimeoutMs refuses a contract without it.
+    timeouts: {
+      cloud_models_timeout_ms: '',
     },
     auth: {
       // OMN-13824: tenant auth ships disabled until the Keycloak realm carries
@@ -116,6 +129,7 @@ function parseYamlRuntimeContract(raw: string): RuntimeContractPatch {
         name === 'data_source'
           || name === 'runtime_edge'
           || name === 'renderer_capability'
+          || name === 'timeouts'
           || name === 'auth'
           || name === 'onboarding'
           ? name
@@ -146,6 +160,9 @@ function parseYamlRuntimeContract(raw: string): RuntimeContractPatch {
       else if (key === 'heartbeat_interval_ms') {
         result.renderer_capability.heartbeat_interval_ms = value;
       }
+    } else if (section === 'timeouts') {
+      result.timeouts ??= {};
+      if (key === 'cloud_models_timeout_ms') result.timeouts.cloud_models_timeout_ms = value;
     } else if (section === 'auth') {
       result.auth ??= {};
       if (key === 'tenant_mode') result.auth.tenant_mode = value;
@@ -184,6 +201,10 @@ function mergeContract(base: RuntimeContract, overlay: RuntimeContractPatch): Ru
     renderer_capability: {
       ...base.renderer_capability,
       ...overlay.renderer_capability,
+    },
+    timeouts: {
+      ...base.timeouts,
+      ...overlay.timeouts,
     },
     auth: {
       ...base.auth,
@@ -319,6 +340,21 @@ export function loadRuntimeEdgeConfig(): RuntimeEdgeConfig {
     );
   }
   return { url, timeoutMs };
+}
+
+/**
+ * OMN-28030: how long the hosted /models read waits, from contract.yaml's timeouts.cloud_models_timeout_ms (a deployment
+ * overlay, contract.local.yaml, may name another). A contract with no value, or one outside 100 ms to an hour, is refused.
+ */
+export function loadCloudModelsTimeoutMs(contract: RuntimeContract = loadContract()): number {
+  const raw = contract.timeouts.cloud_models_timeout_ms;
+  const ms = Number(raw);
+  if (!/^\d+$/.test(raw) || ms < TIMEOUT_MS_FLOOR || ms > TIMEOUT_MS_CEILING) {
+    throw new Error(
+      `timeouts.cloud_models_timeout_ms must be a whole number from ${TIMEOUT_MS_FLOOR} to ${TIMEOUT_MS_CEILING}, got: "${raw}"`,
+    );
+  }
+  return ms;
 }
 
 export interface AuthConfig {

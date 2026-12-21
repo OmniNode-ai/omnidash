@@ -5,7 +5,8 @@
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@/config/generated/data-source-defaults', () => ({
+vi.mock('@/config/generated/data-source-defaults', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/config/generated/data-source-defaults')>()),
   DATA_SOURCE_DEFAULT_MODE: 'http',
   DATA_SOURCE_DEFAULT_URL: '',
   DATA_SOURCE_DEFAULT_SQLITE_DB_PATH: '',

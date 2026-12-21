@@ -1,3 +1,5 @@
+import { FETCH_TIMEOUT_MS_DEFAULT } from '../config/generated/data-source-defaults';
+
 /**
  * OMN-14152: plain `fetch()` never times out on its own — a stalled TCP
  * connection (e.g. a lossy/relayed network path) leaves the promise pending
@@ -22,7 +24,7 @@ export class FetchTimeoutError extends Error {
 /** Default bound for a single projection read. Generous for a genuinely slow
  * connection; still short enough that a widget surfaces a retry-able error
  * within the session rather than spinning indefinitely. */
-export const DEFAULT_FETCH_TIMEOUT_MS = 20_000;
+export const DEFAULT_FETCH_TIMEOUT_MS = FETCH_TIMEOUT_MS_DEFAULT;
 
 export async function fetchWithTimeout(
   url: string,

@@ -9,12 +9,890 @@
 # values (family R) are never admitted. Entries are keyed by line content
 # (sha1 of the stripped line), not by line number.
 #
+# Burn-down (OMN-21537): the entries of families O, G, F, P, S, H and B are the
+# measured findings of this install. Target zero: 2026-11-12. Burn-down ticket:
+# to be minted at 00:00Z on the next intake window; this line names it by id then.
+# No file the plan names as an audited finding (policy.yaml unbaselinable_files) is
+# admitted.
+#
 # Regenerate only to SHRINK it:
 #   python -m omnibase_core.validation.hardcoded_model_config.runtime_hardcoded_model_config \
 #     --all --baseline <this file> --write-baseline
-
 schema_version: 1
 entries:
+  - path: .evidence/OMN-8271/dod_report.json
+    family: G
+    content_sha1: 1f6ddc16586a72327e10fc0cb1dfc1a84c2b6177
+  - path: .evidence/OMN-8272/dod_report.json
+    family: G
+    content_sha1: 1f6ddc16586a72327e10fc0cb1dfc1a84c2b6177
+  - path: .evidence/OMN-8274/dod_report.json
+    family: G
+    content_sha1: 1f6ddc16586a72327e10fc0cb1dfc1a84c2b6177
+  - path: .evidence/OMN-8278/dod_report.json
+    family: G
+    content_sha1: 1f6ddc16586a72327e10fc0cb1dfc1a84c2b6177
+  - path: .evidence/OMN-8280/dod_report.json
+    family: G
+    content_sha1: 1f6ddc16586a72327e10fc0cb1dfc1a84c2b6177
+  - path: .evidence/OMN-8283/dod_report.json
+    family: G
+    content_sha1: 831e287af02dfa7b67a7168218c1fc2c383b87b7
+  - path: .evidence/OMN-8284/dod_report.json
+    family: G
+    content_sha1: 96d3ba6d7abca89764ddfb4c9e2c8794f79fc841
+  - path: .github/workflows/auto-merge.yml
+    family: O
+    content_sha1: 327b9cd72db34c9b4e73bbb2be162f7364e25631
+  - path: .github/workflows/canonical-file-shape.yml
+    family: G
+    content_sha1: 2a691804298794745f57411ca26401fa333f8867
+  - path: .github/workflows/contract-validation.yml
+    family: O
+    content_sha1: 463c90bda1f76dff12d18bf54046514504807aeb
+  - path: .github/workflows/contract-validation.yml
+    family: O
+    content_sha1: 463c90bda1f76dff12d18bf54046514504807aeb
+  - path: .github/workflows/receipt-honesty.yml
+    family: G
+    content_sha1: 97dd4c071bdc77ef9ea50b0250d7b0b7a24bf1f5
+  - path: deploy/keycloak/omnidash-client.json
+    family: G
+    content_sha1: d0055e7bd3471621ca4140456b014d76a254800e
+  - path: eslint-rules/no-typography-inline.cjs
+    family: G
+    content_sha1: b26ec91b3de0933b934ac0816c1a0e5b917c8348
+  - path: fixtures/onex.event.raw.delegation.v1/232d8d6e-95d0-4e15-abf3-45e9a806be53.json
+    family: M
+    content_sha1: 84368790de9dd3cb6683f2b4eae6e6ff654f1e5f
+  - path: fixtures/onex.event.raw.delegation.v1/2510f3a0-8356-4f99-873d-a6bc1cc6c55f.json
+    family: M
+    content_sha1: 7651cd50d8d7abe3c4f81fd3350ffd24d0b9f40e
+  - path: fixtures/onex.event.raw.delegation.v1/3d3c994e-2cad-400e-9e7e-363534390984.json
+    family: M
+    content_sha1: 40c74b1f68101efd9dbd1a82de18dc31bd2f507d
+  - path: fixtures/onex.event.raw.delegation.v1/46223c00-06bc-4f6e-91f6-40bc14f965a5.json
+    family: M
+    content_sha1: 4856ca8bf3fc5cdb99bc096b823c7c54d6df729f
+  - path: fixtures/onex.event.raw.delegation.v1/483369f6-3cf3-4d6c-9f85-618dab5d7071.json
+    family: M
+    content_sha1: 4856ca8bf3fc5cdb99bc096b823c7c54d6df729f
+  - path: fixtures/onex.event.raw.delegation.v1/65f69ae4-5ba8-41d3-80b8-bb8a1f1d7d10.json
+    family: M
+    content_sha1: 40c74b1f68101efd9dbd1a82de18dc31bd2f507d
+  - path: fixtures/onex.event.raw.delegation.v1/a2a86b40-f856-4269-b974-6cbbd0e01106.json
+    family: M
+    content_sha1: 40c74b1f68101efd9dbd1a82de18dc31bd2f507d
+  - path: fixtures/onex.event.raw.delegation.v1/c2788ac5-b145-4c1a-b5c2-71cea999f889.json
+    family: M
+    content_sha1: 84368790de9dd3cb6683f2b4eae6e6ff654f1e5f
+  - path: fixtures/onex.event.raw.delegation.v1/e64d0298-85d6-409a-8e28-90290ec5cfa8.json
+    family: M
+    content_sha1: 4856ca8bf3fc5cdb99bc096b823c7c54d6df729f
+  - path: fixtures/onex.event.raw.delegation.v1/e7dd1533-cae7-4c02-9f2e-fccf8b3cca87.json
+    family: M
+    content_sha1: 40c74b1f68101efd9dbd1a82de18dc31bd2f507d
+  - path: fixtures/onex.event.raw.llm_cost.v1/0b39b70e-050c-46df-b11d-f7797bb6b334.json
+    family: M
+    content_sha1: 02b568ee5894e34a2921945a4012a9739c74bf58
+  - path: fixtures/onex.event.raw.llm_cost.v1/50b371c8-4ac4-4d03-bcb8-c78281afa929.json
+    family: M
+    content_sha1: 28ed1d5ff7967e2f16cb846158302d5bc7d5a474
+  - path: fixtures/onex.event.raw.llm_cost.v1/621c6400-f3ea-46da-b9f3-45c139888850.json
+    family: M
+    content_sha1: 28ed1d5ff7967e2f16cb846158302d5bc7d5a474
+  - path: fixtures/onex.event.raw.llm_cost.v1/790e03b2-891c-4c84-ba3e-21aaffd6c7eb.json
+    family: M
+    content_sha1: 67205df29ac6f3a66c35f5c155d1086ab651445e
+  - path: fixtures/onex.event.raw.llm_cost.v1/9d7926ef-5540-4795-99ed-239e2c62a35e.json
+    family: M
+    content_sha1: 67205df29ac6f3a66c35f5c155d1086ab651445e
+  - path: fixtures/onex.event.raw.llm_cost.v1/acfb3bf0-66d4-4daa-b229-16df27f9d788.json
+    family: M
+    content_sha1: 28ed1d5ff7967e2f16cb846158302d5bc7d5a474
+  - path: fixtures/onex.event.raw.llm_cost.v1/fca5f05d-f144-4881-ba80-586f5039f5d9.json
+    family: M
+    content_sha1: 67205df29ac6f3a66c35f5c155d1086ab651445e
+  - path: fixtures/onex.event.raw.llm_cost.v1/fd95474a-0a6f-4be0-8ef2-eb0b5ad925d2.json
+    family: M
+    content_sha1: 67205df29ac6f3a66c35f5c155d1086ab651445e
+  - path: fixtures/onex.event.raw.llm_cost.v1/fdc48f5d-2502-4845-ad61-4c40ea06d7df.json
+    family: M
+    content_sha1: 02b568ee5894e34a2921945a4012a9739c74bf58
+  - path: fixtures/onex.event.raw.llm_cost.v1/ff0e5960-9372-4c0f-941f-7512f091dcb2.json
+    family: M
+    content_sha1: 4067577a0ed395c1f4f2e18e56a3502a8c461fbe
+  - path: fixtures/onex.snapshot.projection.cost.savings-overview.v1/demo-delegation-snapshot.json
+    family: M
+    content_sha1: 0735b893145c9b01646e0256317f73470c2482e5
+  - path: fixtures/onex.snapshot.projection.cost.savings-overview.v1/demo-delegation-snapshot.json
+    family: M
+    content_sha1: 2f9097e2a3e6aee64642d3c34b9531c6df9b58df
+  - path: fixtures/onex.snapshot.projection.cost.summary.v1/snapshot.json
+    family: M
+    content_sha1: 0fb6aeef588b54d5f099d2afaec4037ec542fddb
+  - path: fixtures/onex.snapshot.projection.delegation.correlation-trace.v1/069e55b5-0011-4fea-9f83-1f95a99bd784.json
+    family: M
+    content_sha1: 4067577a0ed395c1f4f2e18e56a3502a8c461fbe
+  - path: fixtures/onex.snapshot.projection.delegation.correlation-trace.v1/069e55b5-0011-4fea-9f83-1f95a99bd784.json
+    family: M
+    content_sha1: 4067577a0ed395c1f4f2e18e56a3502a8c461fbe
+  - path: fixtures/onex.snapshot.projection.delegation.correlation-trace.v1/069e55b5-0011-4fea-9f83-1f95a99bd784.json
+    family: M
+    content_sha1: 48d3268c9a3b88e6544c25d4ec2b7dc51ec4d87d
+  - path: fixtures/onex.snapshot.projection.delegation.correlation-trace.v1/069e55b5-0011-4fea-9f83-1f95a99bd784.json
+    family: M
+    content_sha1: 48d3268c9a3b88e6544c25d4ec2b7dc51ec4d87d
+  - path: fixtures/onex.snapshot.projection.delegation.correlation-trace.v1/069e55b5-0011-4fea-9f83-1f95a99bd784.json
+    family: M
+    content_sha1: 874550374368d685bad2a0c44f8bded8f1500967
+  - path: fixtures/onex.snapshot.projection.delegation.correlation-trace.v1/069e55b5-0011-4fea-9f83-1f95a99bd784.json
+    family: M
+    content_sha1: 874550374368d685bad2a0c44f8bded8f1500967
+  - path: fixtures/onex.snapshot.projection.delegation.decisions.v1/069e55b5-0011-4fea-9f83-1f95a99bd784.json
+    family: M
+    content_sha1: 31754d1cb39b834f9e01fe94ff3a4a283c83f84a
+  - path: fixtures/onex.snapshot.projection.delegation.decisions.v1/069e55b5-0011-4fea-9f83-1f95a99bd784.json
+    family: M
+    content_sha1: 83b3ad22a38b676e810cc5f5f2a08bddb691c183
+  - path: fixtures/onex.snapshot.projection.delegation.decisions.v1/2008ad25-137d-4056-b2a7-3440ba4afd47.json
+    family: M
+    content_sha1: 55fb1911c09b0522ff0349ee7fa3c88e3adf200e
+  - path: fixtures/onex.snapshot.projection.delegation.decisions.v1/2008ad25-137d-4056-b2a7-3440ba4afd47.json
+    family: M
+    content_sha1: d9cddefdbf6b4032371c33489dd9789ff79a864a
+  - path: fixtures/onex.snapshot.projection.delegation.decisions.v1/2afda594-8e78-4375-8edf-ba854c1fec3d.json
+    family: M
+    content_sha1: 2d8b6b7afdd185813b802bf29e3cd05c2abe794c
+  - path: fixtures/onex.snapshot.projection.delegation.decisions.v1/2afda594-8e78-4375-8edf-ba854c1fec3d.json
+    family: M
+    content_sha1: 39de87bd7eca7b826edd6198a010c8260e382bfb
+  - path: fixtures/onex.snapshot.projection.delegation.decisions.v1/374ee391-9bd9-4261-a59d-32e76e2ddf55.json
+    family: M
+    content_sha1: 55fb1911c09b0522ff0349ee7fa3c88e3adf200e
+  - path: fixtures/onex.snapshot.projection.delegation.decisions.v1/374ee391-9bd9-4261-a59d-32e76e2ddf55.json
+    family: M
+    content_sha1: d9cddefdbf6b4032371c33489dd9789ff79a864a
+  - path: fixtures/onex.snapshot.projection.delegation.decisions.v1/68182ff8-6ddc-4156-a86d-b073426500e8.json
+    family: M
+    content_sha1: 31754d1cb39b834f9e01fe94ff3a4a283c83f84a
+  - path: fixtures/onex.snapshot.projection.delegation.decisions.v1/68182ff8-6ddc-4156-a86d-b073426500e8.json
+    family: M
+    content_sha1: 83b3ad22a38b676e810cc5f5f2a08bddb691c183
+  - path: fixtures/onex.snapshot.projection.delegation.decisions.v1/69a76475-bbcf-4a70-9d59-627b3ca91ec9.json
+    family: M
+    content_sha1: 31754d1cb39b834f9e01fe94ff3a4a283c83f84a
+  - path: fixtures/onex.snapshot.projection.delegation.decisions.v1/69a76475-bbcf-4a70-9d59-627b3ca91ec9.json
+    family: M
+    content_sha1: 4d2776cb44f671a747f935a55ada63c1c994dfd4
+  - path: fixtures/onex.snapshot.projection.delegation.decisions.v1/8df7ef98-13bd-49ee-b1b7-3f47ee58088e.json
+    family: M
+    content_sha1: 2d8b6b7afdd185813b802bf29e3cd05c2abe794c
+  - path: fixtures/onex.snapshot.projection.delegation.decisions.v1/8df7ef98-13bd-49ee-b1b7-3f47ee58088e.json
+    family: M
+    content_sha1: 39de87bd7eca7b826edd6198a010c8260e382bfb
+  - path: fixtures/onex.snapshot.projection.delegation.decisions.v1/9fbc2bd3-adc5-4976-baf9-00db239fe61f.json
+    family: M
+    content_sha1: 258f0f8dacb5287586787fa6cb87ce8655671da9
+  - path: fixtures/onex.snapshot.projection.delegation.decisions.v1/9fbc2bd3-adc5-4976-baf9-00db239fe61f.json
+    family: M
+    content_sha1: 83b3ad22a38b676e810cc5f5f2a08bddb691c183
+  - path: fixtures/onex.snapshot.projection.delegation.decisions.v1/ac8e799a-6e98-4e12-a502-e761269a90c2.json
+    family: M
+    content_sha1: 2d8b6b7afdd185813b802bf29e3cd05c2abe794c
+  - path: fixtures/onex.snapshot.projection.delegation.decisions.v1/ac8e799a-6e98-4e12-a502-e761269a90c2.json
+    family: M
+    content_sha1: 55fb1911c09b0522ff0349ee7fa3c88e3adf200e
+  - path: fixtures/onex.snapshot.projection.delegation.decisions.v1/b5eedb9f-b558-4fdc-9b74-706a071a37ba.json
+    family: M
+    content_sha1: 83b3ad22a38b676e810cc5f5f2a08bddb691c183
+  - path: fixtures/onex.snapshot.projection.delegation.decisions.v1/b5eedb9f-b558-4fdc-9b74-706a071a37ba.json
+    family: M
+    content_sha1: d9cddefdbf6b4032371c33489dd9789ff79a864a
+  - path: fixtures/onex.snapshot.projection.delegation.decisions.v1/be95a293-8aec-4fb8-8dc5-11a666f57a14.json
+    family: M
+    content_sha1: 55fb1911c09b0522ff0349ee7fa3c88e3adf200e
+  - path: fixtures/onex.snapshot.projection.delegation.decisions.v1/be95a293-8aec-4fb8-8dc5-11a666f57a14.json
+    family: M
+    content_sha1: d9cddefdbf6b4032371c33489dd9789ff79a864a
+  - path: fixtures/onex.snapshot.projection.delegation.decisions.v1/c2a2f031-4fcb-4f25-8ef5-5771221eac38.json
+    family: M
+    content_sha1: 2d8b6b7afdd185813b802bf29e3cd05c2abe794c
+  - path: fixtures/onex.snapshot.projection.delegation.decisions.v1/c2a2f031-4fcb-4f25-8ef5-5771221eac38.json
+    family: M
+    content_sha1: 83b3ad22a38b676e810cc5f5f2a08bddb691c183
+  - path: fixtures/onex.snapshot.projection.delegation.decisions.v1/d2430b16-7fd6-4f9f-8062-13d12b29ce2a.json
+    family: M
+    content_sha1: 31754d1cb39b834f9e01fe94ff3a4a283c83f84a
+  - path: fixtures/onex.snapshot.projection.delegation.decisions.v1/d2430b16-7fd6-4f9f-8062-13d12b29ce2a.json
+    family: M
+    content_sha1: 39de87bd7eca7b826edd6198a010c8260e382bfb
+  - path: fixtures/onex.snapshot.projection.delegation.decisions.v1/f710241c-fca8-4ffc-b385-38fa7d149f95.json
+    family: M
+    content_sha1: 258f0f8dacb5287586787fa6cb87ce8655671da9
+  - path: fixtures/onex.snapshot.projection.delegation.decisions.v1/f710241c-fca8-4ffc-b385-38fa7d149f95.json
+    family: M
+    content_sha1: 4d2776cb44f671a747f935a55ada63c1c994dfd4
+  - path: fixtures/onex.snapshot.projection.delegation.decisions.v1/f7354e68-ec04-421f-bf46-10f43a8128bb.json
+    family: M
+    content_sha1: 258f0f8dacb5287586787fa6cb87ce8655671da9
+  - path: fixtures/onex.snapshot.projection.delegation.decisions.v1/f7354e68-ec04-421f-bf46-10f43a8128bb.json
+    family: M
+    content_sha1: 55fb1911c09b0522ff0349ee7fa3c88e3adf200e
+  - path: fixtures/onex.snapshot.projection.delegation.inference-response-text.v1/snapshot.json
+    family: M
+    content_sha1: 27bbd3ca4ca5c825c88ee5c62716bc1de827d815
+  - path: fixtures/onex.snapshot.projection.delegation.inference-response-text.v1/snapshot.json
+    family: M
+    content_sha1: 4067577a0ed395c1f4f2e18e56a3502a8c461fbe
+  - path: fixtures/onex.snapshot.projection.delegation.inference-response-text.v1/snapshot.json
+    family: M
+    content_sha1: a87db9c538a471d965f20cd62973e296a2198900
+  - path: fixtures/onex.snapshot.projection.delegation.inference-response-text.v1/snapshot.json
+    family: M
+    content_sha1: f15fab5449c20f3b458f4ba8898382e1c1cc3817
+  - path: fixtures/onex.snapshot.projection.live-events.v1/0.json
+    family: M
+    content_sha1: 8ee4ff0107fce4f748c3482af2e7f444ab3b013e
+  - path: fixtures/onex.snapshot.projection.live-events.v1/3.json
+    family: M
+    content_sha1: 4631d29f30c9e6f2a797042a88c95b8d28460900
+  - path: fixtures/onex.snapshot.projection.live-events.v1/4.json
+    family: M
+    content_sha1: 0ce2c2849439ba248018fe527b94547d6f3395d1
+  - path: fixtures/onex.snapshot.projection.live-events.v1/6.json
+    family: M
+    content_sha1: 322c520a4ad02555b6c413619e5c8e5b8f0d82d1
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/003dc6ad-0bd3-4ce5-95c6-deb83c9bfad3.json
+    family: M
+    content_sha1: 02b568ee5894e34a2921945a4012a9739c74bf58
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/0224cc62-7c04-40db-922a-5b65167db5cb.json
+    family: M
+    content_sha1: 4067577a0ed395c1f4f2e18e56a3502a8c461fbe
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/0238d6f0-3ede-4c0d-a96e-af0eb6182ed2.json
+    family: M
+    content_sha1: 28ed1d5ff7967e2f16cb846158302d5bc7d5a474
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/0320fedb-2b16-479f-9049-b0b989f7c54f.json
+    family: M
+    content_sha1: 67205df29ac6f3a66c35f5c155d1086ab651445e
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/0459ec48-c264-48b2-931a-641c4718fdea.json
+    family: M
+    content_sha1: 67205df29ac6f3a66c35f5c155d1086ab651445e
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/049dc7ac-ea6f-44e7-a6c5-b878c4a236c7.json
+    family: M
+    content_sha1: 4067577a0ed395c1f4f2e18e56a3502a8c461fbe
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/05424d75-2a22-45d4-bbc1-3cd40c703ed6.json
+    family: M
+    content_sha1: 28ed1d5ff7967e2f16cb846158302d5bc7d5a474
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/054a54c5-e78f-45d6-b989-cc09cd1c71db.json
+    family: M
+    content_sha1: 28ed1d5ff7967e2f16cb846158302d5bc7d5a474
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/05870125-08ea-4cf8-af3c-e8dd3aecb189.json
+    family: M
+    content_sha1: 02b568ee5894e34a2921945a4012a9739c74bf58
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/06ad2cd0-b81e-413a-8a8a-0ad29dd4c428.json
+    family: M
+    content_sha1: 28ed1d5ff7967e2f16cb846158302d5bc7d5a474
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/07b3fa76-72e3-48e2-bb9d-c1291dedd449.json
+    family: M
+    content_sha1: 4067577a0ed395c1f4f2e18e56a3502a8c461fbe
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/08dbba7c-b0dd-4849-bbf7-3bc8f57aa349.json
+    family: M
+    content_sha1: 02b568ee5894e34a2921945a4012a9739c74bf58
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/098ab916-9e25-4edb-ac87-ba7c155c5f75.json
+    family: M
+    content_sha1: 4067577a0ed395c1f4f2e18e56a3502a8c461fbe
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/0a9f14e1-4dd0-4b09-abcd-8c06ad5c4661.json
+    family: M
+    content_sha1: 4067577a0ed395c1f4f2e18e56a3502a8c461fbe
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/0d71c266-58fd-4976-9518-da8834d48e54.json
+    family: M
+    content_sha1: 02b568ee5894e34a2921945a4012a9739c74bf58
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/0d88e481-23ae-4c28-af61-de3619c13b82.json
+    family: M
+    content_sha1: 02b568ee5894e34a2921945a4012a9739c74bf58
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/0e81863a-afa2-4975-a586-1bb3a50b962c.json
+    family: M
+    content_sha1: 67205df29ac6f3a66c35f5c155d1086ab651445e
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/11de2019-a0ba-473c-b6d0-fdaa532505c3.json
+    family: M
+    content_sha1: 02b568ee5894e34a2921945a4012a9739c74bf58
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/11e34538-192f-43a1-8a60-dcd39a099942.json
+    family: M
+    content_sha1: 4067577a0ed395c1f4f2e18e56a3502a8c461fbe
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/125f0bfc-e153-4f56-8a53-9539a30dee08.json
+    family: M
+    content_sha1: 28ed1d5ff7967e2f16cb846158302d5bc7d5a474
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/12e4d8e2-4fe0-4f08-8e79-044fd5f8d3f3.json
+    family: M
+    content_sha1: 28ed1d5ff7967e2f16cb846158302d5bc7d5a474
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/141ee0e3-1956-4a2d-87a6-f1369e012a87.json
+    family: M
+    content_sha1: 02b568ee5894e34a2921945a4012a9739c74bf58
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/14d89aff-2720-4ce6-ad3f-dc184f04b4d3.json
+    family: M
+    content_sha1: 67205df29ac6f3a66c35f5c155d1086ab651445e
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/18b1c366-9591-4fb3-aab4-2eeea3c87b3c.json
+    family: M
+    content_sha1: 28ed1d5ff7967e2f16cb846158302d5bc7d5a474
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/19b6470d-0f93-46fb-bf62-af4c6cc74312.json
+    family: M
+    content_sha1: 67205df29ac6f3a66c35f5c155d1086ab651445e
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/1a7cc09b-bb7d-451f-8556-27ab205652ca.json
+    family: M
+    content_sha1: 4067577a0ed395c1f4f2e18e56a3502a8c461fbe
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/1b312f8e-3541-437e-bbd4-b7e657f0914a.json
+    family: M
+    content_sha1: 28ed1d5ff7967e2f16cb846158302d5bc7d5a474
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/1c444d35-d922-41dd-aa17-c91571d0cae3.json
+    family: M
+    content_sha1: 28ed1d5ff7967e2f16cb846158302d5bc7d5a474
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/1c61ace2-dc5c-4fec-a952-107a44a66051.json
+    family: M
+    content_sha1: 02b568ee5894e34a2921945a4012a9739c74bf58
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/1cd24256-b4d0-4cb8-a8bb-c5baec8e9a00.json
+    family: M
+    content_sha1: 67205df29ac6f3a66c35f5c155d1086ab651445e
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/1dc0748c-108e-4341-b0ba-852b0eb31f0c.json
+    family: M
+    content_sha1: 28ed1d5ff7967e2f16cb846158302d5bc7d5a474
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/1dfa9d78-e91f-41eb-af17-1a60c13dbac7.json
+    family: M
+    content_sha1: 67205df29ac6f3a66c35f5c155d1086ab651445e
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/1eed1cac-ba0b-4df8-93b7-1e8bc0a3df25.json
+    family: M
+    content_sha1: 02b568ee5894e34a2921945a4012a9739c74bf58
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/213734d4-8d26-458b-a54f-92d5506a3a45.json
+    family: M
+    content_sha1: 28ed1d5ff7967e2f16cb846158302d5bc7d5a474
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/24894eeb-1ce1-4f87-adde-5e38924eb635.json
+    family: M
+    content_sha1: 28ed1d5ff7967e2f16cb846158302d5bc7d5a474
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/25c940ae-8528-4d05-b2e5-2767cf54f6ae.json
+    family: M
+    content_sha1: 4067577a0ed395c1f4f2e18e56a3502a8c461fbe
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/2697faa8-11b9-488e-be55-7cf50ebd6cea.json
+    family: M
+    content_sha1: 67205df29ac6f3a66c35f5c155d1086ab651445e
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/2f590c80-b7d6-4e34-8abc-d72664dddb81.json
+    family: M
+    content_sha1: 4067577a0ed395c1f4f2e18e56a3502a8c461fbe
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/2fec2e65-d40b-4e4b-b8a6-b8cee85221ec.json
+    family: M
+    content_sha1: 28ed1d5ff7967e2f16cb846158302d5bc7d5a474
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/326e36d7-aae4-456e-beab-03636a86642a.json
+    family: M
+    content_sha1: 02b568ee5894e34a2921945a4012a9739c74bf58
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/332b8ca9-c4e2-482c-b7c6-74e9eb500236.json
+    family: M
+    content_sha1: 67205df29ac6f3a66c35f5c155d1086ab651445e
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/3a8cb740-b427-4034-8f42-42205d7b6a1c.json
+    family: M
+    content_sha1: 4067577a0ed395c1f4f2e18e56a3502a8c461fbe
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/40384998-5b43-4214-9b99-be3192e9a65f.json
+    family: M
+    content_sha1: 67205df29ac6f3a66c35f5c155d1086ab651445e
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/40ec6539-becd-40ec-986f-78f1f07e94cc.json
+    family: M
+    content_sha1: 67205df29ac6f3a66c35f5c155d1086ab651445e
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/424590f2-ed75-4d27-88d6-472a5af017a5.json
+    family: M
+    content_sha1: 67205df29ac6f3a66c35f5c155d1086ab651445e
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/44b4a4f4-08ee-4eb4-8425-dbb65a1a18a1.json
+    family: M
+    content_sha1: 4067577a0ed395c1f4f2e18e56a3502a8c461fbe
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/44da8f34-2b97-476d-a5c8-7a4ccb41c904.json
+    family: M
+    content_sha1: 67205df29ac6f3a66c35f5c155d1086ab651445e
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/46feb9b5-2511-4d5c-abb5-bd6d36634e0e.json
+    family: M
+    content_sha1: 67205df29ac6f3a66c35f5c155d1086ab651445e
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/4acc14ea-e40a-425b-ac24-138fecd07242.json
+    family: M
+    content_sha1: 4067577a0ed395c1f4f2e18e56a3502a8c461fbe
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/4add9232-497d-475a-b5c5-4faf3a579848.json
+    family: M
+    content_sha1: 67205df29ac6f3a66c35f5c155d1086ab651445e
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/4b9be301-b6dd-403b-927e-313b996b677b.json
+    family: M
+    content_sha1: 02b568ee5894e34a2921945a4012a9739c74bf58
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/4bd7aad9-4bf4-4f6f-8eb0-fc83eef8a98f.json
+    family: M
+    content_sha1: 02b568ee5894e34a2921945a4012a9739c74bf58
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/4ca9181d-eec0-45d5-9ae2-7d48a3a0f7ba.json
+    family: M
+    content_sha1: 02b568ee5894e34a2921945a4012a9739c74bf58
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/4cddc222-6e5c-4874-84ea-ec89e3e63743.json
+    family: M
+    content_sha1: 4067577a0ed395c1f4f2e18e56a3502a8c461fbe
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/4e89ba82-25e5-46dd-92e4-933ff79d1422.json
+    family: M
+    content_sha1: 28ed1d5ff7967e2f16cb846158302d5bc7d5a474
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/50f4db70-f7aa-476e-b6ef-41100c776412.json
+    family: M
+    content_sha1: 4067577a0ed395c1f4f2e18e56a3502a8c461fbe
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/52012cce-064e-4410-a576-9eae6e5bb1cb.json
+    family: M
+    content_sha1: 4067577a0ed395c1f4f2e18e56a3502a8c461fbe
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/5329a697-ef39-41b3-9d65-12e3f4e09178.json
+    family: M
+    content_sha1: 4067577a0ed395c1f4f2e18e56a3502a8c461fbe
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/532c9091-6721-4b36-9971-e0911981e1a7.json
+    family: M
+    content_sha1: 28ed1d5ff7967e2f16cb846158302d5bc7d5a474
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/54174512-e35b-4076-b669-426fa3e5f8e9.json
+    family: M
+    content_sha1: 02b568ee5894e34a2921945a4012a9739c74bf58
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/54e7b4e5-ef60-4567-ac0a-a8b9310cadd7.json
+    family: M
+    content_sha1: 28ed1d5ff7967e2f16cb846158302d5bc7d5a474
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/559358b2-432d-4897-b374-a04738cd90cd.json
+    family: M
+    content_sha1: 4067577a0ed395c1f4f2e18e56a3502a8c461fbe
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/57d2fc3a-d20c-41c6-8187-7bf5d4d183d0.json
+    family: M
+    content_sha1: 67205df29ac6f3a66c35f5c155d1086ab651445e
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/59f55da5-587c-454c-b1b7-06a195326ebd.json
+    family: M
+    content_sha1: 28ed1d5ff7967e2f16cb846158302d5bc7d5a474
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/59fe3162-2fed-4f1d-b7ca-d324c0be3d64.json
+    family: M
+    content_sha1: 02b568ee5894e34a2921945a4012a9739c74bf58
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/5cb60035-8f3e-4f00-879f-b991273265b6.json
+    family: M
+    content_sha1: 02b568ee5894e34a2921945a4012a9739c74bf58
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/6064f9f8-08b6-421e-bedf-d1a489ddc74a.json
+    family: M
+    content_sha1: 28ed1d5ff7967e2f16cb846158302d5bc7d5a474
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/65dda0bb-1d21-44fe-812d-f79f4b3e126a.json
+    family: M
+    content_sha1: 02b568ee5894e34a2921945a4012a9739c74bf58
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/671b65cc-57fe-40cd-bcdd-5f8c6a3b9b0a.json
+    family: M
+    content_sha1: 4067577a0ed395c1f4f2e18e56a3502a8c461fbe
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/6790401c-8d12-4a7c-843b-318034640030.json
+    family: M
+    content_sha1: 67205df29ac6f3a66c35f5c155d1086ab651445e
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/68695a8b-5609-48a2-922c-ec623fe230e8.json
+    family: M
+    content_sha1: 67205df29ac6f3a66c35f5c155d1086ab651445e
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/69e2b978-01b3-4bf2-a2e5-bcd715d2953a.json
+    family: M
+    content_sha1: 67205df29ac6f3a66c35f5c155d1086ab651445e
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/6b83ce9d-4aa3-4596-8fa0-ec7cc75393b0.json
+    family: M
+    content_sha1: 28ed1d5ff7967e2f16cb846158302d5bc7d5a474
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/6c08ef00-e91c-4954-9ec7-b97762ee2fdb.json
+    family: M
+    content_sha1: 4067577a0ed395c1f4f2e18e56a3502a8c461fbe
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/6d95281a-0e4a-46a3-af20-26e207d3072c.json
+    family: M
+    content_sha1: 67205df29ac6f3a66c35f5c155d1086ab651445e
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/7079fb57-470f-49e1-8813-2e9512cb76ac.json
+    family: M
+    content_sha1: 4067577a0ed395c1f4f2e18e56a3502a8c461fbe
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/70831706-f24c-4fcb-ad86-08e3ebe4cdf6.json
+    family: M
+    content_sha1: 67205df29ac6f3a66c35f5c155d1086ab651445e
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/70aba867-05c4-4ab5-9b9c-8cdc73e6c803.json
+    family: M
+    content_sha1: 28ed1d5ff7967e2f16cb846158302d5bc7d5a474
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/766af36f-8931-4d22-8cca-43f60d8b1562.json
+    family: M
+    content_sha1: 28ed1d5ff7967e2f16cb846158302d5bc7d5a474
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/77141758-953c-4e50-bf1a-d28885935da9.json
+    family: M
+    content_sha1: 02b568ee5894e34a2921945a4012a9739c74bf58
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/77e622f2-1a38-4483-b102-e58a56c268bd.json
+    family: M
+    content_sha1: 4067577a0ed395c1f4f2e18e56a3502a8c461fbe
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/7872fbd4-9aa0-4226-916c-05c668f2be31.json
+    family: M
+    content_sha1: 4067577a0ed395c1f4f2e18e56a3502a8c461fbe
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/7a8c80d9-bdc3-40d6-9a56-67419aff55cb.json
+    family: M
+    content_sha1: 67205df29ac6f3a66c35f5c155d1086ab651445e
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/7ff64e42-a600-449a-88b0-6b331c87fb39.json
+    family: M
+    content_sha1: 67205df29ac6f3a66c35f5c155d1086ab651445e
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/820b5e33-6ccc-4ebf-ac58-36d1730c87b7.json
+    family: M
+    content_sha1: 67205df29ac6f3a66c35f5c155d1086ab651445e
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/84a27744-977d-441c-97f4-a7cceed82447.json
+    family: M
+    content_sha1: 02b568ee5894e34a2921945a4012a9739c74bf58
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/85708d5c-172d-42e5-9a6f-60a391aa2ad6.json
+    family: M
+    content_sha1: 02b568ee5894e34a2921945a4012a9739c74bf58
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/861a9039-e92b-4801-83f3-a2ad31c88a27.json
+    family: M
+    content_sha1: 4067577a0ed395c1f4f2e18e56a3502a8c461fbe
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/8804ec8c-d963-4c8d-be09-93b8572a719b.json
+    family: M
+    content_sha1: 4067577a0ed395c1f4f2e18e56a3502a8c461fbe
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/88512251-6eaf-4dd0-b5e8-9b4e924ad49e.json
+    family: M
+    content_sha1: 67205df29ac6f3a66c35f5c155d1086ab651445e
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/8996017b-956f-4dfd-a365-231c5d9de841.json
+    family: M
+    content_sha1: 4067577a0ed395c1f4f2e18e56a3502a8c461fbe
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/89b0f87f-929e-4426-96f5-5d119388be14.json
+    family: M
+    content_sha1: 67205df29ac6f3a66c35f5c155d1086ab651445e
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/8d928824-0bb1-4860-ac56-2f7f00e71439.json
+    family: M
+    content_sha1: 67205df29ac6f3a66c35f5c155d1086ab651445e
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/8ea6f43a-fe6d-4295-89e3-7e21fa985d66.json
+    family: M
+    content_sha1: 28ed1d5ff7967e2f16cb846158302d5bc7d5a474
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/8eb935e2-630e-401c-b572-520132ef33c0.json
+    family: M
+    content_sha1: 4067577a0ed395c1f4f2e18e56a3502a8c461fbe
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/90121bd7-85da-4566-9810-2e1159bc1830.json
+    family: M
+    content_sha1: 4067577a0ed395c1f4f2e18e56a3502a8c461fbe
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/909e6833-1312-4a7b-b666-0d828181c3bf.json
+    family: M
+    content_sha1: 4067577a0ed395c1f4f2e18e56a3502a8c461fbe
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/9169b6b9-15f9-44cf-bedb-bc473f933cae.json
+    family: M
+    content_sha1: 67205df29ac6f3a66c35f5c155d1086ab651445e
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/9185cd21-8309-4b8b-a18c-4d6d84d9055c.json
+    family: M
+    content_sha1: 02b568ee5894e34a2921945a4012a9739c74bf58
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/93ea3fd5-6faf-486d-b933-1f77643d3192.json
+    family: M
+    content_sha1: 4067577a0ed395c1f4f2e18e56a3502a8c461fbe
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/9452d753-6c82-459e-9593-9d491a36cb38.json
+    family: M
+    content_sha1: 4067577a0ed395c1f4f2e18e56a3502a8c461fbe
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/950096f7-ac0a-4389-93ea-056bde3da3fe.json
+    family: M
+    content_sha1: 28ed1d5ff7967e2f16cb846158302d5bc7d5a474
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/95c6d044-32c3-43d8-ba19-12ee58df1de5.json
+    family: M
+    content_sha1: 67205df29ac6f3a66c35f5c155d1086ab651445e
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/96a25291-afa4-491f-a26a-8b0eee469abb.json
+    family: M
+    content_sha1: 02b568ee5894e34a2921945a4012a9739c74bf58
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/96feadd3-9e3b-41d5-8cdb-17abd6a21c88.json
+    family: M
+    content_sha1: 28ed1d5ff7967e2f16cb846158302d5bc7d5a474
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/973406f0-749b-4850-a705-bbdb9e635ff8.json
+    family: M
+    content_sha1: 4067577a0ed395c1f4f2e18e56a3502a8c461fbe
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/9a4dbde5-8570-4bdc-a865-b5e80b926a7a.json
+    family: M
+    content_sha1: 28ed1d5ff7967e2f16cb846158302d5bc7d5a474
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/9c32498f-628a-4b97-80d7-264c4b1525af.json
+    family: M
+    content_sha1: 28ed1d5ff7967e2f16cb846158302d5bc7d5a474
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/9da5a8fb-9f29-4137-8fec-328bbf9f85fa.json
+    family: M
+    content_sha1: 02b568ee5894e34a2921945a4012a9739c74bf58
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/9f0c81ba-4f56-48fb-a91a-09c19d3e357a.json
+    family: M
+    content_sha1: 28ed1d5ff7967e2f16cb846158302d5bc7d5a474
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/9f381298-db96-4a81-af77-d60762b78624.json
+    family: M
+    content_sha1: 67205df29ac6f3a66c35f5c155d1086ab651445e
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/a39791b5-d6ff-4f54-8397-fc53c605e6e1.json
+    family: M
+    content_sha1: 4067577a0ed395c1f4f2e18e56a3502a8c461fbe
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/a4563e4e-29f5-476e-b225-4c5c84fcc365.json
+    family: M
+    content_sha1: 4067577a0ed395c1f4f2e18e56a3502a8c461fbe
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/a736d0e3-c5ba-462d-9930-63552d64e4e4.json
+    family: M
+    content_sha1: 28ed1d5ff7967e2f16cb846158302d5bc7d5a474
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/a83d3b8b-7549-49b1-93b2-c508d3aff625.json
+    family: M
+    content_sha1: 28ed1d5ff7967e2f16cb846158302d5bc7d5a474
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/a9d7e174-5545-477b-8dcd-948ebf4d4375.json
+    family: M
+    content_sha1: 4067577a0ed395c1f4f2e18e56a3502a8c461fbe
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/aa23a219-635a-4789-b3b0-09864e61f659.json
+    family: M
+    content_sha1: 02b568ee5894e34a2921945a4012a9739c74bf58
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/aa83f4cd-78b5-4a63-8cd9-80d515528e3b.json
+    family: M
+    content_sha1: 28ed1d5ff7967e2f16cb846158302d5bc7d5a474
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/ac245346-ba62-433a-a558-5695fb4b3d3b.json
+    family: M
+    content_sha1: 67205df29ac6f3a66c35f5c155d1086ab651445e
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/ac859cdd-c6de-4708-8dc7-9af9c5b8503c.json
+    family: M
+    content_sha1: 67205df29ac6f3a66c35f5c155d1086ab651445e
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/af7c5cf5-2731-4d9e-8256-e39e2f14b4f3.json
+    family: M
+    content_sha1: 02b568ee5894e34a2921945a4012a9739c74bf58
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/af897202-6dd5-4543-911d-d75bb44705bc.json
+    family: M
+    content_sha1: 02b568ee5894e34a2921945a4012a9739c74bf58
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/b217b3c7-1676-40cb-b9dd-b1f4810c6bf7.json
+    family: M
+    content_sha1: 28ed1d5ff7967e2f16cb846158302d5bc7d5a474
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/b2408a0b-bea8-4878-8ffd-fa41077681b3.json
+    family: M
+    content_sha1: 28ed1d5ff7967e2f16cb846158302d5bc7d5a474
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/b272f8ab-bac3-4c3a-9fca-72a2e6254b62.json
+    family: M
+    content_sha1: 02b568ee5894e34a2921945a4012a9739c74bf58
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/b310fd99-4a1f-4bd4-a373-6a498c6e9a43.json
+    family: M
+    content_sha1: 02b568ee5894e34a2921945a4012a9739c74bf58
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/b3bf0306-f1de-43ad-a4bd-8b2777043ddc.json
+    family: M
+    content_sha1: 4067577a0ed395c1f4f2e18e56a3502a8c461fbe
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/b3d72f49-babf-4cc6-87d6-029d505e2122.json
+    family: M
+    content_sha1: 02b568ee5894e34a2921945a4012a9739c74bf58
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/b3fc1c72-e98d-4b70-99c3-151c7db0337c.json
+    family: M
+    content_sha1: 67205df29ac6f3a66c35f5c155d1086ab651445e
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/b4d574ce-d268-4fe3-8c66-d501e3842518.json
+    family: M
+    content_sha1: 02b568ee5894e34a2921945a4012a9739c74bf58
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/b53752e2-f090-4d73-bd90-2107b7a3d977.json
+    family: M
+    content_sha1: 4067577a0ed395c1f4f2e18e56a3502a8c461fbe
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/b65aba38-ee59-4a20-a35a-a95c9e9e9017.json
+    family: M
+    content_sha1: 67205df29ac6f3a66c35f5c155d1086ab651445e
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/b85de9d2-33c0-404c-8fcd-6df98859816b.json
+    family: M
+    content_sha1: 67205df29ac6f3a66c35f5c155d1086ab651445e
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/bbddd680-eb23-4fed-a0ba-d0f240f97d65.json
+    family: M
+    content_sha1: 4067577a0ed395c1f4f2e18e56a3502a8c461fbe
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/bc0ead5f-1480-4b96-9c3d-6e0cfc0fa4ad.json
+    family: M
+    content_sha1: 67205df29ac6f3a66c35f5c155d1086ab651445e
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/bcc22e3d-0696-400a-a459-65aa04b302e1.json
+    family: M
+    content_sha1: 4067577a0ed395c1f4f2e18e56a3502a8c461fbe
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/bd93c030-d8d5-4949-bafb-22eed4cbfd74.json
+    family: M
+    content_sha1: 4067577a0ed395c1f4f2e18e56a3502a8c461fbe
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/bdceddec-987f-4592-b28d-cbcdb395ecdd.json
+    family: M
+    content_sha1: 4067577a0ed395c1f4f2e18e56a3502a8c461fbe
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/bdd3c6b3-0a9a-426b-9fb1-f68b6e247dc8.json
+    family: M
+    content_sha1: 67205df29ac6f3a66c35f5c155d1086ab651445e
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/be220b7a-6de3-4ca4-a505-3f0ab76d912f.json
+    family: M
+    content_sha1: 28ed1d5ff7967e2f16cb846158302d5bc7d5a474
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/be2d91e9-57c1-4d95-ade0-aae615603bff.json
+    family: M
+    content_sha1: 67205df29ac6f3a66c35f5c155d1086ab651445e
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/be356dac-f104-4519-bfe8-e559f190b2d4.json
+    family: M
+    content_sha1: 28ed1d5ff7967e2f16cb846158302d5bc7d5a474
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/be707206-85e0-475c-a6ab-9566e97ac49b.json
+    family: M
+    content_sha1: 67205df29ac6f3a66c35f5c155d1086ab651445e
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/c123d019-e9e4-4e1f-8e93-8ad4f80d6401.json
+    family: M
+    content_sha1: 02b568ee5894e34a2921945a4012a9739c74bf58
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/c15132f9-158f-42d9-8ea4-a919ade7511b.json
+    family: M
+    content_sha1: 28ed1d5ff7967e2f16cb846158302d5bc7d5a474
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/c7847d34-71a4-4f21-923f-b19a0db4c112.json
+    family: M
+    content_sha1: 02b568ee5894e34a2921945a4012a9739c74bf58
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/c7bc432b-b21d-4241-8971-53422a8f37f9.json
+    family: M
+    content_sha1: 67205df29ac6f3a66c35f5c155d1086ab651445e
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/c869c749-d5c6-41ff-844c-76e84ec06170.json
+    family: M
+    content_sha1: 02b568ee5894e34a2921945a4012a9739c74bf58
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/c90b86ac-db98-4dbd-839a-c25547f89c5f.json
+    family: M
+    content_sha1: 67205df29ac6f3a66c35f5c155d1086ab651445e
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/c9497aed-b533-4881-a298-d246f5b1c745.json
+    family: M
+    content_sha1: 28ed1d5ff7967e2f16cb846158302d5bc7d5a474
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/ca1550ac-176b-461d-a85a-2e723659ce6e.json
+    family: M
+    content_sha1: 28ed1d5ff7967e2f16cb846158302d5bc7d5a474
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/ce1fe996-760d-4af2-bd45-50f41f2512f2.json
+    family: M
+    content_sha1: 28ed1d5ff7967e2f16cb846158302d5bc7d5a474
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/ce6d55a3-62a6-4151-a100-ad21bcc6d71e.json
+    family: M
+    content_sha1: 28ed1d5ff7967e2f16cb846158302d5bc7d5a474
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/d21be544-2c76-4a4e-986b-ad606cabf119.json
+    family: M
+    content_sha1: 02b568ee5894e34a2921945a4012a9739c74bf58
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/d3248a72-af33-48d9-b263-78612da8c9ad.json
+    family: M
+    content_sha1: 4067577a0ed395c1f4f2e18e56a3502a8c461fbe
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/d48e1b86-2bf4-4678-a5a5-06735c63035f.json
+    family: M
+    content_sha1: 67205df29ac6f3a66c35f5c155d1086ab651445e
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/d53a30ec-88ce-42c4-bd57-ec45312353b0.json
+    family: M
+    content_sha1: 28ed1d5ff7967e2f16cb846158302d5bc7d5a474
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/d6d7d408-3b3e-4a6b-a586-26554ca2115f.json
+    family: M
+    content_sha1: 28ed1d5ff7967e2f16cb846158302d5bc7d5a474
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/d7f66fd1-bf47-47a6-a997-2049933ca89d.json
+    family: M
+    content_sha1: 02b568ee5894e34a2921945a4012a9739c74bf58
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/d89994d6-ca33-4e97-9b68-2fe737f3af77.json
+    family: M
+    content_sha1: 4067577a0ed395c1f4f2e18e56a3502a8c461fbe
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/da6b3ce2-3388-4450-a14e-9bf821549811.json
+    family: M
+    content_sha1: 28ed1d5ff7967e2f16cb846158302d5bc7d5a474
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/dada9853-09b4-41f8-9575-7d7cb4e6aa8d.json
+    family: M
+    content_sha1: 02b568ee5894e34a2921945a4012a9739c74bf58
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/def3480c-15b6-4b90-9410-839a6dbabf0d.json
+    family: M
+    content_sha1: 02b568ee5894e34a2921945a4012a9739c74bf58
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/dffd4fc7-6c91-4509-b727-dbb5498d9bb7.json
+    family: M
+    content_sha1: 02b568ee5894e34a2921945a4012a9739c74bf58
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/e0be9a64-8ca1-4243-8c4f-df5c872f7f7b.json
+    family: M
+    content_sha1: 4067577a0ed395c1f4f2e18e56a3502a8c461fbe
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/e1b6c480-d016-495d-bf97-a004b8a263ab.json
+    family: M
+    content_sha1: 02b568ee5894e34a2921945a4012a9739c74bf58
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/e270ef0c-97ff-441b-8244-06f042df0b60.json
+    family: M
+    content_sha1: 4067577a0ed395c1f4f2e18e56a3502a8c461fbe
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/e2dfc0a4-d7d0-4615-821d-44607c9e0849.json
+    family: M
+    content_sha1: 4067577a0ed395c1f4f2e18e56a3502a8c461fbe
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/e4528aef-57e3-4e8e-acab-189ea7612a02.json
+    family: M
+    content_sha1: 02b568ee5894e34a2921945a4012a9739c74bf58
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/e545c6cd-b3c9-49aa-a7f7-b5a132e258a6.json
+    family: M
+    content_sha1: 28ed1d5ff7967e2f16cb846158302d5bc7d5a474
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/e5a9b9ff-d73b-44b9-8151-7002ccf7b117.json
+    family: M
+    content_sha1: 28ed1d5ff7967e2f16cb846158302d5bc7d5a474
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/e7cb68ef-b9b0-4468-b4e8-40eff0234922.json
+    family: M
+    content_sha1: 4067577a0ed395c1f4f2e18e56a3502a8c461fbe
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/e7d889e4-849f-451e-b534-05daf0ac62c9.json
+    family: M
+    content_sha1: 02b568ee5894e34a2921945a4012a9739c74bf58
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/e8237d86-a4f6-4a47-a669-5ed4eb9a2768.json
+    family: M
+    content_sha1: 02b568ee5894e34a2921945a4012a9739c74bf58
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/e8fa7843-f226-4ec1-a4ae-d35e19d489a7.json
+    family: M
+    content_sha1: 67205df29ac6f3a66c35f5c155d1086ab651445e
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/ea0d0bd9-d556-4bb2-bdd0-87a93715edd7.json
+    family: M
+    content_sha1: 02b568ee5894e34a2921945a4012a9739c74bf58
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/ea266a74-9e60-424f-a4a0-a04340cc514a.json
+    family: M
+    content_sha1: 67205df29ac6f3a66c35f5c155d1086ab651445e
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/eb1fc96b-458b-4fdf-bf39-dde813996a48.json
+    family: M
+    content_sha1: 28ed1d5ff7967e2f16cb846158302d5bc7d5a474
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/ebcd7243-dbb8-4abc-b510-b66a4df5129f.json
+    family: M
+    content_sha1: 4067577a0ed395c1f4f2e18e56a3502a8c461fbe
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/ed19a7b1-2a2d-4328-a710-9ef680ad3596.json
+    family: M
+    content_sha1: 02b568ee5894e34a2921945a4012a9739c74bf58
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/ef37c918-fd8c-4ae9-bca8-d750775c577f.json
+    family: M
+    content_sha1: 28ed1d5ff7967e2f16cb846158302d5bc7d5a474
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/ef80487e-5008-435a-b1e9-6ec21f2c993d.json
+    family: M
+    content_sha1: 02b568ee5894e34a2921945a4012a9739c74bf58
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/efe779c1-8539-450d-9ccc-afbb721a7cb2.json
+    family: M
+    content_sha1: 67205df29ac6f3a66c35f5c155d1086ab651445e
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/f4725edc-87ca-4407-ba8d-e406cb3363e1.json
+    family: M
+    content_sha1: 67205df29ac6f3a66c35f5c155d1086ab651445e
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/f4856a66-61c6-410d-896e-ef78689b6b76.json
+    family: M
+    content_sha1: 67205df29ac6f3a66c35f5c155d1086ab651445e
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/f68f3021-a42e-4ed3-8ccf-050be8885b70.json
+    family: M
+    content_sha1: 28ed1d5ff7967e2f16cb846158302d5bc7d5a474
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/f6d2c7a3-5dcf-40b8-822c-d77d476aeb22.json
+    family: M
+    content_sha1: 67205df29ac6f3a66c35f5c155d1086ab651445e
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/f6f8d796-9260-45f2-b450-1bbcb1bfedc4.json
+    family: M
+    content_sha1: 28ed1d5ff7967e2f16cb846158302d5bc7d5a474
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/f72998a7-d447-4688-9e9c-e69e1d1b7aae.json
+    family: M
+    content_sha1: 02b568ee5894e34a2921945a4012a9739c74bf58
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/f76c7706-d360-4b6b-8f3c-5dc235f515d8.json
+    family: M
+    content_sha1: 02b568ee5894e34a2921945a4012a9739c74bf58
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/f97895bf-a06a-4690-b949-85b2cb7708c5.json
+    family: M
+    content_sha1: 02b568ee5894e34a2921945a4012a9739c74bf58
+  - path: fixtures/onex.snapshot.projection.llm_cost.v1/fc4d5ef8-3268-4a8b-bae3-0dd4243bebc5.json
+    family: M
+    content_sha1: 4067577a0ed395c1f4f2e18e56a3502a8c461fbe
+  - path: fixtures/onex.snapshot.projection.registration.v1/0af0d92a-ee7c-4d97-b20e-12216b4eb4e1.json
+    family: M
+    content_sha1: 7ac18e3d767b16bc54cd8961320dd76881fe9b25
+  - path: fixtures/onex.snapshot.projection.registration.v1/0c609b03-3aa7-48df-bc81-47377e7fe236.json
+    family: M
+    content_sha1: 7ac18e3d767b16bc54cd8961320dd76881fe9b25
+  - path: fixtures/onex.snapshot.projection.registration.v1/0f5d929a-8790-4c64-9ba8-f3a580b31006.json
+    family: M
+    content_sha1: 2bcf84c3c6a9bad539a65f3bf507b7cd1ceb19e1
+  - path: fixtures/onex.snapshot.projection.registration.v1/175874b0-ac83-470e-9e59-468d8edb8491.json
+    family: M
+    content_sha1: 2bcf84c3c6a9bad539a65f3bf507b7cd1ceb19e1
+  - path: fixtures/onex.snapshot.projection.registration.v1/3c3e4ff9-f049-4cc8-b35f-8d2d1443fb0e.json
+    family: M
+    content_sha1: 8befc8af8cac61c78ebe63dcb71e1bc473cd7415
+  - path: fixtures/onex.snapshot.projection.registration.v1/69ff8869-be44-4af0-9a37-44648e0e7d68.json
+    family: M
+    content_sha1: 8befc8af8cac61c78ebe63dcb71e1bc473cd7415
+  - path: fixtures/onex.snapshot.projection.registration.v1/825ce5b6-bc84-4382-944f-082e2bc5652b.json
+    family: M
+    content_sha1: 2bcf84c3c6a9bad539a65f3bf507b7cd1ceb19e1
+  - path: fixtures/onex.snapshot.projection.registration.v1/92ac95c4-933d-41d5-8578-982db3c2e8ba.json
+    family: M
+    content_sha1: 8befc8af8cac61c78ebe63dcb71e1bc473cd7415
+  - path: fixtures/onex.snapshot.projection.registration.v1/be4e617c-6543-402b-8e5f-cff1736f9545.json
+    family: M
+    content_sha1: 2bcf84c3c6a9bad539a65f3bf507b7cd1ceb19e1
+  - path: fixtures/onex.snapshot.projection.registration.v1/ce3b323d-381e-4e04-9466-0c0dc6a8f3f3.json
+    family: M
+    content_sha1: 2bcf84c3c6a9bad539a65f3bf507b7cd1ceb19e1
+  - path: fixtures/onex.snapshot.projection.registration.v1/dbb3aa21-f30b-49a3-a5b8-2c1f4bd4517c.json
+    family: M
+    content_sha1: 2bcf84c3c6a9bad539a65f3bf507b7cd1ceb19e1
+  - path: fixtures/onex.snapshot.projection.registration.v1/de907dea-efa2-4e3e-8c1d-10d4deeca6d3.json
+    family: M
+    content_sha1: 8befc8af8cac61c78ebe63dcb71e1bc473cd7415
+  - path: fixtures/onex.snapshot.projection.registration.v1/df3e87c7-99ac-4f2f-bd9b-982c96ace85a.json
+    family: M
+    content_sha1: 2bcf84c3c6a9bad539a65f3bf507b7cd1ceb19e1
+  - path: fixtures/onex.snapshot.projection.registration.v1/e8c80991-c97b-4f6b-8076-9dce35680ec3.json
+    family: M
+    content_sha1: a490e9ab50f418e1ad93491189fc7f07a50c1600
+  - path: fixtures/onex.snapshot.projection.registration.v1/f6830e5e-742c-4434-8e48-2f677ec718b6.json
+    family: M
+    content_sha1: 8befc8af8cac61c78ebe63dcb71e1bc473cd7415
+  - path: package.json
+    family: G
+    content_sha1: 6a2aeb889e365d8f42aedf5756fe1123f58f6c06
+  - path: package.json
+    family: G
+    content_sha1: 916eb43b6857cb8b93c884c00c3a140158a2fd18
+  - path: package.json
+    family: G
+    content_sha1: f4fdf30c5720663d2afe51bd59629ab2381291b0
   - path: scripts/generate-registry.ts
     family: M
     content_sha1: 9a7c29b0502a47dc3260ede39a5feb768d998e82
@@ -36,6 +914,282 @@ entries:
   - path: scripts/generate_fixtures.py
     family: M
     content_sha1: 54ba71d92c6a0c6e823e76514be9385914001320
+  - path: server/__tests__/postgres-projection-reader.test.ts
+    family: M
+    content_sha1: 0311f128a539706c5ffc8d8bbdc6e28da8b1a145
+  - path: server/__tests__/postgres-projection-reader.test.ts
+    family: M
+    content_sha1: 0311f128a539706c5ffc8d8bbdc6e28da8b1a145
+  - path: server/__tests__/postgres-projection-reader.test.ts
+    family: M
+    content_sha1: 11cb9d837d85b346659cf0257bc1637d46e01ab9
+  - path: server/__tests__/postgres-projection-reader.test.ts
+    family: M
+    content_sha1: 185065460fda06af7531653b86fc4f452672eb7c
+  - path: server/__tests__/postgres-projection-reader.test.ts
+    family: M
+    content_sha1: 282245c3c2647e5ece1e99c2b0eea9e6ff1526ab
+  - path: server/__tests__/postgres-projection-reader.test.ts
+    family: M
+    content_sha1: 2e0eb28d36b4aa3fd900a7ae385e4872d137cf04
+  - path: server/__tests__/postgres-projection-reader.test.ts
+    family: M
+    content_sha1: 358f092d232554f50a6d5cf9a2e902db9d66398f
+  - path: server/__tests__/postgres-projection-reader.test.ts
+    family: M
+    content_sha1: 43a03ccd9ab5f4270f750b29cafdc8fbebacb471
+  - path: server/__tests__/postgres-projection-reader.test.ts
+    family: M
+    content_sha1: 90a75e969b26f3f9ce7f2f4c447479ec195b42c3
+  - path: server/__tests__/postgres-projection-reader.test.ts
+    family: M
+    content_sha1: 9b40784f19f4ada504e167431ee0ec9edc7fdf3d
+  - path: server/__tests__/postgres-projection-reader.test.ts
+    family: M
+    content_sha1: a7fa95cceb8ff66908e52d6fcf7beb9e88f76683
+  - path: server/__tests__/postgres-projection-reader.test.ts
+    family: M
+    content_sha1: a858f9c5805fd17956ff1dbd4777300721f685e9
+  - path: server/__tests__/postgres-projection-reader.test.ts
+    family: M
+    content_sha1: a858f9c5805fd17956ff1dbd4777300721f685e9
+  - path: server/projection-utils.test.ts
+    family: M
+    content_sha1: 23975a4ae97ca97c8260cbc18f169a75b95caa80
+  - path: server/projection-utils.test.ts
+    family: M
+    content_sha1: 2ce1339bcd677d7f3629e06a793e1ae00aafc6b9
+  - path: server/projection-utils.test.ts
+    family: M
+    content_sha1: 3c47786906deae39b03a616e0ae642391c58673d
+  - path: server/projection-utils.test.ts
+    family: M
+    content_sha1: 572d8d25ef7bf61912713959a3440bcd8adc70c3
+  - path: server/projection-utils.test.ts
+    family: M
+    content_sha1: 5fe89c52a4d5b5d57810358b06df8e56d6514c09
+  - path: server/projection-utils.test.ts
+    family: M
+    content_sha1: 9a02ac5005a580541399f25981d8f37a5d6482eb
+  - path: server/projection-utils.test.ts
+    family: M
+    content_sha1: b4f8d898f072f2f6b6042e50ee29ca7af0c9f702
+  - path: server/projection-utils.test.ts
+    family: M
+    content_sha1: ef899cca1ac80e534ed0dc10d3e5b952078f363d
+  - path: src/components/charts/threejs/DoughnutChartAdapter.stories.tsx
+    family: M
+    content_sha1: 043d6c2f57bfcc4af2ab58ee1aa5e205d9854280
+  - path: src/components/charts/threejs/DoughnutChartAdapter.stories.tsx
+    family: M
+    content_sha1: 6c444bb4e64cb0fe9bbd06b03ebdb9481386067a
+  - path: src/components/charts/threejs/DoughnutChartAdapter.stories.tsx
+    family: M
+    content_sha1: 701bbfe1a766eb3825be06ddd739455259207260
+  - path: src/components/charts/threejs/DoughnutChartAdapter.stories.tsx
+    family: M
+    content_sha1: 7dc9053df164a9b0fd71a288e09c7caede5c1248
+  - path: src/components/charts/threejs/DoughnutChartAdapter.stories.tsx
+    family: M
+    content_sha1: 7dc9053df164a9b0fd71a288e09c7caede5c1248
+  - path: src/components/charts/threejs/DoughnutChartAdapter.stories.tsx
+    family: M
+    content_sha1: c3827dbd61bb54f491c6a8b8de56eb9f4fdd4fbd
+  - path: src/components/charts/threejs/DoughnutChartAdapter.stories.tsx
+    family: M
+    content_sha1: c3827dbd61bb54f491c6a8b8de56eb9f4fdd4fbd
+  - path: src/components/charts/threejs/DoughnutChartAdapter.stories.tsx
+    family: M
+    content_sha1: eb88b3805fd4f96a0bfb57bd4250d06b2adf51c1
+  - path: src/components/charts/threejs/DoughnutChartAdapter.test.tsx
+    family: M
+    content_sha1: 7dab16990b7a96e626b5869c59ecef0bdbeae08e
+  - path: src/components/charts/threejs/DoughnutChartAdapter.test.tsx
+    family: M
+    content_sha1: 7dc9053df164a9b0fd71a288e09c7caede5c1248
+  - path: src/components/charts/threejs/DoughnutChartAdapter.test.tsx
+    family: M
+    content_sha1: 8e94447bea43546778eb1d5949c0723dc443ac40
+  - path: src/components/charts/threejs/DoughnutChartAdapter.test.tsx
+    family: M
+    content_sha1: 98ae1c8723780e77da18af7a27897e4dfeaef747
+  - path: src/components/charts/threejs/DoughnutChartAdapter.test.tsx
+    family: M
+    content_sha1: 9b4c34549423a4dfa4bab3b611d1ab019fcf2cab
+  - path: src/components/charts/threejs/DoughnutChartAdapter.test.tsx
+    family: M
+    content_sha1: b155b4d191b09da18479edb703a2152666c71865
+  - path: src/components/charts/threejs/DoughnutChartAdapter.test.tsx
+    family: M
+    content_sha1: c3827dbd61bb54f491c6a8b8de56eb9f4fdd4fbd
+  - path: src/components/charts/threejs/DoughnutChartAdapter.test.tsx
+    family: M
+    content_sha1: e344739dd2e086e73b9abf8f77c331ed0aa8da51
+  - path: src/components/charts/threejs/DoughnutChartAdapter.test.tsx
+    family: M
+    content_sha1: eb88b3805fd4f96a0bfb57bd4250d06b2adf51c1
+  - path: src/components/charts/threejs/TrendChart.stories.tsx
+    family: M
+    content_sha1: a90da38e58a5af8d008d7e9801c96eb940ed1089
+  - path: src/components/dashboard/ab-compare/AbCompareWidget.test.tsx
+    family: M
+    content_sha1: 0304412c3301c068ed161b2f827918a6fe641102
+  - path: src/components/dashboard/ab-compare/AbCompareWidget.test.tsx
+    family: M
+    content_sha1: 457b414da2f12041af15d14242734fb6558956ea
+  - path: src/components/dashboard/ab-compare/AbCompareWidget.test.tsx
+    family: M
+    content_sha1: 457b414da2f12041af15d14242734fb6558956ea
+  - path: src/components/dashboard/ab-compare/AbCompareWidget.test.tsx
+    family: M
+    content_sha1: 457b414da2f12041af15d14242734fb6558956ea
+  - path: src/components/dashboard/ab-compare/AbCompareWidget.test.tsx
+    family: M
+    content_sha1: 457b414da2f12041af15d14242734fb6558956ea
+  - path: src/components/dashboard/ab-compare/AbCompareWidget.test.tsx
+    family: M
+    content_sha1: 457b414da2f12041af15d14242734fb6558956ea
+  - path: src/components/dashboard/ab-compare/AbCompareWidget.test.tsx
+    family: M
+    content_sha1: 96302c64e19ffe0a197bf6867b06bc750d14b86a
+  - path: src/components/dashboard/ab-compare/AbCompareWidget.test.tsx
+    family: M
+    content_sha1: 96302c64e19ffe0a197bf6867b06bc750d14b86a
+  - path: src/components/dashboard/ab-compare/AbCompareWidget.test.tsx
+    family: M
+    content_sha1: 9f09448610e7927975b7e987546ef3b45ebe999b
+  - path: src/components/dashboard/ab-compare/AbCompareWidget.test.tsx
+    family: M
+    content_sha1: a937b1d5ddf00fa5481b42d40df37a50ce9c0544
+  - path: src/components/dashboard/ab-compare/AbCompareWidget.test.tsx
+    family: M
+    content_sha1: e6e0c16f4f7f4e146d9f015f0a70db210c4b1721
+  - path: src/components/dashboard/context-heatmap/ContextEffectivenessHeatmap.test.tsx
+    family: M
+    content_sha1: 0204d808717da2868a5e81469c29c455f5f90d59
+  - path: src/components/dashboard/context-heatmap/ContextEffectivenessHeatmap.test.tsx
+    family: M
+    content_sha1: 42eab04321e06569af3794633f4dd5a9bf207593
+  - path: src/components/dashboard/context-heatmap/ContextEffectivenessHeatmap.test.tsx
+    family: M
+    content_sha1: 4716c2f153c70a136d7be1fb2842d18760dce0ec
+  - path: src/components/dashboard/context-heatmap/ContextEffectivenessHeatmap.test.tsx
+    family: M
+    content_sha1: 4f35e3fefa575596ffb0162d3f45f8f5776cc8c2
+  - path: src/components/dashboard/context-heatmap/ContextEffectivenessHeatmap.test.tsx
+    family: M
+    content_sha1: 5af2bf7ada8069811e795cad10bd435f85c4fc3f
+  - path: src/components/dashboard/context-heatmap/ContextEffectivenessHeatmap.test.tsx
+    family: M
+    content_sha1: 5ff72143a36d6004a8f560df3c4397c5fa1dd8fa
+  - path: src/components/dashboard/context-heatmap/ContextEffectivenessHeatmap.test.tsx
+    family: M
+    content_sha1: 66897c48ff61706516adc153f7f7e282c5df36e5
+  - path: src/components/dashboard/context-heatmap/ContextEffectivenessHeatmap.test.tsx
+    family: M
+    content_sha1: bd029da0e3670b6a0a3e9ebebadc93895845f7f1
+  - path: src/components/dashboard/context-heatmap/ContextEffectivenessHeatmap.test.tsx
+    family: M
+    content_sha1: c3f048b1df380f60d288ef7d4e3a936ba1702a04
+  - path: src/components/dashboard/context-heatmap/ContextEffectivenessHeatmap.test.tsx
+    family: M
+    content_sha1: c79b39a0005fa26643fb2df2db74f0402a5a2d5c
+  - path: src/components/dashboard/context-heatmap/ContextEffectivenessHeatmap.test.tsx
+    family: M
+    content_sha1: c994ad87e631ddae71d5dcff6a300b41b09997a9
+  - path: src/components/dashboard/context-heatmap/ContextEffectivenessHeatmap.test.tsx
+    family: M
+    content_sha1: cb84b5a3f3697ca3bba1ecaee4f246e2cfe2d4e8
+  - path: src/components/dashboard/context-heatmap/ContextEffectivenessHeatmap.test.tsx
+    family: M
+    content_sha1: cc4d415d9413c842e5a7a467be338719436bd8cf
+  - path: src/components/dashboard/context-heatmap/ContextEffectivenessHeatmap.test.tsx
+    family: M
+    content_sha1: ce03bfffcee0f20945dd357bc6e268b285211754
+  - path: src/components/dashboard/context-heatmap/ContextEffectivenessHeatmap.test.tsx
+    family: M
+    content_sha1: e8a66fe9f2977e1c0bb89e0114561c95b9dc58e0
+  - path: src/components/dashboard/context-heatmap/useContextHeatmap.test.tsx
+    family: M
+    content_sha1: 9f09448610e7927975b7e987546ef3b45ebe999b
+  - path: src/components/dashboard/cost-by-model/CostByModel.test.tsx
+    family: M
+    content_sha1: 13f824610e41a7cd4f7c7dcd91c04753466ffab1
+  - path: src/components/dashboard/cost-by-model/CostByModel.test.tsx
+    family: M
+    content_sha1: 58ff94aca6347c24e0fe53eee9800b22c8eefbfa
+  - path: src/components/dashboard/cost-by-model/CostByModel.test.tsx
+    family: M
+    content_sha1: 7dab16990b7a96e626b5869c59ecef0bdbeae08e
+  - path: src/components/dashboard/cost-by-model/CostByModel.test.tsx
+    family: M
+    content_sha1: 844b258f90bb49e54dae0a87692974299ce291f6
+  - path: src/components/dashboard/cost-by-model/CostByModel.test.tsx
+    family: M
+    content_sha1: 8e94447bea43546778eb1d5949c0723dc443ac40
+  - path: src/components/dashboard/cost-by-model/CostByModel.test.tsx
+    family: M
+    content_sha1: 98ae1c8723780e77da18af7a27897e4dfeaef747
+  - path: src/components/dashboard/cost-by-model/CostByModel.test.tsx
+    family: M
+    content_sha1: 9d405c6db5f2bc5c4d2ca1ff0b2633698063779f
+  - path: src/components/dashboard/cost-by-model/CostByModelPie.stories.tsx
+    family: M
+    content_sha1: 5dc76cece28b1e8f6aa8c6b8e60e9da045f3b098
+  - path: src/components/dashboard/cost-by-model/CostByModelPie.stories.tsx
+    family: M
+    content_sha1: eba47cc68a52a1e1bcac9637e92661e1f7f37eda
+  - path: src/components/dashboard/cost-by-model/CostByModelPie.test.tsx
+    family: M
+    content_sha1: 14131b283d61f716a62c7b78b322a4f626e9c081
+  - path: src/components/dashboard/cost-by-model/CostByModelPie.test.tsx
+    family: M
+    content_sha1: 4815a729e687ce317b04332191cca4baf29d52de
+  - path: src/components/dashboard/cost-by-model/CostByModelPie.test.tsx
+    family: M
+    content_sha1: 5a9bebc9f144db78a409436fab35b8d4e0c7f8c8
+  - path: src/components/dashboard/cost-by-model/CostByModelPie.test.tsx
+    family: M
+    content_sha1: 7dab16990b7a96e626b5869c59ecef0bdbeae08e
+  - path: src/components/dashboard/cost-by-model/CostByModelPie.test.tsx
+    family: M
+    content_sha1: 8e94447bea43546778eb1d5949c0723dc443ac40
+  - path: src/components/dashboard/cost-by-model/CostByModelPie.test.tsx
+    family: M
+    content_sha1: 98ae1c8723780e77da18af7a27897e4dfeaef747
+  - path: src/components/dashboard/cost-by-model/CostByModelPie.test.tsx
+    family: M
+    content_sha1: ddbc3659371f50ebcd8caa5a1fb8e766aa97bae1
+  - path: src/components/dashboard/cost-savings-overview/CostSavingsOverviewWidget.test.tsx
+    family: M
+    content_sha1: 215a242f13cb1676a47b499e9f8f48477468c8e6
+  - path: src/components/dashboard/cost-savings-overview/CostSavingsOverviewWidget.test.tsx
+    family: M
+    content_sha1: 3d3bb97ed3691be3b8e7e62833f433ac06d5adbc
+  - path: src/components/dashboard/cost-savings-overview/CostSavingsOverviewWidget.test.tsx
+    family: M
+    content_sha1: 45a60031aa3c16d3eb6c912ef5283a727b3be9bc
+  - path: src/components/dashboard/cost-savings-overview/CostSavingsOverviewWidget.test.tsx
+    family: M
+    content_sha1: 555d7034dce5592e8fa0d05e9f71e3f5dc899d26
+  - path: src/components/dashboard/cost-savings-overview/CostSavingsOverviewWidget.test.tsx
+    family: M
+    content_sha1: c0f031e719c7eae751f296d192bd582e789b78eb
+  - path: src/components/dashboard/cost-savings-overview/CostSavingsOverviewWidget.test.tsx
+    family: M
+    content_sha1: cc6894f7fd57cd7627e769df97c249a77266fa53
+  - path: src/components/dashboard/cost-summary/CostClusterProofOfLife.test.tsx
+    family: M
+    content_sha1: 1b40ba55e4d6d2f2832a2de345040e63bee2c256
+  - path: src/components/dashboard/cost-summary/CostClusterProofOfLife.test.tsx
+    family: M
+    content_sha1: b5cdae2350b149a0fd03c4bb03400157475bd642
+  - path: src/components/dashboard/cost-summary/CostClusterProofOfLife.test.tsx
+    family: M
+    content_sha1: b81a46ffdbea22000ecc975fec1b4577588e8b45
+  - path: src/components/dashboard/cost-summary/CostClusterProofOfLife.test.tsx
+    family: M
+    content_sha1: d310356d8fbeaa411da7d5bbddd4f1d6c36ce969
   - path: src/components/dashboard/cost-summary/CostSummaryAdapter.tsx
     family: M
     content_sha1: 14665d81fc0908adb49b3b12825ba297be07af50
@@ -54,6 +1208,255 @@ entries:
   - path: src/components/dashboard/cost-summary/CostSummaryAdapter.tsx
     family: M
     content_sha1: f1ef376684015c9f60a6fa8cdd634ef6d427d801
+  - path: src/components/dashboard/cost-trend/CostTrend.test.tsx
+    family: M
+    content_sha1: a518ef51100ea7990c534d43e24001c7d9eeb6b9
+  - path: src/components/dashboard/cost-trend/CostTrend.test.tsx
+    family: M
+    content_sha1: bffc4a94d9cdfdd0eb94d4853cec66496248e47f
+  - path: src/components/dashboard/cost-trend/CostTrend2D.stories.tsx
+    family: M
+    content_sha1: 412b1a60e939262421f45cfd83a904abd8690e8f
+  - path: src/components/dashboard/cost-trend/CostTrend2D.stories.tsx
+    family: M
+    content_sha1: 4549ad610d99356dea9171368326259cecf74cbf
+  - path: src/components/dashboard/cost-trend/CostTrend2D.stories.tsx
+    family: M
+    content_sha1: 47631b90fc954741af1e9b8439567d3c2436d6c0
+  - path: src/components/dashboard/cost-trend/CostTrend2D.stories.tsx
+    family: M
+    content_sha1: 640a0a3e37e67913653b191e18427ac9d575bab6
+  - path: src/components/dashboard/cost-trend/CostTrend2D.stories.tsx
+    family: M
+    content_sha1: 97835530410b448d289eb81765875edee38c1b09
+  - path: src/components/dashboard/cost-trend/CostTrend2D.stories.tsx
+    family: M
+    content_sha1: ae15f6fcf7998700496c394397ffe1e179f65658
+  - path: src/components/dashboard/cost-trend/CostTrend2D.stories.tsx
+    family: M
+    content_sha1: ae15f6fcf7998700496c394397ffe1e179f65658
+  - path: src/components/dashboard/cost-trend/CostTrend2D.stories.tsx
+    family: M
+    content_sha1: ae15f6fcf7998700496c394397ffe1e179f65658
+  - path: src/components/dashboard/cost-trend/CostTrend2D.stories.tsx
+    family: M
+    content_sha1: bbcb483e5c345a91d2385c4b015ffd78a539d0b8
+  - path: src/components/dashboard/cost-trend/CostTrend2D.stories.tsx
+    family: M
+    content_sha1: eb972273414b038803e8c6854cc56563d10c0031
+  - path: src/components/dashboard/cost-trend/CostTrend2D.test.tsx
+    family: M
+    content_sha1: 507d793f8d43e08e1725dee830ca282e32adfb03
+  - path: src/components/dashboard/cost-trend/CostTrend2D.test.tsx
+    family: M
+    content_sha1: c3e4bd197b0f1b0beda195cbb454e6da36e1ac82
+  - path: src/components/dashboard/cost-trend/CostTrend2D.test.tsx
+    family: M
+    content_sha1: c3e4bd197b0f1b0beda195cbb454e6da36e1ac82
+  - path: src/components/dashboard/delegation-control-plane/DelegationControlPlane.test.tsx
+    family: M
+    content_sha1: 6f017b03d671e53a40c1d8a246c4e9aa842dbfbd
+  - path: src/components/dashboard/delegation-control-plane/DelegationControlPlane.test.tsx
+    family: M
+    content_sha1: c407ff11e1fe704e50af3a7ce7e93117df42ddcb
+  - path: src/components/dashboard/delegation-control-plane/DelegationCorrelationTracePanel.test.tsx
+    family: M
+    content_sha1: 0cdb5593f88f1b0de529e62d152eba268a40be2c
+  - path: src/components/dashboard/delegation-control-plane/DelegationCorrelationTracePanel.test.tsx
+    family: M
+    content_sha1: 0cdb5593f88f1b0de529e62d152eba268a40be2c
+  - path: src/components/dashboard/delegation-control-plane/DelegationCorrelationTracePanel.test.tsx
+    family: M
+    content_sha1: 0cdb5593f88f1b0de529e62d152eba268a40be2c
+  - path: src/components/dashboard/delegation-control-plane/DelegationCorrelationTracePanel.test.tsx
+    family: M
+    content_sha1: 366f5b6f3dd4a4f9e4cd21c8005a482bc206ffe2
+  - path: src/components/dashboard/delegation-control-plane/DelegationCorrelationTracePanel.test.tsx
+    family: M
+    content_sha1: 817a0a9331612ff8901186ba1f6362d965cac7ce
+  - path: src/components/dashboard/delegation-control-plane/DelegationRunContext.test.tsx
+    family: M
+    content_sha1: 41403cce212fe1e2e25b29cdf05bd73c52cb604b
+  - path: src/components/dashboard/delegation-control-plane/DelegationRunContext.test.tsx
+    family: M
+    content_sha1: 6f017b03d671e53a40c1d8a246c4e9aa842dbfbd
+  - path: src/components/dashboard/delegation-control-plane/DelegationRunContext.test.tsx
+    family: M
+    content_sha1: c407ff11e1fe704e50af3a7ce7e93117df42ddcb
+  - path: src/components/dashboard/delegation-control-plane/DelegationRunTable.test.tsx
+    family: M
+    content_sha1: 0532077bfa065a16b9c74d7aaaf7e99668753af3
+  - path: src/components/dashboard/delegation-control-plane/DelegationRunTable.test.tsx
+    family: M
+    content_sha1: 0cdb5593f88f1b0de529e62d152eba268a40be2c
+  - path: src/components/dashboard/delegation-control-plane/DelegationSavingsProofPackPanel.test.tsx
+    family: M
+    content_sha1: 0cdb5593f88f1b0de529e62d152eba268a40be2c
+  - path: src/components/dashboard/delegation-control-plane/DelegationSavingsProofPackPanel.test.tsx
+    family: M
+    content_sha1: 0cdb5593f88f1b0de529e62d152eba268a40be2c
+  - path: src/components/dashboard/delegation-control-plane/DelegationSavingsProofPackPanel.test.tsx
+    family: M
+    content_sha1: 4987971378daefb84aedcc3656c3b1e6b5a6b27a
+  - path: src/components/dashboard/delegation-control-plane/DelegationSavingsProofPackPanel.test.tsx
+    family: M
+    content_sha1: 4987971378daefb84aedcc3656c3b1e6b5a6b27a
+  - path: src/components/dashboard/delegation-control-plane/DelegationSavingsProofPackPanel.test.tsx
+    family: M
+    content_sha1: aaee416c86a6532dda92a96cd496ad49ef371a39
+  - path: src/components/dashboard/delegation-control-plane/useDelegationEvidenceSnapshot.test.tsx
+    family: M
+    content_sha1: 6f017b03d671e53a40c1d8a246c4e9aa842dbfbd
+  - path: src/components/dashboard/delegation-control-plane/useDelegationEvidenceSnapshot.test.tsx
+    family: M
+    content_sha1: c407ff11e1fe704e50af3a7ce7e93117df42ddcb
+  - path: src/components/dashboard/delegation/DelegationCostBreakdownWidget.stories.tsx
+    family: M
+    content_sha1: 227f4694bf63de565b7ad919de3df969bc639439
+  - path: src/components/dashboard/delegation/DelegationCostBreakdownWidget.stories.tsx
+    family: M
+    content_sha1: 227f4694bf63de565b7ad919de3df969bc639439
+  - path: src/components/dashboard/delegation/DelegationCostBreakdownWidget.stories.tsx
+    family: M
+    content_sha1: dea60214f5f1b52340bb2141d9eab805c4f4df58
+  - path: src/components/dashboard/delegation/DelegationCostBreakdownWidget.test.tsx
+    family: M
+    content_sha1: 227f4694bf63de565b7ad919de3df969bc639439
+  - path: src/components/dashboard/delegation/DelegationCostBreakdownWidget.test.tsx
+    family: M
+    content_sha1: 29d557b007f38e5deacd33741bedef20b2ec2fa3
+  - path: src/components/dashboard/delegation/DelegationCostBreakdownWidget.test.tsx
+    family: M
+    content_sha1: 7dab16990b7a96e626b5869c59ecef0bdbeae08e
+  - path: src/components/dashboard/delegation/DelegationCostBreakdownWidget.test.tsx
+    family: M
+    content_sha1: 8e94447bea43546778eb1d5949c0723dc443ac40
+  - path: src/components/dashboard/delegation/DelegationCostBreakdownWidget.test.tsx
+    family: M
+    content_sha1: 9b1d1c6aa60d2b2112f05dd262ec1b68b882deae
+  - path: src/components/dashboard/delegation/DelegationCostComparisonWidget.test.tsx
+    family: M
+    content_sha1: 366f5b6f3dd4a4f9e4cd21c8005a482bc206ffe2
+  - path: src/components/dashboard/delegation/DelegationCostComparisonWidget.test.tsx
+    family: M
+    content_sha1: 41403cce212fe1e2e25b29cdf05bd73c52cb604b
+  - path: src/components/dashboard/delegation/DelegationCostComparisonWidget.test.tsx
+    family: M
+    content_sha1: aaee416c86a6532dda92a96cd496ad49ef371a39
+  - path: src/components/dashboard/delegation/DelegationCostComparisonWidget.test.tsx
+    family: M
+    content_sha1: aaee416c86a6532dda92a96cd496ad49ef371a39
+  - path: src/components/dashboard/delegation/DelegationMetrics2D.test.tsx
+    family: M
+    content_sha1: 193fdd91b00c8745cf2c41ffb573dca1b430882b
+  - path: src/components/dashboard/delegation/DelegationMetrics2D.test.tsx
+    family: M
+    content_sha1: 3d3bb97ed3691be3b8e7e62833f433ac06d5adbc
+  - path: src/components/dashboard/delegation/DelegationMetrics2D.test.tsx
+    family: M
+    content_sha1: b43aadea79ccb9584c8687f1c45027e8f04a537f
+  - path: src/components/dashboard/delegation/DelegationMetrics2D.test.tsx
+    family: M
+    content_sha1: dfee58945af44542cfa445fafb32e1c716bcec11
+  - path: src/components/dashboard/delegation/DelegationMetrics3D.test.tsx
+    family: M
+    content_sha1: 2b1f031997b4ba1af7746c73d5c574ba44f0a7d4
+  - path: src/components/dashboard/delegation/DelegationMetrics3D.test.tsx
+    family: M
+    content_sha1: 889f97eb49955f6b2c13dbf7442401abe68cf98d
+  - path: src/components/dashboard/delegation/DelegationMetrics3D.test.tsx
+    family: M
+    content_sha1: e85aad5f1830b822119e4ac4a1149da0211750aa
+  - path: src/components/dashboard/delegation/DelegationModelOutputWidget.test.tsx
+    family: M
+    content_sha1: 39df31ebb52f9234f9138fdfbb6bdabcb721835b
+  - path: src/components/dashboard/delegation/DelegationModelRoutingWidget.test.tsx
+    family: M
+    content_sha1: 0dcf8d5a34a9085072f2739643801c88961dc6c5
+  - path: src/components/dashboard/delegation/DelegationModelRoutingWidget.test.tsx
+    family: M
+    content_sha1: 25ec8f5798f8d2788f2a14a90854288bb68216a2
+  - path: src/components/dashboard/delegation/DelegationModelRoutingWidget.test.tsx
+    family: M
+    content_sha1: 25ec8f5798f8d2788f2a14a90854288bb68216a2
+  - path: src/components/dashboard/delegation/DelegationModelRoutingWidget.test.tsx
+    family: M
+    content_sha1: 25ec8f5798f8d2788f2a14a90854288bb68216a2
+  - path: src/components/dashboard/delegation/DelegationModelRoutingWidget.test.tsx
+    family: M
+    content_sha1: 25ec8f5798f8d2788f2a14a90854288bb68216a2
+  - path: src/components/dashboard/delegation/DelegationModelRoutingWidget.test.tsx
+    family: M
+    content_sha1: 98ae1c8723780e77da18af7a27897e4dfeaef747
+  - path: src/components/dashboard/delegation/DelegationQualityGateWidget.test.tsx
+    family: M
+    content_sha1: 13d95d7831e899b02c80c7c41881a554277a404c
+  - path: src/components/dashboard/delegation/DelegationQualityGateWidget.test.tsx
+    family: M
+    content_sha1: 3bf415eb87b0e0807f0e32544fc91327cc7d11bb
+  - path: src/components/dashboard/delegation/DelegationQualityGateWidget.test.tsx
+    family: M
+    content_sha1: 967f598ff9efef49af4665e728ce5c8673ab58c2
+  - path: src/components/dashboard/delegation/DelegationQualityGateWidget.test.tsx
+    family: M
+    content_sha1: d1cd996cda00bc3a5a4d4c1754bb6fb46fdb254b
+  - path: src/components/dashboard/delegation/DelegationQualityGateWidget.test.tsx
+    family: M
+    content_sha1: ef0d8904d22f113d8d36cac45a5a5549635f7e9d
+  - path: src/components/dashboard/delegation/DelegationQualityGateWidget.test.tsx
+    family: M
+    content_sha1: f46a842001cad929c5e018e83ce6180b97525cc4
+  - path: src/components/dashboard/delegation/DelegationTokenUsageWidget.test.tsx
+    family: M
+    content_sha1: 234c44e01f3715ed32045e3e26e427a5b59d9580
+  - path: src/components/dashboard/delegation/DelegationTokenUsageWidget.test.tsx
+    family: M
+    content_sha1: 6d9ab0821ad56363ce762b0a4597269ea3099171
+  - path: src/components/dashboard/delegation/DelegationTokenUsageWidget.test.tsx
+    family: M
+    content_sha1: 7f17c9a1480441a47598b5d1a9bd21bf1233b9a5
+  - path: src/components/dashboard/delegation/DelegationTokenUsageWidget.test.tsx
+    family: M
+    content_sha1: 8e94447bea43546778eb1d5949c0723dc443ac40
+  - path: src/components/dashboard/live-events/LiveEventStreamWidget.test.tsx
+    family: M
+    content_sha1: 059e04aed4401205b1665c0e016063fe0efd9e57
+  - path: src/components/dashboard/live-events/LiveEventStreamWidget.test.tsx
+    family: M
+    content_sha1: 25f62049ef0845f5a4c8ef6ccab631415d73329d
+  - path: src/components/dashboard/mcp-tools/McpToolsWidget.test.tsx
+    family: M
+    content_sha1: 282245c3c2647e5ece1e99c2b0eea9e6ff1526ab
+  - path: src/components/dashboard/mcp-tools/McpToolsWidget.test.tsx
+    family: M
+    content_sha1: 282245c3c2647e5ece1e99c2b0eea9e6ff1526ab
+  - path: src/components/dashboard/projection-container/ProjectionContainer.test.tsx
+    family: M
+    content_sha1: 2f30a1b38164dc431d59a316bb0b929cbb11ebb7
+  - path: src/components/dashboard/projection-container/ProjectionContainer.test.tsx
+    family: M
+    content_sha1: 459d565c47a0c99925d7cf47ec7687913cab8aa2
+  - path: src/components/dashboard/projection-container/Toolbar.test.tsx
+    family: M
+    content_sha1: 61e7f522b8e6dd4c01ce1d6fbdcf490943797260
+  - path: src/components/dashboard/projection-container/Toolbar.test.tsx
+    family: M
+    content_sha1: 81011323614eb28c196796c8e93351c26a1cd7b4
+  - path: src/components/dashboard/receipt-gate/ReceiptGateWidget.test.tsx
+    family: M
+    content_sha1: 0dcf8d5a34a9085072f2739643801c88961dc6c5
+  - path: src/components/dashboard/receipt-gate/ReceiptGateWidget.test.tsx
+    family: M
+    content_sha1: 468ce56972e9ef0f5bbf68134ce871af68650586
+  - path: src/components/dashboard/receipt-gate/ReceiptGateWidget.test.tsx
+    family: M
+    content_sha1: 5a93bfeae9f7618fdeee9fb3df39d661f68c5b11
+  - path: src/components/dashboard/receipt-gate/ReceiptGateWidget.test.tsx
+    family: M
+    content_sha1: 7dab16990b7a96e626b5869c59ecef0bdbeae08e
+  - path: src/components/dashboard/routing-decision/RoutingDecisionWidget.test.tsx
+    family: M
+    content_sha1: 11a295ec85e7b61b00e3a271448493ceecd6711a
   - path: src/components/dashboard/routing-decision/RoutingDecisionWidget.tsx
     family: M
     content_sha1: 013c12ba8d006ca1d5683bf5c3fbc00601a73336
@@ -99,15 +1502,1320 @@ entries:
   - path: src/components/dashboard/routing-decision/RoutingDecisionWidget.tsx
     family: M
     content_sha1: d45fa591e2a0a692e2b23f7c98cb5dd3dddda997
+  - path: src/components/dashboard/routing/RoutingDecisionTable.test.tsx
+    family: M
+    content_sha1: 0439a6ee1111cbfadb46c643e004b5646b00066b
+  - path: src/components/dashboard/routing/RoutingDecisionTable.test.tsx
+    family: M
+    content_sha1: 0439a6ee1111cbfadb46c643e004b5646b00066b
+  - path: src/components/dashboard/routing/RoutingDecisionTable.test.tsx
+    family: M
+    content_sha1: 0853111d6bec21c994520837e94bf4de44cbf8df
+  - path: src/components/dashboard/routing/RoutingDecisionTable.test.tsx
+    family: M
+    content_sha1: 1655de31df92fae20f282bc647f2bd38b3320d59
+  - path: src/components/dashboard/routing/RoutingDecisionTable.test.tsx
+    family: M
+    content_sha1: 2ccb9923a6567ba68bc0ed6f0e417bd3063978e8
+  - path: src/components/dashboard/routing/RoutingDecisionTable.test.tsx
+    family: M
+    content_sha1: 2ccb9923a6567ba68bc0ed6f0e417bd3063978e8
+  - path: src/components/dashboard/routing/RoutingDecisionTable.test.tsx
+    family: M
+    content_sha1: 490ed94bc430d052bd80eb271938d604476979a2
+  - path: src/components/dashboard/routing/RoutingDecisionTable.test.tsx
+    family: M
+    content_sha1: 64b02758f92e30268eaa93a97cf804a5e6193c69
+  - path: src/components/dashboard/routing/RoutingDecisionTable.test.tsx
+    family: M
+    content_sha1: 78b77f8acbeb204e56af463bbfb0424bcdae8392
+  - path: src/components/dashboard/routing/RoutingDecisionTable.test.tsx
+    family: M
+    content_sha1: 94036d5e0df431188bde3d0f8d702012aa717ec2
+  - path: src/components/dashboard/routing/RoutingDecisionTable.test.tsx
+    family: M
+    content_sha1: 98ae1c8723780e77da18af7a27897e4dfeaef747
+  - path: src/components/dashboard/routing/RoutingDecisionTable.test.tsx
+    family: M
+    content_sha1: a464ee34c0fc69e072f1279cc999b7b197fe8246
+  - path: src/components/dashboard/routing/RoutingDecisionTable.test.tsx
+    family: M
+    content_sha1: ccbf07f665544155a2fde6c20e9f8d3b7c070fc5
+  - path: src/components/dashboard/routing/RoutingDecisionTable.test.tsx
+    family: M
+    content_sha1: dfa21143cfb05a283626fa28bebdde84fbbddc2e
+  - path: src/components/dashboard/swarm-control-plane/SwarmControlPlane.test.tsx
+    family: M
+    content_sha1: 0204d808717da2868a5e81469c29c455f5f90d59
+  - path: src/components/dashboard/swarm-control-plane/SwarmControlPlane.test.tsx
+    family: M
+    content_sha1: a921a5814109b216f80737eace4fe4e3908ce889
+  - path: src/components/dashboard/swarm-control-plane/SwarmSubtaskDetailPanel.test.tsx
+    family: M
+    content_sha1: 0204d808717da2868a5e81469c29c455f5f90d59
+  - path: src/components/dashboard/swarm-control-plane/SwarmSubtaskDetailPanel.test.tsx
+    family: M
+    content_sha1: a921a5814109b216f80737eace4fe4e3908ce889
+  - path: src/components/dashboard/usage/SavingsSeriesWidget.stories.tsx
+    family: M
+    content_sha1: 56c9b057d45893621bc43716f479bbce00a30d91
+  - path: src/components/dashboard/usage/SavingsSeriesWidget.test.tsx
+    family: M
+    content_sha1: 58f46ca1775947630f8914293de186e608aa483f
+  - path: src/components/dashboard/usage/SavingsSeriesWidget.test.tsx
+    family: M
+    content_sha1: 608e553ad4bf4165954cc4107a738f635fd70390
+  - path: src/components/dashboard/usage/SavingsSeriesWidget.test.tsx
+    family: M
+    content_sha1: 6804757634601b62b9df0d4aeb47381aa9cdea92
+  - path: src/components/dashboard/usage/SavingsSeriesWidget.test.tsx
+    family: M
+    content_sha1: f2499293a113f25b89de5e6c2b79e422206dd87e
+  - path: src/components/dashboard/usage/UsageByModelDayWidget.stories.tsx
+    family: M
+    content_sha1: 29ed9d700309d9e91b5a61507ad38ff511a9b022
+  - path: src/components/dashboard/usage/UsageByModelDayWidget.stories.tsx
+    family: M
+    content_sha1: 2bef8d01629cc22da7291fe9ac6a2a1cda808c18
+  - path: src/components/dashboard/usage/UsageByModelDayWidget.stories.tsx
+    family: M
+    content_sha1: 61a83ff34540a19fe6b2e6ded61e8391d10ed7cd
+  - path: src/components/dashboard/usage/UsageByModelDayWidget.test.tsx
+    family: M
+    content_sha1: 14eed5c7b2680a3183064e94635d920f4d11590a
+  - path: src/components/dashboard/usage/UsageByModelDayWidget.test.tsx
+    family: M
+    content_sha1: 1ad44a1bcb3577440a5707336ca3d2bb4f74f09a
+  - path: src/components/dashboard/usage/UsageByModelDayWidget.test.tsx
+    family: M
+    content_sha1: d5118f98a93ecbbc613755a5d6e109ac733c49de
+  - path: src/components/dashboard/usage/UsageByModelDayWidget.test.tsx
+    family: M
+    content_sha1: d799a7d909ce64fcb068f68debdc2be59b64afaf
+  - path: src/hooks/useProjectionQueryWithContract.test.tsx
+    family: M
+    content_sha1: 45542200992c4d1056380a0c72241880b602eba5
+  - path: src/hooks/useProjectionQueryWithContract.test.tsx
+    family: M
+    content_sha1: f3110855f77232f3d6b8bac7266e03f8991c1136
+  - path: src/navigation/runs-back-link.omn24616.test.tsx
+    family: M
+    content_sha1: 22c7e59f3ada27fcdec91d6112dc8682726d2b00
+  - path: src/navigation/runs-back-link.omn24616.test.tsx
+    family: M
+    content_sha1: afbec3e5444de40f5fc6054cb24ec0ff99e6c6cd
+  - path: src/navigation/runs-back-link.omn24616.test.tsx
+    family: M
+    content_sha1: e6cfc388f082bdfa3b5d9aa679eae9ca205604e8
+  - path: src/no-env-fallback.test.ts
+    family: M
+    content_sha1: 3447594f7bdaa5dfbc59399ce5320dd49d13d771
+  - path: src/pages/LocalDashboardPage.backend.test.tsx
+    family: M
+    content_sha1: 9edebd2dd68bc2d6dce76958d5287ce902aed84a
+  - path: src/pages/LocalDashboardPage.live.test.tsx
+    family: M
+    content_sha1: 04777e13004880e0f2ae64967499b6a85f57f72d
+  - path: src/pages/LocalDashboardPage.live.test.tsx
+    family: M
+    content_sha1: 15f3f449fc4fd2f80e78c76df34744bb05955da4
+  - path: src/pages/LocalDashboardPage.live.test.tsx
+    family: M
+    content_sha1: 1d32d37e1fb37657971542422e55772a761ecc28
+  - path: src/pages/LocalDashboardPage.live.test.tsx
+    family: M
+    content_sha1: 20546c16d7ab22b598125f1a924f6a8ffb4de78c
+  - path: src/pages/LocalDashboardPage.live.test.tsx
+    family: M
+    content_sha1: aec10fbddc046aa85c41ef24dc8049557944328a
+  - path: src/pages/LocalDashboardPage.live.test.tsx
+    family: M
+    content_sha1: b3bfbdbee1ad2825de68e1ae89ed972c33b5010f
+  - path: src/pages/LocalDashboardPage.omn19980.sqlite.test.tsx
+    family: M
+    content_sha1: 17376c0314f751a116e6ce4b6a3a300bd6213b4d
+  - path: src/pages/LocalDashboardPage.omn19980.sqlite.test.tsx
+    family: M
+    content_sha1: 20b9bb735e99f0397f050d5a363d06dba053c566
+  - path: src/pages/LocalDashboardPage.omn19980.sqlite.test.tsx
+    family: M
+    content_sha1: 45ad242802d5cca6d521491ced8c6d1a021a3776
+  - path: src/pages/LocalDashboardPage.omn19980.sqlite.test.tsx
+    family: M
+    content_sha1: 47ba42cd677be889d4b4754e6a8c0707fbd3fbb8
+  - path: src/pages/LocalDashboardPage.omn19980.sqlite.test.tsx
+    family: M
+    content_sha1: 4c496f037e9f95b6cd03f8dbfebcef3be8724a06
+  - path: src/pages/LocalDashboardPage.omn19980.sqlite.test.tsx
+    family: M
+    content_sha1: 5c00101f6e48acad586ca8e8651a1047d4109b1b
+  - path: src/pages/LocalDashboardPage.omn19980.sqlite.test.tsx
+    family: M
+    content_sha1: 66cc45c6eccb3a3a39b011ee50f527ddfbbfd4fa
+  - path: src/pages/LocalDashboardPage.omn19980.sqlite.test.tsx
+    family: M
+    content_sha1: 66cc45c6eccb3a3a39b011ee50f527ddfbbfd4fa
+  - path: src/pages/LocalDashboardPage.omn19980.sqlite.test.tsx
+    family: M
+    content_sha1: 7366425d75157f44c45ca205b3448f307cd90441
+  - path: src/pages/LocalDashboardPage.omn19980.sqlite.test.tsx
+    family: M
+    content_sha1: 8b06d7275ca473fead22f2a520fed52e52e54df5
+  - path: src/pages/LocalDashboardPage.omn19980.sqlite.test.tsx
+    family: M
+    content_sha1: 9bcb043da38abeea6350e07fe55953ca61f68336
+  - path: src/pages/LocalDashboardPage.omn19980.sqlite.test.tsx
+    family: M
+    content_sha1: a10de14e061fe162387141f8358f10a87a87bc68
+  - path: src/pages/LocalDashboardPage.omn19980.sqlite.test.tsx
+    family: M
+    content_sha1: a10de14e061fe162387141f8358f10a87a87bc68
+  - path: src/pages/LocalDashboardPage.omn19980.sqlite.test.tsx
+    family: M
+    content_sha1: a9a7af4375e59d5e0deed6983d0f04722999a3ef
+  - path: src/pages/LocalDashboardPage.omn19980.sqlite.test.tsx
+    family: M
+    content_sha1: c8b643e2950c02af3903b29be564185789f35e0b
+  - path: src/pages/LocalDashboardPage.omn19980.sqlite.test.tsx
+    family: M
+    content_sha1: d317fe1d24442c7b6ef09921c1121a9ae782c958
+  - path: src/pages/LocalDashboardPage.omn19980.sqlite.test.tsx
+    family: M
+    content_sha1: de60b52cb3c3f315d4590b3e91b11ed1cab15965
+  - path: src/pages/LocalDashboardPage.omn19980.sqlite.test.tsx
+    family: M
+    content_sha1: e20954ccab6318392704251cfff69e42dfce77c4
+  - path: src/pages/LocalDashboardPage.omn19980.test.tsx
+    family: M
+    content_sha1: 17376c0314f751a116e6ce4b6a3a300bd6213b4d
+  - path: src/pages/LocalDashboardPage.omn19980.test.tsx
+    family: M
+    content_sha1: 47ba42cd677be889d4b4754e6a8c0707fbd3fbb8
+  - path: src/pages/LocalDashboardPage.omn19980.test.tsx
+    family: M
+    content_sha1: 4c496f037e9f95b6cd03f8dbfebcef3be8724a06
+  - path: src/pages/LocalDashboardPage.omn19980.test.tsx
+    family: M
+    content_sha1: 542258e61eebecd4f86c8a5c838654a6d72b33aa
+  - path: src/pages/LocalDashboardPage.omn19980.test.tsx
+    family: M
+    content_sha1: 85321223c99f72c6070090caf5e17dda7bf46619
+  - path: src/pages/LocalDashboardPage.omn19980.test.tsx
+    family: M
+    content_sha1: 9bcb043da38abeea6350e07fe55953ca61f68336
+  - path: src/pages/LocalDashboardPage.omn19980.test.tsx
+    family: M
+    content_sha1: d6e1f974b2099676550cbc6dbb47e879a7c60884
+  - path: src/pages/LocalDashboardPage.omn19980.test.tsx
+    family: M
+    content_sha1: de60b52cb3c3f315d4590b3e91b11ed1cab15965
+  - path: src/pages/LocalDashboardPage.omn19980.test.tsx
+    family: M
+    content_sha1: e20954ccab6318392704251cfff69e42dfce77c4
+  - path: src/pages/LocalDashboardPage.omn20008-pct.test.tsx
+    family: M
+    content_sha1: 181c2e0dd2cab2db5d11cc9672c39294738f7040
+  - path: src/pages/LocalDashboardPage.omn20008-pct.test.tsx
+    family: M
+    content_sha1: 1a6fd1875a7ecebd07943c1cd7f185843fa80ce7
+  - path: src/pages/LocalDashboardPage.omn20008-pct.test.tsx
+    family: M
+    content_sha1: 2582b20175e4c4e1f32ef941f18ae518e60421de
+  - path: src/pages/LocalDashboardPage.omn20008-pct.test.tsx
+    family: M
+    content_sha1: 371fbae07d55bc11bdcac2f3639b82d3b29e5fd0
+  - path: src/pages/LocalDashboardPage.omn20008-pct.test.tsx
+    family: M
+    content_sha1: 3eb022052b61a923d8d70aeca6c802164e621072
+  - path: src/pages/LocalDashboardPage.omn20008-pct.test.tsx
+    family: M
+    content_sha1: 61d1578ba18d50837ffd955999fdecf97898e5fe
+  - path: src/pages/LocalDashboardPage.omn20008-pct.test.tsx
+    family: M
+    content_sha1: 809747d63040c6e75b9c3031db587ccf9debb639
+  - path: src/pages/LocalDashboardPage.omn20008-pct.test.tsx
+    family: M
+    content_sha1: 83bbfbb58cb720e32ea7122ba40960257fcf5abf
+  - path: src/pages/LocalDashboardPage.omn20008-pct.test.tsx
+    family: M
+    content_sha1: a7fa4bad7a78885cdbf4eea1e13bacd0d216f1ce
+  - path: src/pages/LocalDashboardPage.omn20008-pct.test.tsx
+    family: M
+    content_sha1: b486a2476093b894288fb6ed01d59d077582936a
+  - path: src/pages/LocalDashboardPage.omn20008-pct.test.tsx
+    family: M
+    content_sha1: fa6b1410672f08435d11d020467d72a1eceded7f
+  - path: src/pages/LocalDashboardPage.omn20758.sqlite.test.tsx
+    family: M
+    content_sha1: ec9e9990a088effa7ac44bd72d00a83c1164a9ff
+  - path: src/pages/LocalDashboardPage.omn20758.test.tsx
+    family: M
+    content_sha1: 25544bc761cc7db51c817f38717d9680b605a2d9
+  - path: src/pages/LocalDashboardPage.omn21015.counts.test.tsx
+    family: M
+    content_sha1: 4bbbd05d5426c46ce59ce0db00a80cbf4b9048a2
+  - path: src/pages/LocalDashboardPage.omn21015.one-look.test.tsx
+    family: M
+    content_sha1: 9a90d297478f1f28dcc199c13c650bb0fd232a11
+  - path: src/pages/LocalDashboardPage.omn21015.one-look.test.tsx
+    family: M
+    content_sha1: b4a5c0d3019cb89add33a511a2b2c0af867a2820
+  - path: src/pages/LocalDashboardPage.omn21015.overview-window.sqlite.test.tsx
+    family: M
+    content_sha1: 7c71586d483f95309c68a9fc34edd22c8c742b8f
+  - path: src/pages/LocalDashboardPage.omn21015.overview-window.sqlite.test.tsx
+    family: M
+    content_sha1: b934acc518e86f1b5ce57bd93deba216c3221a23
+  - path: src/pages/LocalDashboardPage.omn21015.overview-window.sqlite.test.tsx
+    family: M
+    content_sha1: c4d208da9c7519f713f40305fd19ff18bd92e32e
+  - path: src/pages/LocalDashboardPage.omn21015.overview-window.sqlite.test.tsx
+    family: M
+    content_sha1: d10af9dbc8408b1c37362fe81aba39345a0442cb
+  - path: src/pages/LocalDashboardPage.omn21015.overview-window.test.tsx
+    family: M
+    content_sha1: 53f319a88f93d85fc9f30087513a80848fbb5968
+  - path: src/pages/LocalDashboardPage.omn21015.overview-window.test.tsx
+    family: M
+    content_sha1: 7c71586d483f95309c68a9fc34edd22c8c742b8f
+  - path: src/pages/LocalDashboardPage.omn21015.runs-backend.test.tsx
+    family: M
+    content_sha1: 3b9c2670e4c94b9ca41c28fc3ba9fd2c58c1db3d
+  - path: src/pages/LocalDashboardPage.omn21015.runs-backend.test.tsx
+    family: M
+    content_sha1: 52202dea1174ba901c5f6847945fec317240a39c
+  - path: src/pages/LocalDashboardPage.omn21015.runs-backend.test.tsx
+    family: M
+    content_sha1: 52202dea1174ba901c5f6847945fec317240a39c
+  - path: src/pages/LocalDashboardPage.omn21015.runs-backend.test.tsx
+    family: M
+    content_sha1: 52202dea1174ba901c5f6847945fec317240a39c
+  - path: src/pages/LocalDashboardPage.omn21015.runs-backend.test.tsx
+    family: M
+    content_sha1: 52202dea1174ba901c5f6847945fec317240a39c
+  - path: src/pages/LocalDashboardPage.omn21015.runs-backend.test.tsx
+    family: M
+    content_sha1: 65bf30ed1b6fab033f7dbd49761ebd7d4f0d168f
+  - path: src/pages/LocalDashboardPage.omn21015.runs-backend.test.tsx
+    family: M
+    content_sha1: 6c47fb14ed6604745029e8dcd6cf642269d29b45
+  - path: src/pages/LocalDashboardPage.omn21015.runs-backend.test.tsx
+    family: M
+    content_sha1: 6e17aaa785069f7690ad96e9f3f2e3f7142c86ba
+  - path: src/pages/LocalDashboardPage.omn21015.runs-backend.test.tsx
+    family: M
+    content_sha1: 829404e196d72e4cc8fe1230a39557891fac5ede
+  - path: src/pages/LocalDashboardPage.omn21015.runs-backend.test.tsx
+    family: M
+    content_sha1: 9edebd2dd68bc2d6dce76958d5287ce902aed84a
+  - path: src/pages/LocalDashboardPage.omn21015.runs-backend.test.tsx
+    family: M
+    content_sha1: c7c4cfb6dc9e7bbe9ab1e9bb91faf6339f7b1353
+  - path: src/pages/LocalDashboardPage.omn21015.runs-backend.test.tsx
+    family: M
+    content_sha1: c9d9301ebf1b4f4cd277c70b7bdc9e5af873e400
+  - path: src/pages/LocalDashboardPage.omn21015.runs-backend.test.tsx
+    family: M
+    content_sha1: f38cb13cddf81850c3aa340b860696b7a8a656bd
+  - path: src/pages/LocalDashboardPage.omn21015.runs-backend.test.tsx
+    family: M
+    content_sha1: f8f14a073753d90b779f9c6f59204999770c397b
+  - path: src/pages/LocalDashboardPage.omn21015.tier-models.test.tsx
+    family: M
+    content_sha1: 01c254d8ed0c329f3a9849d4fcf342d33fbb6825
+  - path: src/pages/LocalDashboardPage.omn21015.tier-models.test.tsx
+    family: M
+    content_sha1: 4ee3d5d8bbc36f4d8dae4aa2222846df391d0149
+  - path: src/pages/LocalDashboardPage.omn21015.tier-models.test.tsx
+    family: M
+    content_sha1: 688af34df62a6d0be88665730cfd8592f180fe8c
+  - path: src/pages/LocalDashboardPage.omn21015.tier-models.test.tsx
+    family: M
+    content_sha1: 822053ef2f6fb48847a2879b5603c18a546efb38
+  - path: src/pages/LocalDashboardPage.omn21015.tier-models.test.tsx
+    family: M
+    content_sha1: 82d51d31114ce9d617f403ce6fb6569217fa098d
+  - path: src/pages/LocalDashboardPage.omn21015.tier-models.test.tsx
+    family: M
+    content_sha1: a10c74b342c74a53584a7726655b11ed46cd397a
+  - path: src/pages/LocalDashboardPage.omn21015.tier-models.test.tsx
+    family: M
+    content_sha1: b146f86732df399bccd794bd939afbdb37709d33
+  - path: src/pages/LocalDashboardPage.omn21015.tier-models.test.tsx
+    family: M
+    content_sha1: c326c270206f182b7e2f0e08a71e7a341afa78b5
+  - path: src/pages/LocalDashboardPage.omn21015.tier-models.test.tsx
+    family: M
+    content_sha1: c47785ee5b1ee5681bd5930553bfb4d00be1c116
+  - path: src/pages/LocalDashboardPage.omn21015.tier-models.test.tsx
+    family: M
+    content_sha1: ca7ea46221ab8c0cd171ada71d01149dda874582
+  - path: src/pages/LocalDashboardPage.omn21015.usage-savings-chart.test.tsx
+    family: M
+    content_sha1: 9d45154162a6d1bca7132e2d3fab15dd8d634df8
+  - path: src/pages/LocalDashboardPage.omn21015.usage-savings-chart.test.tsx
+    family: M
+    content_sha1: e47f37f4557f4841f231ceaba0d81ca71d6896d0
+  - path: src/pages/LocalDashboardPage.omn21015.window-pct.sqlite.test.tsx
+    family: M
+    content_sha1: 7c71586d483f95309c68a9fc34edd22c8c742b8f
+  - path: src/pages/LocalDashboardPage.omn21015.window-pct.sqlite.test.tsx
+    family: M
+    content_sha1: d4fe4f425ae4b346c3a99b55f4ed97c3b985ac09
+  - path: src/pages/LocalDashboardPage.omn21015.window-pct.test.tsx
+    family: M
+    content_sha1: 7c71586d483f95309c68a9fc34edd22c8c742b8f
+  - path: src/pages/LocalDashboardPage.omn21015.window-pct.test.tsx
+    family: M
+    content_sha1: d4fe4f425ae4b346c3a99b55f4ed97c3b985ac09
+  - path: src/pages/LocalDashboardPage.omn21166.readability.test.tsx
+    family: M
+    content_sha1: 22c7e59f3ada27fcdec91d6112dc8682726d2b00
+  - path: src/pages/LocalDashboardPage.omn21166.runs-compact.test.tsx
+    family: M
+    content_sha1: a566b94c0a80106bf7d4273df13484a367f39009
+  - path: src/pages/LocalDashboardPage.overview.test.tsx
+    family: M
+    content_sha1: 6c6c0f7083758c45d63190ea937018778f1cc8b0
+  - path: src/pages/LocalDashboardPage.overview.test.tsx
+    family: M
+    content_sha1: 7e9d0998f776b50bb7aeced2ed943bf1d0ba02fa
+  - path: src/pages/LocalDashboardPage.overview.test.tsx
+    family: M
+    content_sha1: f3f062b941bcf4b429baf3424123803f1924d18a
+  - path: src/pages/LocalDashboardPage.runs.test.tsx
+    family: M
+    content_sha1: 1dd64374e4d6685fb32e294f59d1d91e507e4eda
+  - path: src/pages/LocalDashboardPage.runs.test.tsx
+    family: M
+    content_sha1: 60d2b3299497209cbf61c3143367ddedb2947658
+  - path: src/pages/LocalDashboardPage.runs.test.tsx
+    family: M
+    content_sha1: 9edebd2dd68bc2d6dce76958d5287ce902aed84a
+  - path: src/pages/LocalDashboardPage.runs.test.tsx
+    family: M
+    content_sha1: 9edebd2dd68bc2d6dce76958d5287ce902aed84a
+  - path: src/pages/LocalDashboardPage.runs.test.tsx
+    family: M
+    content_sha1: a68ea91cd3d902193fea5efa4eb232e8361896f5
+  - path: src/pages/LocalDashboardPage.runs.test.tsx
+    family: M
+    content_sha1: ac97047e2e52370f20b294aa5a75e0b0e79dbf9d
+  - path: src/pages/LocalDashboardPage.runs.test.tsx
+    family: M
+    content_sha1: b8c5d14527affa53a588a436ba8687a3e043009f
+  - path: src/pages/LocalDashboardPage.status-cost.test.tsx
+    family: M
+    content_sha1: be4b8d0d6e91d5235ebc3b8e305a18c18bca53bf
+  - path: src/pages/LocalDashboardPage.unserved-lookup.test.tsx
+    family: M
+    content_sha1: 1cb29fb6558d8593ca3faa522000b6c963171a58
+  - path: src/pages/OMN-27474.hosted.test.tsx
+    family: M
+    content_sha1: 73bf0eb9142599036c64d192ceab68e0849a8480
+  - path: src/pages/OMN-27474.model-call-time.test.tsx
+    family: M
+    content_sha1: dd7652f7ae0825aa53588934ae20c3bd2d282833
+  - path: src/pages/OMN-27474.savings-agree.test.tsx
+    family: M
+    content_sha1: 0cbf98f3d4ec3f6b2d93be75266a1c21b9a643b6
+  - path: src/pages/RunsTable.omn27474-r5-hosted-columns.test.tsx
+    family: M
+    content_sha1: dbf76ddd920b604bbb78ef4e4020621e18abbfcd
+  - path: src/pages/ab-compare-aggregate.test.ts
+    family: M
+    content_sha1: 1d3e8934279054145dc32dcda32094830b81931d
+  - path: src/pages/ab-compare-aggregate.test.ts
+    family: M
+    content_sha1: 281d09b81e2aba25e2c99c3c9cec635b7db879ed
+  - path: src/pages/ab-compare-aggregate.test.ts
+    family: M
+    content_sha1: 33aecc552b397fe893e2a64c4d6bb7cfc4ed7988
+  - path: src/pages/ab-compare-aggregate.test.ts
+    family: M
+    content_sha1: 3b76a3028442e169897e6fcefb43903f1894b903
+  - path: src/pages/ab-compare-aggregate.test.ts
+    family: M
+    content_sha1: 43e4b777017505055acb2e98c1610e53e9967b7f
+  - path: src/pages/ab-compare-aggregate.test.ts
+    family: M
+    content_sha1: 4f74ea47d151a6eae76d6b7d84593de0704a1fd6
+  - path: src/pages/ab-compare-aggregate.test.ts
+    family: M
+    content_sha1: 55091ac1f32dd13580fc4c062bd42640bd5e65e7
+  - path: src/pages/ab-compare-aggregate.test.ts
+    family: M
+    content_sha1: a759bc8b6c95a360a54e5bd3fed7d9e2adac506a
+  - path: src/pages/ab-compare-aggregate.test.ts
+    family: M
+    content_sha1: e62af83b8a794b14c19125c29c204493e4610a46
+  - path: src/pages/context-roi-experiment.test.ts
+    family: M
+    content_sha1: 43e4b777017505055acb2e98c1610e53e9967b7f
+  - path: src/pages/local/charts.omn21015.legend.test.tsx
+    family: M
+    content_sha1: 233df6057b091c1e3ecaf51ae013125925d4183b
+  - path: src/pages/local/charts.omn21015.legend.test.tsx
+    family: M
+    content_sha1: 2f945663fced50c04112848b01e521815206f95c
+  - path: src/pages/local/charts.omn21015.legend.test.tsx
+    family: M
+    content_sha1: 4816d17e055b92ec15ce31d412295f1e5345fe60
+  - path: src/pages/local/charts.omn21015.legend.test.tsx
+    family: M
+    content_sha1: 7a9187d77700777e40a9ba099eea9adb9788d49d
+  - path: src/pages/local/charts.omn21015.legend.test.tsx
+    family: M
+    content_sha1: d5eb15260813c618f0a9d8b6da838db4f7d445de
+  - path: src/pages/local/charts.omn21015.legend.test.tsx
+    family: M
+    content_sha1: eae0e8c2acc1f72792191d089e3ed994dd0613fc
+  - path: src/pages/local/charts.omn21015.test.tsx
+    family: M
+    content_sha1: 0fd2b842ea0cfae5b989b17af5ef90d1152954ac
+  - path: src/pages/local/charts.omn21015.test.tsx
+    family: M
+    content_sha1: 5f3c8af5efef2941f1b81b18879d56f8873448bc
+  - path: src/pages/local/charts.omn21015.test.tsx
+    family: M
+    content_sha1: a47a4fb3d231583f4bc70f0675657fb93ecfc89f
+  - path: src/pages/local/charts.omn21015.test.tsx
+    family: M
+    content_sha1: d5eb15260813c618f0a9d8b6da838db4f7d445de
+  - path: src/pages/local/insight-charts.omn21166.test.tsx
+    family: M
+    content_sha1: d8bb8d8b7933daf52d38c30a5853703f6329dba8
+  - path: src/pages/local/insight-charts.omn21166.test.tsx
+    family: M
+    content_sha1: f3057bdfe77d45815bde9c6491c6a7549050f2c5
+  - path: src/pages/local/insights.omn21166.test.ts
+    family: M
+    content_sha1: aef8351a19f9c7493a82d5771c20881b4347af04
+  - path: src/pages/local/omn27474.tiles.test.tsx
+    family: M
+    content_sha1: 661597983672698d86516b50f02108d4ae1fa8cc
+  - path: src/pages/local/pass-rate-scale.omn24616.test.tsx
+    family: M
+    content_sha1: ec5267fea46f792c8b4584cbf0b0d646e718b63b
+  - path: src/pages/local/run-filter.omn21166.test.tsx
+    family: M
+    content_sha1: 85569280478dc16e7212380e27e8412395a41814
   - path: src/registry/component-registry.json
     family: M
     content_sha1: 3ea5e59b9fef9219e52ae8aa563ca20bc4703d4a
   - path: src/registry/component-registry.json
     family: M
     content_sha1: 723c1c80c946ccb1cb7672c768a3c179085c811f
+  - path: src/services/event-dash-api.test.ts
+    family: M
+    content_sha1: 1d18e840c42c30ba01bb785e7afaf649718c8e9c
+  - path: src/services/event-dash-api.test.ts
+    family: M
+    content_sha1: 9f09448610e7927975b7e987546ef3b45ebe999b
+  - path: src/storybook/fixtures/ab-compare.ts
+    family: M
+    content_sha1: 197d979407e0db49e3f7dde948ae1cb967304bc2
+  - path: src/storybook/fixtures/ab-compare.ts
+    family: M
+    content_sha1: 413022b85b6b885fd512dad5c8a96ef19ffe3649
+  - path: src/storybook/fixtures/ab-compare.ts
+    family: M
+    content_sha1: 60c84e9c1a22eafb5648b0945995c2bce3887cdf
+  - path: src/storybook/fixtures/ab-compare.ts
+    family: M
+    content_sha1: ac006972c16bd291392131864978185793418e70
+  - path: src/storybook/fixtures/ab-compare.ts
+    family: M
+    content_sha1: d140412b7ba75533f5520bcfa1e62dc28920339a
+  - path: src/storybook/fixtures/cost-savings-overview.ts
+    family: M
+    content_sha1: 16f6bd5873f8f59d111d7617f015760c00c8f162
+  - path: src/storybook/fixtures/cost-savings-overview.ts
+    family: M
+    content_sha1: 69406f9d4bd6d2afe8ceb5299fd7daa04df83d92
+  - path: src/storybook/fixtures/cost-savings-overview.ts
+    family: M
+    content_sha1: 72eba05ca7087c2b9ff26689db740334b760f6bf
+  - path: src/storybook/fixtures/cost-savings-overview.ts
+    family: M
+    content_sha1: a53b10acf7c3fd4e86554454cb509d14f3a895de
+  - path: src/storybook/fixtures/cost-savings-overview.ts
+    family: M
+    content_sha1: c0bb7fb1013992eae49a297ee1cc6a167447895b
+  - path: src/storybook/fixtures/cost-savings-overview.ts
+    family: M
+    content_sha1: e86e541ee4f659afa287d9863d4c6a084ad8c6a5
+  - path: src/storybook/fixtures/cost.ts
+    family: M
+    content_sha1: 4549ad610d99356dea9171368326259cecf74cbf
+  - path: src/storybook/fixtures/cost.ts
+    family: M
+    content_sha1: 640a0a3e37e67913653b191e18427ac9d575bab6
+  - path: src/storybook/fixtures/cost.ts
+    family: M
+    content_sha1: bbcb483e5c345a91d2385c4b015ffd78a539d0b8
+  - path: src/storybook/fixtures/cost.ts
+    family: M
+    content_sha1: eb972273414b038803e8c6854cc56563d10c0031
+  - path: src/storybook/fixtures/delegation-routing.ts
+    family: M
+    content_sha1: 0079a6185a55adbbd2218dfbca0c2aab8f8c1c92
+  - path: src/storybook/fixtures/delegation-routing.ts
+    family: M
+    content_sha1: 166c729f7ae407b274dda9ce2cb5325862f0bf26
+  - path: src/storybook/fixtures/delegation-routing.ts
+    family: M
+    content_sha1: 2ad7b41bd6c2a75237d71016069dd12441c4422f
+  - path: src/storybook/fixtures/delegation-routing.ts
+    family: M
+    content_sha1: 2b9710ffba0f33d73d2f20a455ec3cd15fd97b69
+  - path: src/storybook/fixtures/delegation-routing.ts
+    family: M
+    content_sha1: 5224dec8ac5026b1cbf42e50d2f10b971a4b8ae3
+  - path: src/storybook/fixtures/delegation-routing.ts
+    family: M
+    content_sha1: 6a60744d00e2bb2047ac8192e92400b55828f285
+  - path: src/storybook/fixtures/delegation-routing.ts
+    family: M
+    content_sha1: 7217e76f963e594b028163bdde319da6830e5280
+  - path: src/storybook/fixtures/delegation-routing.ts
+    family: M
+    content_sha1: 93faeaa69e1d44d4256444ae11d0bfb264b63824
+  - path: src/storybook/fixtures/delegation-routing.ts
+    family: M
+    content_sha1: 9d817882ec3dd8e403f5c909fa0f39e226366cd3
+  - path: src/storybook/fixtures/delegation-routing.ts
+    family: M
+    content_sha1: b1ba02a4f39ccc082bf9e7dd61d6fccc87826590
+  - path: src/storybook/fixtures/delegation-routing.ts
+    family: M
+    content_sha1: b52aaef250f2cf86a5449a3026e34d268c1d1a08
+  - path: src/storybook/fixtures/delegation-routing.ts
+    family: M
+    content_sha1: dfd65935b02e9000edebe0be4f4d44e33f91dd5c
+  - path: src/storybook/fixtures/delegation.ts
+    family: M
+    content_sha1: 9fc70b8c7666175b9156333739e5184d11a7a74d
+  - path: src/storybook/fixtures/live-events.ts
+    family: M
+    content_sha1: a74cff2a03b8650066241ccadf995f1187b9dfbb
+  - path: src/storybook/fixtures/mcp-tools.ts
+    family: M
+    content_sha1: 282245c3c2647e5ece1e99c2b0eea9e6ff1526ab
+  - path: src/storybook/fixtures/routing-decision.ts
+    family: M
+    content_sha1: 013c12ba8d006ca1d5683bf5c3fbc00601a73336
+  - path: src/storybook/fixtures/routing-decision.ts
+    family: M
+    content_sha1: 17ee9601fa917b3ca2f4f289c432b1840360a02c
+  - path: src/storybook/fixtures/routing-decision.ts
+    family: M
+    content_sha1: 2e638d33c8fa6139e287e8e705f1122f549df791
+  - path: src/storybook/fixtures/routing-decision.ts
+    family: M
+    content_sha1: 34033ae572ebdc16cb141c0ef0be6bc294863816
+  - path: src/storybook/fixtures/routing-decision.ts
+    family: M
+    content_sha1: 3633f0bfa2fb65f708fae6baf83426a884877e43
+  - path: src/storybook/fixtures/routing-decision.ts
+    family: M
+    content_sha1: 3c03c61dac23514ae8b6f884b9a97977fda9cc16
+  - path: src/storybook/fixtures/routing-decision.ts
+    family: M
+    content_sha1: 40c36e3bf8f14ebcd316ad5a8257642582ba9629
+  - path: src/storybook/fixtures/routing-decision.ts
+    family: M
+    content_sha1: 66544f45fca89f23f5b424d60a566f6fec7369c4
+  - path: src/storybook/fixtures/routing-decision.ts
+    family: M
+    content_sha1: 69a14ba8b56c19e052915ed8198e9ea464678ed0
+  - path: src/storybook/fixtures/routing-decision.ts
+    family: M
+    content_sha1: 974e24437ee4b93cf7b1020d84fb77d7bfee7b5d
+  - path: src/storybook/fixtures/routing-decision.ts
+    family: M
+    content_sha1: a7f501489620dc3249333147dee659e6e7fc94fa
+  - path: src/storybook/fixtures/routing-decision.ts
+    family: M
+    content_sha1: c652241dd49e314d30f968461a866f68e585e829
+  - path: src/storybook/fixtures/routing-decision.ts
+    family: M
+    content_sha1: c9a630fb3e7c7d5a5d43f8c091d59218630c7fc8
+  - path: src/storybook/fixtures/routing-decision.ts
+    family: M
+    content_sha1: d45fa591e2a0a692e2b23f7c98cb5dd3dddda997
+  - path: src/storybook/fixtures/routing-decision.ts
+    family: M
+    content_sha1: d58dd2302fb66243d85d6a60f52152a37ddb2dcc
+  - path: src/storybook/fixtures/routing.ts
+    family: M
+    content_sha1: 03e0fe1fed3d96794ab4d1dc9fb295336b7f48e8
+  - path: src/storybook/fixtures/routing.ts
+    family: M
+    content_sha1: 865ff678b17bca29a1edafa1de6db42a5a6d893f
+  - path: src/styles/card-palette.omn21970.test.tsx
+    family: M
+    content_sha1: 324f381280737b8aa3f704bb766d917863307a1a
+  - path: src/theme/design-system/charts/charts.stories.tsx
+    family: M
+    content_sha1: 07c3444056f142f347a71dcd4d625a586c73092d
+  - path: src/theme/design-system/charts/charts.stories.tsx
+    family: M
+    content_sha1: 0b6fb5b9f81f8d8b82c5e1ebae286dcdd9d0f710
+  - path: src/theme/design-system/charts/charts.stories.tsx
+    family: M
+    content_sha1: 0cbc1a87028cd090fca09efd1074a5aebca69d62
+  - path: src/theme/design-system/charts/charts.stories.tsx
+    family: M
+    content_sha1: 1016a22ad9354f4b73bd00c7e73296e1f7cb0912
+  - path: src/theme/design-system/charts/charts.stories.tsx
+    family: M
+    content_sha1: 28f9930ea0aa3c77090970e7b292e995618de492
+  - path: src/theme/design-system/charts/charts.stories.tsx
+    family: M
+    content_sha1: 5e2819608da67d83a8a7a31c487d6ee2779f906b
+  - path: src/theme/design-system/charts/charts.stories.tsx
+    family: M
+    content_sha1: 7c7dbd3a0d02c359e6c9ab20ce736205e721b367
+  - path: src/theme/design-system/charts/charts.stories.tsx
+    family: M
+    content_sha1: 8f91c2bb4472fb3c084505f66d4862d13362ac75
+  - path: src/theme/design-system/charts/charts.stories.tsx
+    family: M
+    content_sha1: 8fa39c9ec6dae6a58f7beafd86d2788cebf2fd85
+  - path: src/theme/design-system/charts/charts.stories.tsx
+    family: M
+    content_sha1: a958d34152fbaaba0ab882b4ff360b5aaac0e17a
+  - path: src/theme/design-system/charts/charts.stories.tsx
+    family: M
+    content_sha1: bb903adc0a0b51524ce82fc1c83f987d1e0e28e2
+  - path: src/theme/design-system/charts/charts.stories.tsx
+    family: M
+    content_sha1: c4932ec928bf8a84ce60f91556b815a841c18292
+  - path: src/theme/design-system/charts/charts.stories.tsx
+    family: M
+    content_sha1: f6fde1874f7d4caa50b723f60fab8fcafa3d9673
+  - path: src/theme/design-system/components/components.stories.tsx
+    family: M
+    content_sha1: 418516e76b9c25e85a97897117a1d15686977a9e
+  - path: src/theme/design-system/components/components.stories.tsx
+    family: M
+    content_sha1: 82d664b8c2c25dc389ae48641fc5f0d17bc8364c
+  - path: src/theme/design-system/components/components.stories.tsx
+    family: M
+    content_sha1: efd067993e19d68036720d18416b22a62fca4c2c
+  - path: src/theme/design-system/components/components.stories.tsx
+    family: M
+    content_sha1: f670d8a809eb7ae2fed01cfd6ead38c193380446
+  - path: tests/design-system/breakable-name.omn22168.test.tsx
+    family: M
+    content_sha1: bc9b547c4dd4731605d1ad851cd644c7f5df1362
+  - path: tests/design-system/breakable-name.omn22168.test.tsx
+    family: M
+    content_sha1: c870ff70bcca8694b8cbf41ffbe8c25e1e153626
+  - path: tests/design-system/chart-table-identity.allpages.test.tsx
+    family: M
+    content_sha1: 0c44520e9744423e906b29e1f795912c77b7a904
+  - path: tests/design-system/chart-table-identity.allpages.test.tsx
+    family: M
+    content_sha1: 5ea48a964494b4c4a52ece740d06cc83d36c38ec
+  - path: tests/design-system/chart-table-identity.allpages.test.tsx
+    family: M
+    content_sha1: 62c6b5467920aab59fd7c94c8aff066ca252fe70
+  - path: tests/design-system/chart-table-identity.allpages.test.tsx
+    family: M
+    content_sha1: 6c05a1eed21727a620c27157a7c7b60651cfb55c
+  - path: tests/design-system/chart-table-identity.allpages.test.tsx
+    family: M
+    content_sha1: 95cd5d99d97b68908bb2261c9f6a52e2077fef9b
+  - path: tests/design-system/chart-table-identity.allpages.test.tsx
+    family: M
+    content_sha1: c4e57b623fb3c271d1e60375a4167c450443574f
+  - path: tests/design-system/chart-table-identity.allpages.test.tsx
+    family: M
+    content_sha1: e6e232143329abedea0bec7678b975d454d76987
+  - path: tests/design-system/run-table.omn22168.test.tsx
+    family: M
+    content_sha1: 1d05e37fb7287ba44c511f391c91e87817d1f2f5
+  - path: tests/design-system/run-table.omn22168.test.tsx
+    family: M
+    content_sha1: 46dda5ace8b787876dd181db2cbebaf8f29fd39f
+  - path: tests/design-system/run-table.omn22168.test.tsx
+    family: M
+    content_sha1: 50461e3c44799dd5b6a997d9078fa260d99b3b3b
+  - path: tests/design-system/run-table.omn22168.test.tsx
+    family: M
+    content_sha1: 578badc05be981a7101d54c7db2beb8ba684d049
+  - path: tests/design-system/run-table.omn22168.test.tsx
+    family: M
+    content_sha1: 59929a62319b166624f0f09005afa16ca43f5e27
+  - path: tests/design-system/run-table.omn22168.test.tsx
+    family: M
+    content_sha1: 7ce93bdb6ab00d6747dd3b235cb6f72e48e8df3a
+  - path: tests/design-system/run-table.omn22168.test.tsx
+    family: M
+    content_sha1: 9b59734905a85cb4f0a5e8c692584f9ed112a2c2
+  - path: tests/design-system/run-table.omn22168.test.tsx
+    family: M
+    content_sha1: a7d4b0263c035888499175d0100c148d8efee84e
+  - path: tests/design-system/run-table.omn22168.test.tsx
+    family: M
+    content_sha1: ed4aad3833105edee0ab28f8e7dbbe3ce029025e
+  - path: tests/design-system/run-table.omn22168.test.tsx
+    family: M
+    content_sha1: f02236419da70d5f6c52ea8c9b838c88a60c2c09
+  - path: tests/design-system/run-table.omn22168.test.tsx
+    family: M
+    content_sha1: f5cf6d66d7aed6392492a9da89539f4817c818ef
+  - path: tests/e2e/delegation-live-refresh.spec.ts
+    family: M
+    content_sha1: 0e38db0a290ac949027f7588308b4a71f9f882de
+  - path: tests/e2e/delegation-live-refresh.spec.ts
+    family: M
+    content_sha1: 567716ab09cd128a569fefb28af4a86c702aea53
+  - path: tests/e2e/delegation-live-refresh.spec.ts
+    family: M
+    content_sha1: dea60214f5f1b52340bb2141d9eab805c4f4df58
+  - path: tests/e2e/delegation-token-usage.spec.ts
+    family: M
+    content_sha1: 41403cce212fe1e2e25b29cdf05bd73c52cb604b
+  - path: tests/e2e/delegation-token-usage.spec.ts
+    family: M
+    content_sha1: 6351bec0488154e5084f6a5fa01178f3226171a9
+  - path: tests/e2e/delegation-token-usage.spec.ts
+    family: M
+    content_sha1: 6f017b03d671e53a40c1d8a246c4e9aa842dbfbd
+  - path: tests/e2e/delegation-token-usage.spec.ts
+    family: M
+    content_sha1: 9f09448610e7927975b7e987546ef3b45ebe999b
+  - path: tests/e2e/delegation-token-usage.spec.ts
+    family: M
+    content_sha1: a47c8da0fb77e3489f454813bc346b0c8c4254b5
+  - path: tests/e2e/delegation-token-usage.spec.ts
+    family: M
+    content_sha1: f08ef6fc3c47384c521806c254b80d5fee4ad379
+  - path: tests/e2e/delegation-token-usage.spec.ts
+    family: M
+    content_sha1: fb7bd66c2f235a37be9e07a2b57b5fec50593d9c
+  - path: tests/e2e/design-system-dashboard-polish.omn22168.spec.ts
+    family: M
+    content_sha1: 0caa3e41420714f8a83fb7be4cd3ed4277e1fc2f
+  - path: tests/e2e/design-system-dashboard-polish.omn22168.spec.ts
+    family: M
+    content_sha1: 2ac61f3afb8c82a61aae8ece499ed8c8479f6819
+  - path: tests/e2e/design-system-dashboard-polish.omn22168.spec.ts
+    family: M
+    content_sha1: 73eda9aff4bfaa31a9f666f1348fcea15070f444
+  - path: tests/e2e/evidence-layout.omn23330.spec.ts
+    family: M
+    content_sha1: cbec010428945b35ba579e6479cb6b277ccc67f9
+  - path: tests/e2e/local-dashboard-contracts.spec.ts
+    family: M
+    content_sha1: 17fe12dec2d1e7561d0804854239a38abedfbaac
+  - path: tests/e2e/local-dashboard-contracts.spec.ts
+    family: M
+    content_sha1: 25f82811169f82587f4c16153c2bbf4f03b5b0d6
+  - path: tests/e2e/local-dashboard-contracts.spec.ts
+    family: M
+    content_sha1: 41d4c399effa99612221eafc9c7a453816a55ff8
+  - path: tests/e2e/local-dashboard-contracts.spec.ts
+    family: M
+    content_sha1: 784769cc1311496f81c5b9d41ab14ccc77dca4ac
+  - path: tests/e2e/local-dashboard-contracts.spec.ts
+    family: M
+    content_sha1: 8d88bc593ab073fdba2299d243ca1edb78f76ebb
+  - path: tests/e2e/local-dashboard-contracts.spec.ts
+    family: M
+    content_sha1: 9f09e9a7317e0f3689e47a8463df668719e89c85
+  - path: tests/e2e/local-dashboard-contracts.spec.ts
+    family: M
+    content_sha1: aec10fbddc046aa85c41ef24dc8049557944328a
+  - path: tests/e2e/local-dashboard-contracts.spec.ts
+    family: M
+    content_sha1: b95ed0e1a5357dc7c38c86f9aae742c7a22abdb3
+  - path: tests/e2e/local-dashboard-contracts.spec.ts
+    family: M
+    content_sha1: cef9bbaa9187753b9c87957aa0646fc1ba3f5686
+  - path: tests/e2e/local-dashboard-contracts.spec.ts
+    family: M
+    content_sha1: d1f2284ce22d779e6f31ceb98a81ec317b5fb979
+  - path: tests/e2e/local-dashboard-contracts.spec.ts
+    family: M
+    content_sha1: f3d952c590c250798268461313cd083675970f0f
+  - path: tests/e2e/local-dashboard-omn20009.spec.ts
+    family: M
+    content_sha1: 7fb44a579681e6d75f6bb6ba005cb13a48475c73
+  - path: tests/e2e/local-dashboard-omn20009.spec.ts
+    family: M
+    content_sha1: ab6ebc959d457add09343882b0fcb4a8e6825dc3
+  - path: tests/e2e/local-dashboard-omn20009.spec.ts
+    family: M
+    content_sha1: af050cdfc17a7a011c48eff9895df7f4075a5cb9
+  - path: tests/e2e/local-dashboard-omn20009.spec.ts
+    family: M
+    content_sha1: c8bacb6e038819c5f6e83ee5b8501556288856e9
+  - path: tests/e2e/local-dashboard-omn20009.spec.ts
+    family: M
+    content_sha1: e20954ccab6318392704251cfff69e42dfce77c4
+  - path: tests/e2e/local-dashboard-omn20226.spec.ts
+    family: M
+    content_sha1: 7c71586d483f95309c68a9fc34edd22c8c742b8f
+  - path: tests/e2e/local-dashboard-omn20759.spec.ts
+    family: M
+    content_sha1: be4b8d0d6e91d5235ebc3b8e305a18c18bca53bf
+  - path: tests/e2e/local-dashboard-omn21015-tier-models.spec.ts
+    family: M
+    content_sha1: 00b5c26b6a4c78cef2f871dec8b6acb22dc5300a
+  - path: tests/e2e/local-dashboard-omn21015-tier-models.spec.ts
+    family: M
+    content_sha1: 2fb41e95ff3acc0bccfc52972aedaeb961091a5d
+  - path: tests/e2e/local-dashboard-omn21015-tier-models.spec.ts
+    family: M
+    content_sha1: 4ee3d5d8bbc36f4d8dae4aa2222846df391d0149
+  - path: tests/e2e/local-dashboard-omn21015-tier-models.spec.ts
+    family: M
+    content_sha1: 82d51d31114ce9d617f403ce6fb6569217fa098d
+  - path: tests/e2e/local-dashboard-omn21015-tier-models.spec.ts
+    family: M
+    content_sha1: a10c74b342c74a53584a7726655b11ed46cd397a
+  - path: tests/e2e/local-dashboard-omn21015-tier-models.spec.ts
+    family: M
+    content_sha1: acf78ad7935617f5bbc18a3296f939cb6b3085a3
+  - path: tests/e2e/local-dashboard-omn21015-tier-models.spec.ts
+    family: M
+    content_sha1: de3f123df4e334b74b800dad77c791c645191bfd
+  - path: tests/e2e/local-dashboard-omn21015.spec.ts
+    family: M
+    content_sha1: 2fd20bd1354758bf9a3257b3eebbecc7bdbe3396
+  - path: tests/e2e/local-dashboard-omn21015.spec.ts
+    family: M
+    content_sha1: 5d0a6ed6f28312efb53d5413922ce92845d00dee
+  - path: tests/e2e/local-dashboard-omn21015.spec.ts
+    family: M
+    content_sha1: 8815b4262ae4a198d95d58c637f0ddb6b8746682
+  - path: tests/e2e/local-dashboard-omn21015.spec.ts
+    family: M
+    content_sha1: 8eb6e0d1f7b0689b3cfa08935c262baaf35c8149
+  - path: tests/e2e/local-dashboard-omn21015.spec.ts
+    family: M
+    content_sha1: 8edf9590175dabbb639a04f28478426819e8b3bd
+  - path: tests/e2e/local-dashboard-omn21015.spec.ts
+    family: M
+    content_sha1: a2ff1b61a3a0d85285942456d666daabe6dabd4a
+  - path: tests/e2e/local-dashboard-omn21015.spec.ts
+    family: M
+    content_sha1: ab2dacc0d9c24391792f1cec85055f5dcf0dff6c
+  - path: tests/e2e/local-dashboard-omn21015.spec.ts
+    family: M
+    content_sha1: b582b63a01f37a5174ade8ec21319273b9587e81
+  - path: tests/e2e/local-dashboard-omn21015.spec.ts
+    family: M
+    content_sha1: bb3e94e6377fae360829c3634adafa43764bfd36
+  - path: tests/e2e/local-dashboard-omn21015.spec.ts
+    family: M
+    content_sha1: bddcbf523844dee24de61aa6154cb88c5ece1a71
+  - path: tests/e2e/local-dashboard-omn21015.spec.ts
+    family: M
+    content_sha1: cb22ff5ac701f2e8a2cd99aa94f17e0a035f41b8
+  - path: tests/e2e/local-dashboard-omn21015.spec.ts
+    family: M
+    content_sha1: cdf000473aa497536dfa4b01e1234fdc23c9a5fa
+  - path: tests/e2e/local-dashboard-omn21015.spec.ts
+    family: M
+    content_sha1: d5eb15260813c618f0a9d8b6da838db4f7d445de
+  - path: tests/e2e/local-dashboard-omn21015.spec.ts
+    family: M
+    content_sha1: d80c6c9e5a71f29295c12c3a82476de670a08b88
+  - path: tests/e2e/local-dashboard-omn21015.spec.ts
+    family: M
+    content_sha1: f41c983a9da52b1d764e149970314bcbb652a850
+  - path: tests/e2e/local-dashboard-omn21166-one-number.spec.ts
+    family: M
+    content_sha1: 4340ae1c1d34947f65f125caefe88e0f4971ce0b
+  - path: tests/e2e/local-dashboard-omn21166-one-number.spec.ts
+    family: M
+    content_sha1: 58266510e7755e185042a6d5349fcb8d6291bd14
+  - path: tests/e2e/local-dashboard-omn21166-one-number.spec.ts
+    family: M
+    content_sha1: 682cefcd7db0a90f82b0637ca42212d49d7c7041
+  - path: tests/e2e/local-dashboard-omn21166-one-number.spec.ts
+    family: M
+    content_sha1: 7eb8a7c305028e9b9904a89a1b744b5224df6a33
+  - path: tests/e2e/local-dashboard-omn21166-one-number.spec.ts
+    family: M
+    content_sha1: e782abb045d56c5b10bcb228a142d2891dca3ae7
+  - path: tests/e2e/local-dashboard-omn21166-overview-edges.spec.ts
+    family: M
+    content_sha1: 00de4a2f0484b274d806504637f5392459cc6d7f
+  - path: tests/e2e/local-dashboard-omn21166-overview-edges.spec.ts
+    family: M
+    content_sha1: 14c17714cdc2ce85b46473638b0fdcee8188fee5
+  - path: tests/e2e/local-dashboard-omn21166-overview-edges.spec.ts
+    family: M
+    content_sha1: f0e657ff1f5ff38838fa2fbebce02bf2890dff63
+  - path: tests/e2e/local-dashboard-omn21166-overview-expand.spec.ts
+    family: M
+    content_sha1: 6beca96089ce335d34bec9dbfbb7e125deb02c6e
+  - path: tests/e2e/local-dashboard-omn21166-overview-links.spec.ts
+    family: M
+    content_sha1: 152930a7f5e101369f89f76c4bee6b6f2c18fe6d
+  - path: tests/e2e/local-dashboard-omn21166-overview-links.spec.ts
+    family: M
+    content_sha1: 49875be5a4ad6ab7bb143d62ca8a6244632a12bf
+  - path: tests/e2e/local-dashboard-omn21166-overview-links.spec.ts
+    family: M
+    content_sha1: bef346bc0f0904500cd3210e2700f71588bd74e3
+  - path: tests/e2e/local-dashboard-omn21166-overview-links.spec.ts
+    family: M
+    content_sha1: c1aa2fd58972cb73b7e4e5adf394d133c7259b18
+  - path: tests/e2e/local-dashboard-omn21166-overview-links.spec.ts
+    family: M
+    content_sha1: c1ea861efb2b59d5d8ca2e9c8d1162f0865b7110
+  - path: tests/e2e/local-dashboard-omn21166-overview-links.spec.ts
+    family: M
+    content_sha1: ffee322ace6c23487b459f5aed752a2ccbd9d3d6
+  - path: tests/e2e/local-dashboard-omn21166-ranked-many.spec.ts
+    family: M
+    content_sha1: 3d72f3adfb0a8ed5477fe6e53b2221171ea05044
+  - path: tests/e2e/local-dashboard-omn21166-ranked-many.spec.ts
+    family: M
+    content_sha1: 6544a767f79642f4dbb4fd7548b54d8706a5f2dd
+  - path: tests/e2e/settings-tables.omn23330.spec.ts
+    family: M
+    content_sha1: 77f213c292c73f3158d5dc4ffd67dc21c61f67f2
+  - path: tests/fixtures/omn26623/quality-weekly.recorded.json
+    family: M
+    content_sha1: b43c2d99b727d4bb9a406547358fba71c2131dc0
+  - path: tests/fixtures/omn26623/quality-weekly.recorded.json
+    family: M
+    content_sha1: b43c2d99b727d4bb9a406547358fba71c2131dc0
+  - path: tests/fixtures/omn26623/quality-weekly.recorded.json
+    family: M
+    content_sha1: b43c2d99b727d4bb9a406547358fba71c2131dc0
+  - path: tests/fixtures/omn26623/quality-weekly.recorded.json
+    family: M
+    content_sha1: b43c2d99b727d4bb9a406547358fba71c2131dc0
+  - path: tests/fixtures/omn26623/quality-weekly.recorded.json
+    family: M
+    content_sha1: b43c2d99b727d4bb9a406547358fba71c2131dc0
+  - path: tests/fixtures/omn26623/quality-weekly.recorded.json
+    family: M
+    content_sha1: b43c2d99b727d4bb9a406547358fba71c2131dc0
+  - path: tests/fixtures/omn26623/quality-weekly.recorded.json
+    family: M
+    content_sha1: b43c2d99b727d4bb9a406547358fba71c2131dc0
+  - path: tests/fixtures/omn26623/quality-weekly.recorded.json
+    family: M
+    content_sha1: b43c2d99b727d4bb9a406547358fba71c2131dc0
+  - path: tests/fixtures/omn26623/quality-weekly.recorded.json
+    family: M
+    content_sha1: b43c2d99b727d4bb9a406547358fba71c2131dc0
+  - path: tests/fixtures/omn26623/quality-weekly.recorded.json
+    family: M
+    content_sha1: b43c2d99b727d4bb9a406547358fba71c2131dc0
+  - path: tests/fixtures/omn26623/quality-weekly.recorded.json
+    family: M
+    content_sha1: b43c2d99b727d4bb9a406547358fba71c2131dc0
+  - path: tests/fixtures/omn26623/quality-weekly.recorded.json
+    family: M
+    content_sha1: b43c2d99b727d4bb9a406547358fba71c2131dc0
+  - path: tests/fixtures/omn26623/quality-weekly.recorded.json
+    family: M
+    content_sha1: b43c2d99b727d4bb9a406547358fba71c2131dc0
+  - path: tests/fixtures/omn26623/quality-weekly.recorded.json
+    family: M
+    content_sha1: b43c2d99b727d4bb9a406547358fba71c2131dc0
+  - path: tests/fixtures/omn26623/quality-weekly.recorded.json
+    family: M
+    content_sha1: b43c2d99b727d4bb9a406547358fba71c2131dc0
+  - path: tests/fixtures/omn26623/quality-weekly.recorded.json
+    family: M
+    content_sha1: b43c2d99b727d4bb9a406547358fba71c2131dc0
+  - path: tests/lib/tier-colors.omn21970.test.ts
+    family: M
+    content_sha1: 11fba529e1817afeaca318de5a9088837e96cd5e
+  - path: tests/lib/tier-colors.omn21970.test.ts
+    family: M
+    content_sha1: 14ed29966246341485b191fbee3f9825e85bf952
+  - path: tests/lib/tier-colors.omn21970.test.ts
+    family: M
+    content_sha1: 4c5b6616cddb9ad1f614df4a92c4bd073c1e9a41
+  - path: tests/lib/tier-colors.omn21970.test.ts
+    family: M
+    content_sha1: 6222891b33d46500cb875352647b93ab62d649e1
+  - path: tests/lib/tier-colors.omn21970.test.ts
+    family: M
+    content_sha1: 84b73b31da2383fae1a929e6a40e60ca6022c35a
+  - path: tests/lib/tier-colors.omn21970.test.ts
+    family: M
+    content_sha1: ac9f76b6d3fc4f526d7865ea2fba75fb23dfa11c
+  - path: tests/lib/tier-colors.omn21970.test.ts
+    family: M
+    content_sha1: d188c921ef0833ad2b6190e5f73ceb8cdb527eac
+  - path: tests/lib/tier-colors.omn21970.test.ts
+    family: M
+    content_sha1: fd1fc619ff6473caf26eef6492beaaf24648f8a7
+  - path: tests/pages/LocalDashboardPage.omn19998.load-more.test.tsx
+    family: M
+    content_sha1: 9edebd2dd68bc2d6dce76958d5287ce902aed84a
+  - path: tests/pages/LocalDashboardPage.omn19998.page-bound.test.tsx
+    family: M
+    content_sha1: 9edebd2dd68bc2d6dce76958d5287ce902aed84a
+  - path: tests/pages/LocalDashboardPage.omn19998.poll.test.tsx
+    family: M
+    content_sha1: 9edebd2dd68bc2d6dce76958d5287ce902aed84a
+  - path: tests/pages/LocalDashboardPage.omn19998.review.test.tsx
+    family: M
+    content_sha1: 9edebd2dd68bc2d6dce76958d5287ce902aed84a
+  - path: tests/pages/LocalDashboardPage.omn21015.run-saving.test.tsx
+    family: M
+    content_sha1: 0468838bf77563268e61705213ab15c09d72b4cc
+  - path: tests/pages/LocalDashboardPage.omn21015.run-saving.test.tsx
+    family: M
+    content_sha1: 09e6078d5a8ef6d64729066b33c59d6617a9250d
+  - path: tests/pages/LocalDashboardPage.omn21015.run-saving.test.tsx
+    family: M
+    content_sha1: 15ea2e039108db08914c06f2cf26cdbd9f5ef4d6
+  - path: tests/pages/LocalDashboardPage.omn21015.run-saving.test.tsx
+    family: M
+    content_sha1: 27bb5c728fa405d2657b74a65783e33e7a55a558
+  - path: tests/pages/LocalDashboardPage.omn21015.run-saving.test.tsx
+    family: M
+    content_sha1: 4b75f2592af6fcc28ebc0fb632439db02a60eaf7
+  - path: tests/pages/LocalDashboardPage.omn21015.run-saving.test.tsx
+    family: M
+    content_sha1: 4e3816149f1e87e4cc97b9e5ec76703d53294ebb
+  - path: tests/pages/LocalDashboardPage.omn21015.run-saving.test.tsx
+    family: M
+    content_sha1: 54020f2b16bf85042774cabfd88802780c7daff6
+  - path: tests/pages/LocalDashboardPage.omn21015.run-saving.test.tsx
+    family: M
+    content_sha1: 59a11abe89ce1863984f288961371b4a041f3625
+  - path: tests/pages/LocalDashboardPage.omn21015.run-saving.test.tsx
+    family: M
+    content_sha1: 5e19fca5e32ebe3760b3b11a4e85ce477bb0498b
+  - path: tests/pages/LocalDashboardPage.omn21015.run-saving.test.tsx
+    family: M
+    content_sha1: 6e2bced6d51f1b102ba7eadf095e38eadeff6792
+  - path: tests/pages/LocalDashboardPage.omn21015.run-saving.test.tsx
+    family: M
+    content_sha1: cd6e1c7a4f2ff1233f2c165c2b86bb72728773de
+  - path: tests/pages/LocalDashboardPage.omn21015.token-directions.test.tsx
+    family: M
+    content_sha1: b8b09cf72ed19429a70d48363dcd2c65b7c26b13
+  - path: tests/pages/LocalDashboardPage.omn21305.refusal.test.tsx
+    family: M
+    content_sha1: 9edebd2dd68bc2d6dce76958d5287ce902aed84a
+  - path: tests/pages/LocalDashboardPage.omn21305.refusal.test.tsx
+    family: M
+    content_sha1: b3b0728428ba08cd254ec3c162c075397d2b3f7a
+  - path: tests/pages/LocalDashboardPage.omn21970.runs-axis.test.tsx
+    family: M
+    content_sha1: 04777e13004880e0f2ae64967499b6a85f57f72d
+  - path: tests/pages/LocalDashboardPage.omn21970.runs-axis.test.tsx
+    family: M
+    content_sha1: 9f40d7d29cca82b1121144bed3bbe2e9b53d0da3
+  - path: tests/pages/LocalDashboardPage.omn21970.runs-axis.test.tsx
+    family: M
+    content_sha1: d3655af2ab9afb897ef2fb0769e63ad3f36a433d
+  - path: tests/pages/LocalDashboardPage.omn26665.ac6-mechanisms.test.tsx
+    family: M
+    content_sha1: cdb48a2395d5c7879909b3e78233c001caf005bd
+  - path: tests/pages/LocalDashboardPage.omn26665.deadlines.test.tsx
+    family: M
+    content_sha1: 04777e13004880e0f2ae64967499b6a85f57f72d
+  - path: tests/pages/LocalDashboardPage.omn26665.deadlines.test.tsx
+    family: M
+    content_sha1: 2380b401428c8e211352fb9a3eb92ce917c50042
+  - path: tests/pages/LocalDashboardPage.omn26665.reconnecting.test.tsx
+    family: M
+    content_sha1: 04777e13004880e0f2ae64967499b6a85f57f72d
+  - path: tests/pages/LocalDashboardPage.omn27629.fixtures.test.tsx
+    family: M
+    content_sha1: 033787e3639c1f0b59c748d0c029e496f5b49234
+  - path: tests/pages/local/big-token-numbers.omn22168.test.tsx
+    family: M
+    content_sha1: 9aa78a84d6f5c801a65763f73888bf772d8c4f37
+  - path: tests/pages/local/big-token-numbers.omn22168.test.tsx
+    family: M
+    content_sha1: 9e1de823d76912378635bb073eca06b7cbef58ae
+  - path: tests/pages/local/caption-colours.allpages.test.tsx
+    family: M
+    content_sha1: 1e2c2bffb6a333938e5f1b96ef2a2edca63f362b
+  - path: tests/pages/local/caption-colours.allpages.test.tsx
+    family: M
+    content_sha1: 293d38aa50328cd02332b844c4978a63cd8a04af
+  - path: tests/pages/local/caption-colours.allpages.test.tsx
+    family: M
+    content_sha1: 473fa68b92bba12f3e970c572696dfe4a35e7463
+  - path: tests/pages/local/caption-colours.allpages.test.tsx
+    family: M
+    content_sha1: 543d22223cbd64f113785b0bd50c0ba85edbdec2
+  - path: tests/pages/local/caption-colours.allpages.test.tsx
+    family: M
+    content_sha1: a56f69df7da345a83694841134b3cdcab5eef715
+  - path: tests/pages/local/card-basis.omn21166.test.tsx
+    family: M
+    content_sha1: 1048a71f2ce825926090a35fff5f61817d60df64
+  - path: tests/pages/local/card-basis.omn21166.test.tsx
+    family: M
+    content_sha1: 467c599af4fa7af5a0982946f1227266eff94fe9
+  - path: tests/pages/local/card-basis.omn21166.test.tsx
+    family: M
+    content_sha1: c432872e13132eae6f8abb968b58286fcb86775a
+  - path: tests/pages/local/card-basis.omn21166.test.tsx
+    family: M
+    content_sha1: c8b8b80f36181427f3b8007762a3520933d6120f
+  - path: tests/pages/local/card-basis.omn21166.test.tsx
+    family: M
+    content_sha1: e9a04fad8bec87d9481861e8b3c57254e26b900f
+  - path: tests/pages/local/chart-values.allpages.test.tsx
+    family: M
+    content_sha1: 29d7cec482842c81adee858628147238d847f1b4
+  - path: tests/pages/local/chart-values.allpages.test.tsx
+    family: M
+    content_sha1: 6f1c303820f1ea6c7ade625cfeacd32cf74e5193
+  - path: tests/pages/local/chart-values.allpages.test.tsx
+    family: M
+    content_sha1: 867acf88bfea00787178f55c175719ee108d5b30
+  - path: tests/pages/local/credentials-one-table.omn21166.test.tsx
+    family: M
+    content_sha1: 2d981a9a816193d4be8ae7a853e8f6eedb0c9ce8
+  - path: tests/pages/local/credentials-one-table.omn21166.test.tsx
+    family: M
+    content_sha1: 921cd6057d5e05f42014193128e0b6dad8de2ba9
+  - path: tests/pages/local/headline-hover.omn21166.test.tsx
+    family: M
+    content_sha1: 1c62e6edc78961381e86e5d2620b21256bb0f090
+  - path: tests/pages/local/headline-hover.omn21166.test.tsx
+    family: M
+    content_sha1: 2aa3f1f75b558b4d9a71478ec51051876381275e
+  - path: tests/pages/local/headline-hover.omn21166.test.tsx
+    family: M
+    content_sha1: 62607d0230fb52049dba33244ed5caf20452a43c
+  - path: tests/pages/local/headline-hover.omn21166.test.tsx
+    family: M
+    content_sha1: 679f8acad12cc39697e582d9d74df448de37a6e2
+  - path: tests/pages/local/headline-hover.omn21166.test.tsx
+    family: M
+    content_sha1: 69ef402a1fb37b37becfa4bc329dbadd181f9745
+  - path: tests/pages/local/headline-hover.omn21166.test.tsx
+    family: M
+    content_sha1: 8a56fcfbf2c41bef964fffa43aab2d6ac21ca0b1
+  - path: tests/pages/local/insight-windows.omn21166.test.tsx
+    family: M
+    content_sha1: 135cc1d772b08a43fbcc0ddb9665e8a98b5ac699
+  - path: tests/pages/local/insight-windows.omn21166.test.tsx
+    family: M
+    content_sha1: d8bb8d8b7933daf52d38c30a5853703f6329dba8
+  - path: tests/pages/local/kpi-strip.omn21166.test.tsx
+    family: M
+    content_sha1: 47df45489ff2964c8904276cfcbb122de96246c2
+  - path: tests/pages/local/kpi-strip.omn21166.test.tsx
+    family: M
+    content_sha1: 63610ad9efc7b625d6717fdaef18385832fd17fd
+  - path: tests/pages/local/model-keys.omn20816.test.tsx
+    family: M
+    content_sha1: 03cabfe2d4654ebcb78bf0fffacdc2201439d906
+  - path: tests/pages/local/model-keys.omn20816.test.tsx
+    family: M
+    content_sha1: 3e1721283454f52f04222c3c6791bfadf5d8f5dd
+  - path: tests/pages/local/model-keys.omn20816.test.tsx
+    family: M
+    content_sha1: 9323424ba0d75086ae086de91668d8b33e7b369b
+  - path: tests/pages/local/model-keys.omn20816.test.tsx
+    family: M
+    content_sha1: 9ee1608d75ccd5ebc0f8a804d88193a8acc8dc67
+  - path: tests/pages/local/one-number.allpages.test.tsx
+    family: M
+    content_sha1: 1b999da659153ad7b855c5a1e41379df8a788133
+  - path: tests/pages/local/one-number.allpages.test.tsx
+    family: M
+    content_sha1: c911cdf09cda9a433f503e01f313f77d1001f17b
+  - path: tests/pages/local/run-detail-dialog.allpages.test.tsx
+    family: M
+    content_sha1: 572123d07e6b4a5cc84cbbe3def4595fceb310f6
+  - path: tests/pages/local/run-detail-dialog.allpages.test.tsx
+    family: M
+    content_sha1: 85648ef059f3fefc4a5ed78682b42b37bc00b420
+  - path: tests/pages/local/run-detail-dialog.allpages.test.tsx
+    family: M
+    content_sha1: 8a5e1e49ace8e53768bc899f5c9e8bed561a8fa3
+  - path: tests/pages/local/run-detail-dialog.allpages.test.tsx
+    family: M
+    content_sha1: d0dfe5f6aa3b5d8910562cb11f86659938785f47
+  - path: tests/pages/local/settings-price-and-status.omn24616.test.tsx
+    family: M
+    content_sha1: 0862a4afb0094545d70185534e2b178a5ef57c3d
+  - path: tests/pages/local/settings-price-and-status.omn24616.test.tsx
+    family: M
+    content_sha1: 2dd0e82d1f3258b602abd3b1cdd1d7179ccdcab5
+  - path: tests/pages/local/settings-providers-notice.allpages.test.tsx
+    family: M
+    content_sha1: 9f2d3960fbd458406fb4504305dccf8248551004
+  - path: tests/pages/local/settings-providers.omn21970.test.tsx
+    family: M
+    content_sha1: 0a26cd49c7163c9d9a8c01ff2cfd1546cd75edfc
+  - path: tests/pages/local/settings-providers.omn21970.test.tsx
+    family: M
+    content_sha1: b5f1fed5eeb041333d6be2dbe805002fffdfd04c
+  - path: tests/pages/local/settings-providers.omn21970.test.tsx
+    family: M
+    content_sha1: f2ef663b90f57dd5fbf035dfcbe9206c61b7ca5b
+  - path: tests/pages/local/settings-sections.omn21970.test.tsx
+    family: M
+    content_sha1: 1331d5b253cff3bf1277baa852dccba316b67803
+  - path: tests/pages/local/settings-sections.omn21970.test.tsx
+    family: M
+    content_sha1: 55c1d83df03d81fb1f5f3a0c5614b382415a32af
+  - path: tests/pages/local/spend-not-measured.omn27629.test.tsx
+    family: M
+    content_sha1: 3aa358bb8b9c1b1296384ef357adbf1e918b5d9b
+  - path: tests/pages/local/usage-insights.omn21166.test.tsx
+    family: M
+    content_sha1: 56bdf7086152a099f3f3490b6cfff0966ef8bf72
+  - path: tests/pages/local/usage-insights.omn21166.test.tsx
+    family: M
+    content_sha1: a8df31dc696c34f0f5c65ca5f5d5c21d540960c8
+  - path: tests/pages/local/workflow-steps.omn21166.test.tsx
+    family: M
+    content_sha1: 225a6d9caf554827335cd67c926919a6f6021cfc
+  - path: tests/pages/local/workflow-steps.omn21166.test.tsx
+    family: M
+    content_sha1: 569bafb34e9383a287ef40c1b2401de26ea7314f
+  - path: tests/pages/local/workflow-steps.omn21166.test.tsx
+    family: M
+    content_sha1: 569bafb34e9383a287ef40c1b2401de26ea7314f
+  - path: tests/pages/local/workflow-steps.omn21166.test.tsx
+    family: M
+    content_sha1: 697b01f8e8dea094c2967bbdd71808a95fba1bf2
+  - path: tests/pages/local/workflow-steps.omn21166.test.tsx
+    family: M
+    content_sha1: 75ee22cfbfe2b947b61c82180bbb19ac570fdc7b
+  - path: tests/pages/local/workflow-steps.omn21166.test.tsx
+    family: M
+    content_sha1: 8d725b4db000b0d7ce47ed4adfe2d28624699bea
+  - path: tests/pages/overview-additions.omn22168.test.tsx
+    family: M
+    content_sha1: 05d9992bc692428e75b5fef7dd6dcf1be172664c
+  - path: tests/pages/overview-additions.omn22168.test.tsx
+    family: M
+    content_sha1: 2b0dab0b915bbc33c52726e4944f40494ae8b2cb
+  - path: tests/pages/overview-additions.omn22168.test.tsx
+    family: M
+    content_sha1: 7c56275ed2cc8be9699a558ceddaa1e71e5215ab
+  - path: tests/server/cloud-models.omn27474.test.ts
+    family: E-LAN
+    content_sha1: ce8f548afbd40b55d835c8d2d5e6b5014a36815b
+  - path: tests/services/served-responses.omn24616.test.ts
+    family: M
+    content_sha1: c9173c5471c6f5c3fe0b4be9f1007249c4135a07
   - path: tests/vite-middleware/env-guard.test.ts
     family: E-LAN
     content_sha1: a13b6b5d1a493cc72e729ceb07dd430dc969a875
   - path: tests/vite-middleware/env-guard.test.ts
     family: E-LAN
     content_sha1: c5d617d13f84e0f62f61e05ec946694ab7ef3a05
+  - path: tests/vite-middleware/proxy-config.test.ts
+    family: E-LAN
+    content_sha1: cb77e284775a0855589678a14d9a36a5a710ccb7

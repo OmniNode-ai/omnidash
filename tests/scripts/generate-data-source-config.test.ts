@@ -57,3 +57,45 @@ describe('OMN-26056 refresh section of the data-source contract', () => {
     expect(() => parseContract(overlay, parseContract(BASE_CONTRACT))).toThrow(/refresh\./);
   });
 });
+
+// OMN-28030: the read deadlines are declared config. contract.yaml's timeouts section owns the defaults (they were
+// literals in five source files) and a deployment overlay may name another. Each failure mode has a test:
+//   T1  the base contract's deadlines drifting from the values the pages shipped with;
+//   T2  an overlay's timeouts section being ignored, so a slow lab cannot widen a read through config;
+//   T3  an overlay that names one deadline clobbering the others, or the data-source and refresh values;
+//   T4  a deadline that is not a whole number of milliseconds in 100..3600000 being accepted silently.
+describe('OMN-28030 timeouts section of the data-source contract', () => {
+  it('T1: the base contract carries the deadlines the pages shipped with', () => {
+    const d = parseContract(BASE_CONTRACT);
+    expect(d.fetchTimeoutMs).toBe(20_000);
+    expect(d.localReadTimeoutMs).toBe(5_000);
+    expect(d.spendReadTimeoutMs).toBe(10_000);
+    expect(d.workFiguresReadTimeoutMs).toBe(2_000);
+    expect(d.generateRequestTimeoutMs).toBe(610_000);
+  });
+
+  it('T2: an overlay names one deadline and the rest stay at the base', () => {
+    const base = parseContract(BASE_CONTRACT);
+    const d = parseContract('timeouts:\n  spend_read_timeout_ms: "30000"\n', base);
+    expect(d.spendReadTimeoutMs).toBe(30_000);
+    expect(d.localReadTimeoutMs).toBe(base.localReadTimeoutMs);
+    expect(d.fetchTimeoutMs).toBe(base.fetchTimeoutMs);
+  });
+
+  it('T3: an overlay with only a timeouts section leaves the refresh and data-source values alone', () => {
+    const base = parseContract(BASE_CONTRACT);
+    const d = parseContract('timeouts:\n  fetch_timeout_ms: "45000"\n', base);
+    expect(d.fetchTimeoutMs).toBe(45_000);
+    expect(d.refreshIntervalSeconds).toBe(base.refreshIntervalSeconds);
+    expect(d.mode).toBe(base.mode);
+  });
+
+  it.each([
+    ['deadline under 100 ms', 'timeouts:\n  fetch_timeout_ms: "99"\n'],
+    ['deadline over an hour', 'timeouts:\n  local_read_timeout_ms: "3600001"\n'],
+    ['deadline that is not a number', 'timeouts:\n  spend_read_timeout_ms: "slow"\n'],
+    ['deadline that is not a whole number', 'timeouts:\n  generate_request_timeout_ms: "2.5"\n'],
+  ])('T4: %s is refused', (_name, overlay) => {
+    expect(() => parseContract(overlay, parseContract(BASE_CONTRACT))).toThrow(/timeouts\./);
+  });
+});

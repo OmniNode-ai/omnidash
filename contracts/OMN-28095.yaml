@@ -1,0 +1,71 @@
+# SPDX-FileCopyrightText: 2026 OmniNode.ai Inc.
+# SPDX-License-Identifier: MIT
+schema_version: "1.0.0"
+ticket_id: "OMN-28095"
+title: "omnidash adopts the hard-coded parameter ratchet and reads its six read deadlines from contract defaults"
+summary: >-
+  omnidash ran the hard-coded model config check at omnibase_core f873d2c, from before the operational-literal families O
+  (timeouts, retries, sleeps) and B (budgets and limits) existed, and its standalone workflow was not a required context.
+  The hook rev and the ci.yml job model-config-guard now name one core revision that carries them, CI Summary needs the
+  job and its negative control, the baseline holds the findings at that revision and only shrinks, and the six read
+  deadlines are read from contract.yaml's timeouts section through the generated defaults.
+is_seam_ticket: false
+interface_change: false
+interfaces_touched: []
+requirements:
+  - id: "req-omn28095-parameter-ratchet"
+    statement: "A new hard-coded operational literal in omnidash fails the whole-tree check, and the committed baseline passes it."
+    acceptance:
+      - id: "AC1"
+        statement: >-
+          AC1: the pre-commit hook and the ci.yml job model-config-guard run one omnibase_core commit that carries families
+          O and B over a baseline that holds the adoption findings, and CI Summary needs the job -- falsifier: python3 -m
+          pytest tests/ci/test_hardcoded_param_ratchet_omn28030.py -q --noconftest -c /dev/null fails when the pin, the
+          job or the CI Summary need is removed
+      - id: "AC2"
+        statement: >-
+          AC2: a planted literal timeout is refused and a read of the contract default is accepted, as a negative control
+          job that runs on every event and that CI Summary needs -- falsifier: python3 -m pytest
+          tests/ci/test_hardcoded_param_ratchet_omn28030.py -q --noconftest -c /dev/null -k negative_control fails when
+          the step is removed
+      - id: "AC3"
+        statement: >-
+          AC3: the six read deadlines are read from the timeouts section of contract.yaml through the generated defaults,
+          with no literal in source, and the baseline holds fewer family O entries than at adoption -- falsifier: npx
+          vitest run tests/scripts/generate-data-source-config.test.ts fails when a deadline is changed in the contract
+          without the generated file
+      - id: "AC4"
+        statement: >-
+          AC4: integrated: on the merged dev branch the CI run of the merge commit ends success on the job
+          model-config-guard and on CI Summary -- falsifier: onex scm pr-checks OmniNode-ai/omnidash on the merged head
+          shows model-config-guard and CI Summary success
+evidence_requirements: []
+emergency_bypass:
+  enabled: false
+  justification: ""
+  follow_up_ticket_id: ""
+dod_evidence:
+  - id: "dod-omn28095-ac1-ac2-ratchet-wired"
+    description: "AC1 and AC2: the hook and the job run one core commit, CI Summary needs the guard and its negative control, and the control plants a literal timeout."
+    source: "manual"
+    binds_ac: ["AC1", "AC2"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "python3 -m pytest tests/ci/test_hardcoded_param_ratchet_omn28030.py -q --noconftest -p no:cacheprovider -c /dev/null"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn28095-ac3-deadlines-from-contract"
+    description: "AC3: the contract timeouts section is generated into the defaults the six read sites use."
+    source: "manual"
+    binds_ac: ["AC3"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "bash -c 'npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/scripts/generate-data-source-config.test.ts'"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn28095-ac4-summary-reads-the-guard"
+    description: "AC4: at the head, CI Summary reads the result of the model-config-guard job (the same grep exits 1 on the merge base, which has no such job); the run of the merge commit is read back through onex scm pr-checks after the merge."
+    source: "manual"
+    binds_ac: ["AC4"]
+    checks:
+      - check_type: "command"
+        check_value: "bash -c 'git show HEAD:.github/workflows/ci.yml | grep -F needs.model-config-guard.result'"
+        cwd: "${OMNI_HOME}/omnidash"

@@ -25,9 +25,17 @@ repos:
       - id: check-json
 
   # OMN-19183 plan task A3.x: shrink-only baseline config/hardcoded_model_config_baseline.yaml;
-  # no inline suppression marker; pin must equal core_ref in .github/workflows/hardcoded-model-config.yml.
+  # no inline suppression marker; pin must equal core_ref of the model-config-guard job in
+  # .github/workflows/ci.yml (tests/ci/test_hardcoded_param_ratchet_omn28030.py).
+  # OMN-28030: the rev is the omnibase_core dev tag dev-20261221092308-c0b38edbe005, which carries the
+  # operational-parameter families (O: timeouts, retries, sleeps, chunk sizes; B: budget, limit and cap
+  # constants; G: first-party URLs; OMN-21537). The findings it reports here are in the baseline, which
+  # only shrinks. Only a contract default (contract.yaml, overridden by contract.local.yaml) may hold a
+  # limit, timeout, retry, interval, batch size, threshold, URL, host, port or model name.
+  # The TypeScript rules of the check read only the forms core knew at this tag; the next core bump
+  # re-baselines once for the TypeScript default-parameter and `??` fallback rules (omnibase_core#2457).
   - repo: https://github.com/OmniNode-ai/omnibase_core
-    rev: f873d2c30201c05d4be020fa0b281b5edbfb8307  # v0.47.24
+    rev: c0b38edbe005433ded0e31522e18d9cb3d87f278  # dev-20261221092308-c0b38edbe005
     hooks:
       - id: check-hardcoded-model-config-compute
 

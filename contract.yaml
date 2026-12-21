@@ -82,6 +82,30 @@ refresh:
   interval_seconds: "120"
   decisions_page_limit: "100"
 
+timeouts:
+  # OMN-28030: how long each read waits before it is a typed timeout, in whole milliseconds. These were literals in
+  # src/data-source/fetch-with-timeout.ts, src/layout/local-page-loader.ts, src/handlers/cloud-models.ts and
+  # src/services/event-dash-api.ts; the contract holds the defaults now, `npm run generate:config` carries them into
+  # the generated defaults those files read, and a deployment overlay (contract.local.yaml) names another value with no
+  # code edit. Each is a whole number from 100 to 3600000.
+  #
+  # fetch_timeout_ms: the bound of one projection read that names no deadline of its own (default 20 s).
+  # local_read_timeout_ms: a local page's source read; none answered in this long is a typed timeout (default 5 s).
+  # spend_read_timeout_ms: the metering-summary read, which sums every run's cost server-side, so it has its own deadline
+  #   (default 10 s, OMN-26665).
+  # work_figures_read_timeout_ms: how long a page load waits for the work-figures setting before it keeps the local
+  #   default and reads the Running and Done feeds anyway (default 2 s, OMN-27474).
+  # cloud_models_timeout_ms: the hosted /models read from the tenant's saved keys (default 5 s). The server reads this one
+  #   straight from this file (server/data-source-contract.ts), so it is not in the generated defaults.
+  # generate_request_timeout_ms: the node-generation request. The runtime edge accepts a terminal wait up to 600 s and the
+  #   transport adds five seconds of grace, so it must not inherit the projection-read bound (default 610 s).
+  fetch_timeout_ms: "20000"
+  local_read_timeout_ms: "5000"
+  spend_read_timeout_ms: "10000"
+  work_figures_read_timeout_ms: "2000"
+  cloud_models_timeout_ms: "5000"
+  generate_request_timeout_ms: "610000"
+
 runtime_edge:
   # Generic contract-driven runtime HTTP edge. OmniDash never owns broker
   # credentials, IAM signing, topic resolution, correlation, or consumers.

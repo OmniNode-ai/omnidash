@@ -26,6 +26,12 @@ export interface Defaults {
   // OMN-26056: the dashboard's one refresh interval (seconds) and the decisions record window (0 = no limit sent, the server's own page).
   refreshIntervalSeconds: number;
   decisionsPageLimit: number;
+  // OMN-28030: the read deadlines, in milliseconds (contract.yaml timeouts section).
+  fetchTimeoutMs: number;
+  localReadTimeoutMs: number;
+  spendReadTimeoutMs: number;
+  workFiguresReadTimeoutMs: number;
+  generateRequestTimeoutMs: number;
 }
 
 /** OMN-23330 AC21: nothing refreshes faster than this unless src/theme/refresh.ts names it with a reason. */
@@ -33,10 +39,14 @@ const REFRESH_INTERVAL_FLOOR_SECONDS = 30;
 /** The projection API's own page of decisions (omnimarket node_projection_query_api_effect), the most a window may ask. */
 const DECISIONS_PAGE_LIMIT_CEILING = 500;
 
-function wholeNumber(key: string, value: string, min: number, max: number): number {
+/** OMN-28030: a read deadline is a whole number of milliseconds in this range. */
+const TIMEOUT_MS_FLOOR = 100;
+const TIMEOUT_MS_CEILING = 3_600_000;
+
+function wholeNumber(key: string, value: string, min: number, max: number, section: string = 'refresh'): number {
   const n = Number(value);
   if (!/^\d+$/.test(value) || !Number.isInteger(n) || n < min || n > max) {
-    throw new Error(`refresh.${key} must be a whole number from ${min} to ${max}, got "${value}"`);
+    throw new Error(`${section}.${key} must be a whole number from ${min} to ${max}, got "${value}"`);
   }
   return n;
 }
@@ -52,13 +62,19 @@ function defaultDataSource(): Defaults {
     // fallback for a contract that has no refresh section at all).
     refreshIntervalSeconds: 120,
     decisionsPageLimit: 100,
+    // OMN-28030: the values contract.yaml's timeouts section declares (that file owns them).
+    fetchTimeoutMs: 20_000,
+    localReadTimeoutMs: 5_000,
+    spendReadTimeoutMs: 10_000,
+    workFiguresReadTimeoutMs: 2_000,
+    generateRequestTimeoutMs: 610_000,
   };
 }
 
 export function parseContract(raw: string, initial: Defaults = defaultDataSource()): Defaults {
   const defaults: Defaults = { ...initial };
 
-  let section: 'data_source' | 'refresh' | null = null;
+  let section: 'data_source' | 'refresh' | 'timeouts' | null = null;
   for (const rawLine of raw.split('\n')) {
     const line = rawLine.replace(/#.*$/, '').trimEnd();
     if (!line.trim()) continue;
@@ -72,6 +88,11 @@ export function parseContract(raw: string, initial: Defaults = defaultDataSource
       section = 'refresh';
       continue;
     }
+    // OMN-28030: the timeouts section, the one declared place for the read deadlines.
+    if (line === 'timeouts:') {
+      section = 'timeouts';
+      continue;
+    }
     if (section !== null && /^\S/.test(line) && !line.startsWith(' ') && !line.startsWith('\t')) {
       section = null;
     }
@@ -80,6 +101,16 @@ export function parseContract(raw: string, initial: Defaults = defaultDataSource
     const m = line.match(/^\s+(\w+):\s+"?([^"]*)"?\s*$/);
     if (!m) continue;
     const [, key, value] = m;
+    if (section === 'timeouts') {
+      // cloud_models_timeout_ms is read by the server straight from the contract (server/data-source-contract.ts), not generated.
+      const ms = (): number => wholeNumber(key, value, TIMEOUT_MS_FLOOR, TIMEOUT_MS_CEILING, 'timeouts');
+      if (key === 'fetch_timeout_ms') defaults.fetchTimeoutMs = ms();
+      else if (key === 'local_read_timeout_ms') defaults.localReadTimeoutMs = ms();
+      else if (key === 'spend_read_timeout_ms') defaults.spendReadTimeoutMs = ms();
+      else if (key === 'work_figures_read_timeout_ms') defaults.workFiguresReadTimeoutMs = ms();
+      else if (key === 'generate_request_timeout_ms') defaults.generateRequestTimeoutMs = ms();
+      continue;
+    }
     if (section === 'refresh') {
       if (key === 'interval_seconds') defaults.refreshIntervalSeconds = wholeNumber(key, value, REFRESH_INTERVAL_FLOOR_SECONDS, 86_400);
       else if (key === 'decisions_page_limit') defaults.decisionsPageLimit = wholeNumber(key, value, 0, DECISIONS_PAGE_LIMIT_CEILING);
@@ -126,6 +157,14 @@ export const PROJECTION_TENANT_ID_DEFAULT: string = ${JSON.stringify(d.projectio
 // contract.yaml's refresh section and may be named by a deployment overlay (contract.local.yaml).
 export const REFRESH_INTERVAL_SECONDS_DEFAULT: number = ${d.refreshIntervalSeconds};
 export const DECISIONS_PAGE_LIMIT_DEFAULT: number = ${d.decisionsPageLimit};
+
+// OMN-28030: the read deadlines in milliseconds, declared in contract.yaml's timeouts section and nameable by a deployment
+// overlay (contract.local.yaml). No source file holds a literal of its own.
+export const FETCH_TIMEOUT_MS_DEFAULT: number = ${d.fetchTimeoutMs};
+export const LOCAL_READ_TIMEOUT_MS_DEFAULT: number = ${d.localReadTimeoutMs};
+export const SPEND_READ_TIMEOUT_MS_DEFAULT: number = ${d.spendReadTimeoutMs};
+export const WORK_FIGURES_READ_TIMEOUT_MS_DEFAULT: number = ${d.workFiguresReadTimeoutMs};
+export const GENERATE_REQUEST_TIMEOUT_MS_DEFAULT: number = ${d.generateRequestTimeoutMs};
 `;
 
 mkdirSync(dirname(outPath), { recursive: true });

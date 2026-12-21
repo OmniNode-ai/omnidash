@@ -18,6 +18,7 @@
  */
 
 import { TOPICS } from "@shared/types/topics";
+import { GENERATE_REQUEST_TIMEOUT_MS_DEFAULT } from "@/config/generated/data-source-defaults";
 import { projectionUrl } from "@/data-source/projection-base-url";
 import { resolveTenantFor } from '@/data-source/projection-tenant';
 import { authedFetch } from "@/data-source/authed-fetch";
@@ -725,7 +726,7 @@ export const GENERATE_ENDPOINT = "/api/sea/generate";
  * projection-read timeout or the browser reports failure while the accepted
  * workflow is still completing and projecting its result.
  */
-export const GENERATE_REQUEST_TIMEOUT_MS = 610_000;
+export const GENERATE_REQUEST_TIMEOUT_MS = GENERATE_REQUEST_TIMEOUT_MS_DEFAULT;
 
 /**
  * Publish a node-generation request via the thin publisher. Resolves to the

@@ -119,6 +119,14 @@ jobs:
           python -m pytest tests/ci/test_public_runner_placement_omn19998.py
           -q --noconftest -p no:cacheprovider -c /dev/null
 
+      # OMN-28030: the hard-coded parameter ratchet stays wired: the hook and the ci.yml guard job run
+      # one core commit, CI Summary needs the guard and its negative control, and the moved read
+      # deadlines come from contract.yaml. Here because this job is unconditional.
+      - name: Assert the hard-coded parameter ratchet stays wired
+        run: >-
+          python -m pytest tests/ci/test_hardcoded_param_ratchet_omn28030.py
+          -q --noconftest -p no:cacheprovider -c /dev/null
+
       # OMN-24282 (VF-23): the Activity breakdown label alarm in ci.yml stays a
       # standing check: it runs on every pull request to dev, unskipped, and CI
       # Summary fails unless it succeeds. Here because this job is unconditional.

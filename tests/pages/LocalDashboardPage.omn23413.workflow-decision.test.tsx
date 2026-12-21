@@ -22,7 +22,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const TENANT = 'c94fa3c5-ea87-4dbb-a4fc-424343bac7a0';
 
-vi.mock('@/config/generated/data-source-defaults', () => ({
+vi.mock('@/config/generated/data-source-defaults', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/config/generated/data-source-defaults')>()),
   DATA_SOURCE_DEFAULT_MODE: 'http',
   DATA_SOURCE_DEFAULT_URL: '',
   DATA_SOURCE_DEFAULT_SQLITE_DB_PATH: '',
