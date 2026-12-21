@@ -26,7 +26,7 @@ const component = loadLocalPageConfig('workflow').components[0]!;
 const snap = (topic: string, rows: unknown[], extra: Partial<BoundProjectionSnapshot> = {}): BoundProjectionSnapshot => ({
   topic, rows, rowCount: rows.length, dataFreshness: 'fresh' as never, latestEventAt: null, readAt: '2026-12-21T09:30:00Z', ...extra,
 });
-const decision = { correlation_id: RUN, status: 'passed', model_name: 'deepseek/deepseek-v4-flash', task_type: 'summarization' };
+const decision = { correlation_id: RUN, status: 'passed', model_name: 'example-vendor/example-model', task_type: 'summarization' };
 const steps = [
   { correlation_id: RUN, step_sequence: 1, step_kind: 'routing_decision', outcome: 'succeeded', started_at: '2026-12-21T08:27:40Z', duration_ms: 3 },
   { correlation_id: RUN, step_sequence: 2, step_kind: 'provider_call', outcome: 'succeeded', started_at: '2026-12-21T08:27:41Z', duration_ms: 9620 },
