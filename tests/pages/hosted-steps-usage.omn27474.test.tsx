@@ -19,7 +19,7 @@ import {
   loadLocalPageConfig,
   type BoundProjectionSnapshot,
 } from '@/layout/local-page-loader';
-import { WorkflowRun } from './LocalDashboardPage';
+import { WorkflowRun } from '@/pages/LocalDashboardPage';
 
 const RUN = '175e6ba3-0000-4000-8000-0000ae7baedf';
 const component = loadLocalPageConfig('workflow').components[0]!;
