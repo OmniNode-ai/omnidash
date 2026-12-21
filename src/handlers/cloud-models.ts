@@ -12,7 +12,6 @@
  * failure is one plain code the page turns into its one sentence.
  */
 import type { Request } from 'express';
-import { CLOUD_MODELS_TIMEOUT_MS_DEFAULT } from '../config/generated/data-source-defaults';
 
 export interface CloudModelProviderRow {
   provider: string;
@@ -33,11 +32,11 @@ export interface CloudModelsInput {
   accessToken: string | null;
   baseUrl: string | undefined;
   fetchImpl?: (url: string, init: RequestInit) => Promise<Response>;
-  timeoutMs?: number;
+  /** The whole-read time limit, from contract.yaml's timeouts section (OMN-28030). */
+  timeoutMs: number;
 }
 
 export const CREDENTIALS_PATH = '/v1/tenants/me/inference-credentials';
-const DEFAULT_TIMEOUT_MS = CLOUD_MODELS_TIMEOUT_MS_DEFAULT;
 const UNREADABLE: CloudModelsAnswer = { status: 502, body: { error: 'providers_unreadable' } };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -82,7 +81,7 @@ export async function readCloudModelProviders(input: CloudModelsInput): Promise<
     timer = setTimeout(() => {
       controller.abort();
       resolve(UNREADABLE);
-    }, input.timeoutMs ?? DEFAULT_TIMEOUT_MS);
+    }, input.timeoutMs);
   });
   const read = (async (): Promise<CloudModelsAnswer> => {
     const answer = await fetchImpl(`${base}${CREDENTIALS_PATH}`, {

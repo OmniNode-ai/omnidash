@@ -28,5 +28,4 @@ export const FETCH_TIMEOUT_MS_DEFAULT: number = 20000;
 export const LOCAL_READ_TIMEOUT_MS_DEFAULT: number = 5000;
 export const SPEND_READ_TIMEOUT_MS_DEFAULT: number = 10000;
 export const WORK_FIGURES_READ_TIMEOUT_MS_DEFAULT: number = 2000;
-export const CLOUD_MODELS_TIMEOUT_MS_DEFAULT: number = 5000;
 export const GENERATE_REQUEST_TIMEOUT_MS_DEFAULT: number = 610000;

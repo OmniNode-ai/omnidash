@@ -31,7 +31,6 @@ export interface Defaults {
   localReadTimeoutMs: number;
   spendReadTimeoutMs: number;
   workFiguresReadTimeoutMs: number;
-  cloudModelsTimeoutMs: number;
   generateRequestTimeoutMs: number;
 }
 
@@ -68,7 +67,6 @@ function defaultDataSource(): Defaults {
     localReadTimeoutMs: 5_000,
     spendReadTimeoutMs: 10_000,
     workFiguresReadTimeoutMs: 2_000,
-    cloudModelsTimeoutMs: 5_000,
     generateRequestTimeoutMs: 610_000,
   };
 }
@@ -104,12 +102,12 @@ export function parseContract(raw: string, initial: Defaults = defaultDataSource
     if (!m) continue;
     const [, key, value] = m;
     if (section === 'timeouts') {
+      // cloud_models_timeout_ms is read by the server straight from the contract (server/data-source-contract.ts), not generated.
       const ms = (): number => wholeNumber(key, value, TIMEOUT_MS_FLOOR, TIMEOUT_MS_CEILING, 'timeouts');
       if (key === 'fetch_timeout_ms') defaults.fetchTimeoutMs = ms();
       else if (key === 'local_read_timeout_ms') defaults.localReadTimeoutMs = ms();
       else if (key === 'spend_read_timeout_ms') defaults.spendReadTimeoutMs = ms();
       else if (key === 'work_figures_read_timeout_ms') defaults.workFiguresReadTimeoutMs = ms();
-      else if (key === 'cloud_models_timeout_ms') defaults.cloudModelsTimeoutMs = ms();
       else if (key === 'generate_request_timeout_ms') defaults.generateRequestTimeoutMs = ms();
       continue;
     }
@@ -166,7 +164,6 @@ export const FETCH_TIMEOUT_MS_DEFAULT: number = ${d.fetchTimeoutMs};
 export const LOCAL_READ_TIMEOUT_MS_DEFAULT: number = ${d.localReadTimeoutMs};
 export const SPEND_READ_TIMEOUT_MS_DEFAULT: number = ${d.spendReadTimeoutMs};
 export const WORK_FIGURES_READ_TIMEOUT_MS_DEFAULT: number = ${d.workFiguresReadTimeoutMs};
-export const CLOUD_MODELS_TIMEOUT_MS_DEFAULT: number = ${d.cloudModelsTimeoutMs};
 export const GENERATE_REQUEST_TIMEOUT_MS_DEFAULT: number = ${d.generateRequestTimeoutMs};
 `;
 

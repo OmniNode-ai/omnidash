@@ -41,10 +41,13 @@ CORE_COMMIT = "c0b38edbe005433ded0e31522e18d9cb3d87f278"
 # The read deadlines that moved into contract.yaml's timeouts section, with the file that reads each.
 MOVED = {
     "src/data-source/fetch-with-timeout.ts": "FETCH_TIMEOUT_MS_DEFAULT",
-    "src/handlers/cloud-models.ts": "CLOUD_MODELS_TIMEOUT_MS_DEFAULT",
     "src/layout/local-page-loader.ts": "LOCAL_READ_TIMEOUT_MS_DEFAULT",
     "src/services/event-dash-api.ts": "GENERATE_REQUEST_TIMEOUT_MS_DEFAULT",
 }
+
+
+# The one deadline the server reads straight from the contract (server/data-source-contract.ts).
+SERVER_READ = "cloud_models_timeout_ms"
 
 
 def _ci() -> dict[str, Any]:
@@ -134,5 +137,16 @@ def test_every_moved_deadline_is_declared_in_the_contract_and_generated_from_it(
         encoding="utf-8"
     )
     for key, value in declared.items():
+        if key == SERVER_READ:
+            continue
         name = key.upper().replace("_TIMEOUT_MS", "_TIMEOUT_MS_DEFAULT")
         assert f"export const {name}: number = {int(value)};" in generated, key
+
+
+def test_the_cloud_models_deadline_is_read_by_the_server_from_the_contract() -> None:
+    handler = (REPO_ROOT / "src/handlers/cloud-models.ts").read_text(encoding="utf-8")
+    assert "DEFAULT_TIMEOUT_MS" not in handler, "the handler holds no default of its own"
+    routes = (REPO_ROOT / "server/routes.ts").read_text(encoding="utf-8")
+    assert "timeoutMs: loadCloudModelsTimeoutMs()" in routes
+    contract = (REPO_ROOT / "server/data-source-contract.ts").read_text(encoding="utf-8")
+    assert SERVER_READ in contract

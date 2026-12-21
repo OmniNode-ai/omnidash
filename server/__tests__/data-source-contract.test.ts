@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { mkdtempSync, rmSync, writeFileSync, existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { loadDataSourceConfig, loadRuntimeContract, loadRuntimeEdgeConfig } from '../data-source-contract.js';
+import { loadCloudModelsTimeoutMs, loadDataSourceConfig, loadRuntimeContract, loadRuntimeEdgeConfig } from '../data-source-contract.js';
 
 describe('loadDataSourceConfig', () => {
   const savedEnv: Record<string, string | undefined> = {};
@@ -141,5 +141,26 @@ runtime_edge:
 
     expect(cfg.url).toBe('http://runtime-edge:8085');
     expect(cfg.timeoutMs).toBe(120000);
+  });
+});
+
+// OMN-28030: the hosted /models deadline is contract.yaml's timeouts.cloud_models_timeout_ms; the handler holds no default.
+describe('loadCloudModelsTimeoutMs', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'omn28030-'));
+  const contractWith = (timeouts: string): string => {
+    const path = join(dir, `contract-${Math.random().toString(36).slice(2)}.yaml`);
+    writeFileSync(path, `data_source:\n  default: http\n${timeouts}`);
+    return path;
+  };
+
+  it('reads the base contract and an overlay may name another', () => {
+    expect(loadCloudModelsTimeoutMs(loadRuntimeContract())).toBe(5000);
+    const overlay = contractWith('timeouts:\n  cloud_models_timeout_ms: "12000"\n');
+    expect(loadCloudModelsTimeoutMs(loadRuntimeContract(undefined, overlay))).toBe(12000);
+  });
+
+  it.each(['', '99', '3600001', 'slow', '2.5'])('refuses a contract whose deadline is "%s"', (value) => {
+    const bare = contractWith(value === '' ? '' : `timeouts:\n  cloud_models_timeout_ms: "${value}"\n`);
+    expect(() => loadCloudModelsTimeoutMs(loadRuntimeContract(bare, join(dir, 'none.yaml')))).toThrow(/timeouts\.cloud_models_timeout_ms/);
   });
 });

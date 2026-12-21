@@ -6,7 +6,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { PostgresProjectionReader } from './postgres-projection-reader.js';
-import { loadAuthConfig, loadDataSourceConfig } from './data-source-contract.js';
+import { loadAuthConfig, loadCloudModelsTimeoutMs, loadDataSourceConfig } from './data-source-contract.js';
 import { primeStoreSecrets, readPrimedStoreSecret } from '../src/handlers/secret-store.js';
 import { readDashboardSettings } from '../src/handlers/dashboard-settings.js';
 import {
@@ -688,6 +688,7 @@ router.get('/models', async (req, res) => {
   const answer = await readCloudModelProviders({
     accessToken: accessTokenFromRequest(req),
     baseUrl: process.env.ONEX_API_BASE_URL,
+    timeoutMs: loadCloudModelsTimeoutMs(),
   });
   res.status(answer.status).json(answer.body);
 });

@@ -71,7 +71,6 @@ describe('OMN-28030 timeouts section of the data-source contract', () => {
     expect(d.localReadTimeoutMs).toBe(5_000);
     expect(d.spendReadTimeoutMs).toBe(10_000);
     expect(d.workFiguresReadTimeoutMs).toBe(2_000);
-    expect(d.cloudModelsTimeoutMs).toBe(5_000);
     expect(d.generateRequestTimeoutMs).toBe(610_000);
   });
 
@@ -95,7 +94,7 @@ describe('OMN-28030 timeouts section of the data-source contract', () => {
     ['deadline under 100 ms', 'timeouts:\n  fetch_timeout_ms: "99"\n'],
     ['deadline over an hour', 'timeouts:\n  local_read_timeout_ms: "3600001"\n'],
     ['deadline that is not a number', 'timeouts:\n  spend_read_timeout_ms: "slow"\n'],
-    ['deadline that is not a whole number', 'timeouts:\n  cloud_models_timeout_ms: "2.5"\n'],
+    ['deadline that is not a whole number', 'timeouts:\n  generate_request_timeout_ms: "2.5"\n'],
   ])('T4: %s is refused', (_name, overlay) => {
     expect(() => parseContract(overlay, parseContract(BASE_CONTRACT))).toThrow(/timeouts\./);
   });
