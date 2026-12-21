@@ -1,8 +1,8 @@
 // OMN-27474 AC6: whether this page is the hosted dashboard (a customer's account, dev.dash.omninode.ai and its siblings)
 // or the local one `onex dashboard` serves. The server knows: it signs customers in only when hosted (tenant mode
-// required), and says so on /api/settings/dashboard. The hosted dashboard hides the sections nothing writes in the
-// cloud (system status, alerts, local identity and dashboard access, usage by model and day, run steps) and drops the
-// words that only fit one machine. The local dashboard is unchanged.
+// required), and says so on /api/settings/dashboard. The hosted dashboard hides the sections that describe one
+// machine (system status, alerts, local identity and dashboard access) and drops the words that only fit one machine;
+// it shows run steps and usage by model and day, which the cloud records (AC26). The local dashboard is unchanged.
 import { createContext, useContext, useEffect, useState } from 'react';
 import { environmentLabel } from '@/components/frame/environment-label';
 import { DASHBOARD_SETTINGS_ENDPOINT } from '@/services/feature-flag-service';

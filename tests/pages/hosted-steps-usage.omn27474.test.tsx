@@ -8,7 +8,7 @@
 //   S2  a hosted run whose steps cannot be read loses the prompt and answer card;
 //   U1  the hosted Usage page still leaves out usage by model and day;
 //   L1  the hosted page shows a section that describes this machine (alerts, local identity, access).
-import { cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { ReactNode } from 'react';
 import { HostedReaderContext, hostedPage } from '@/hooks/useHostedDashboard';
@@ -36,6 +36,10 @@ const hosted = ({ children }: { children: ReactNode }) =>
 
 afterEach(() => cleanup());
 
+// The page starts from the hostname guess (localhost under jsdom, so not hosted) and settles on the reader's answer a
+// tick later. Each hosted assertion waits for that answer, so it reads the hosted render, not the first one.
+const settleHosted = () => act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
+
 describe('OMN-27474 AC6 amended: the hosted dashboard shows the run steps and usage the cloud now records', () => {
   it('S1: a hosted run with served steps shows its run timeline', async () => {
     window.history.replaceState(null, '', '/workflow');
@@ -44,7 +48,8 @@ describe('OMN-27474 AC6 amended: the hosted dashboard shows the run steps and us
       snap(RUN_TRACE_TOPIC, steps, { runId: RUN }),
       snap(CORRELATION_TRACE_TOPIC, [], { runId: RUN }),
     ]} />, { wrapper: hosted });
-    expect(await screen.findByRole('region', { name: 'Run timeline' })).toBeInTheDocument();
+    await settleHosted();
+    expect(screen.getByRole('region', { name: 'Run timeline' })).toBeInTheDocument();
   });
 
   it('S2: a hosted run whose steps cannot be read keeps the prompt and answer card, and no timeline', async () => {
@@ -53,7 +58,8 @@ describe('OMN-27474 AC6 amended: the hosted dashboard shows the run steps and us
       snap(RUN_TRACE_TOPIC, [], { runId: RUN, failure: { kind: 'error', message: 'read failed' }, lastGoodAt: null }),
       snap(CORRELATION_TRACE_TOPIC, [], { runId: RUN }),
     ]} />, { wrapper: hosted });
-    await screen.findAllByText(new RegExp(RUN));
+    await settleHosted();
+    expect(screen.getByRole('region', { name: 'Answer' })).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Run timeline' })).toBeNull();
   });
 
