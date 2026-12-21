@@ -12,6 +12,7 @@
  * failure is one plain code the page turns into its one sentence.
  */
 import type { Request } from 'express';
+import { CLOUD_MODELS_TIMEOUT_MS_DEFAULT } from '../config/generated/data-source-defaults';
 
 export interface CloudModelProviderRow {
   provider: string;
@@ -36,7 +37,7 @@ export interface CloudModelsInput {
 }
 
 export const CREDENTIALS_PATH = '/v1/tenants/me/inference-credentials';
-const DEFAULT_TIMEOUT_MS = 5000;
+const DEFAULT_TIMEOUT_MS = CLOUD_MODELS_TIMEOUT_MS_DEFAULT;
 const UNREADABLE: CloudModelsAnswer = { status: 502, body: { error: 'providers_unreadable' } };
 
 function isRecord(value: unknown): value is Record<string, unknown> {

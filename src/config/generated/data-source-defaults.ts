@@ -21,3 +21,12 @@ export const PROJECTION_TENANT_ID_DEFAULT: string = "";
 // contract.yaml's refresh section and may be named by a deployment overlay (contract.local.yaml).
 export const REFRESH_INTERVAL_SECONDS_DEFAULT: number = 120;
 export const DECISIONS_PAGE_LIMIT_DEFAULT: number = 100;
+
+// OMN-28030: the read deadlines in milliseconds, declared in contract.yaml's timeouts section and nameable by a deployment
+// overlay (contract.local.yaml). No source file holds a literal of its own.
+export const FETCH_TIMEOUT_MS_DEFAULT: number = 20000;
+export const LOCAL_READ_TIMEOUT_MS_DEFAULT: number = 5000;
+export const SPEND_READ_TIMEOUT_MS_DEFAULT: number = 10000;
+export const WORK_FIGURES_READ_TIMEOUT_MS_DEFAULT: number = 2000;
+export const CLOUD_MODELS_TIMEOUT_MS_DEFAULT: number = 5000;
+export const GENERATE_REQUEST_TIMEOUT_MS_DEFAULT: number = 610000;

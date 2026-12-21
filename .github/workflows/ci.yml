@@ -242,6 +242,58 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+  # OMN-28030: the hard-coded parameter ratchet. The shared guard (omnibase_core
+  # check-hardcoded-model-config-compute, families O and B among others) runs over the whole
+  # tracked tree against config/hardcoded_model_config_baseline.yaml, which may only shrink; a pull
+  # request is also refused a baseline that carries an entry its base did not. The core_ref is the
+  # dev tag dev-20261221092308-c0b38edbe005 and must equal the pre-commit hook's rev
+  # (tests/ci/test_hardcoded_param_ratchet_omn28030.py). Unconditional: no `if:`; a ci-summary need,
+  # so it is a required context through CI Summary.
+  model-config-guard:
+    name: model-config-guard
+    permissions:
+      contents: read
+    uses: OmniNode-ai/omniclaude/.github/workflows/hardcoded-model-config-reusable.yml@1ad181a3142367d7f4a04dd4d534dd27e4d40033
+    with:
+      core_ref: c0b38edbe005433ded0e31522e18d9cb3d87f278  # pragma: allowlist secret
+
+  # OMN-28030: the negative control. A literal timeout planted in a source file is refused by the
+  # guard and a read of the contract default is accepted, on every event, so a guard that went inert
+  # (an old core pin, a rule removed) turns this job red. The values are spelled in pieces so this
+  # file is not itself a finding of the guard it runs.
+  model-config-guard-negative-control:
+    name: Model-config guard negative control (OMN-28030)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CORE_PIN: "omnibase-core @ git+${{ github.server_url }}/${{ github.repository_owner }}/omnibase_core@c0b38edbe005433ded0e31522e18d9cb3d87f278"
+      GUARD: omnibase_core.validation.hardcoded_model_config.runtime_hardcoded_model_config
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+
+      - name: Planted literal timeout is refused and a contract read is accepted
+        run: |
+          set -u
+          guard() {
+            uv run --no-project --python 3.12 --with "$CORE_PIN" python -m "$GUARD" \
+              --baseline config/hardcoded_model_config_baseline.yaml "$@"
+          }
+          planted=src/zz-negative-control-timeout.ts
+          seconds="9""1"
+          printf 'export const PROBE_TIMEOUT_MS = %s_000;\n' "$seconds" > "$planted"
+          if guard "$planted"; then
+            echo "::error::a planted literal timeout was accepted"; exit 1
+          fi
+          echo "planted literal timeout refused"
+          printf 'export const PROBE_TIMEOUT_MS = TIMEOUT_MS_DEFAULT;\n' > "$planted"
+          guard "$planted"
+          echo "contract read accepted"
+          rm -f "$planted"
+
   ci-summary:
     name: CI Summary
     runs-on: ubuntu-latest
@@ -250,6 +302,8 @@ jobs:
       - tenant-rls
       - public-runner-placement
       - activity-breakdown-labels
+      - model-config-guard
+      - model-config-guard-negative-control
     if: always()
 
     steps:
@@ -259,6 +313,8 @@ jobs:
           echo "Tenant RLS Isolation: ${{ needs.tenant-rls.result }}"
           echo "Public Runner Placement (OMN-19998): ${{ needs.public-runner-placement.result }}"
           echo "Activity breakdown labels (OMN-24282): ${{ needs.activity-breakdown-labels.result }}"
+          echo "model-config-guard (OMN-28030): ${{ needs.model-config-guard.result }}"
+          echo "Model-config guard negative control (OMN-28030): ${{ needs.model-config-guard-negative-control.result }}"
 
           if [ "${{ needs.test.result }}" != "success" ]; then
             echo "::error::Typecheck & Tests did not pass."
@@ -277,6 +333,16 @@ jobs:
 
           if [ "${{ needs.activity-breakdown-labels.result }}" != "success" ]; then
             echo "::error::Activity breakdown labels (OMN-24282) did not pass."
+            exit 1
+          fi
+
+          if [ "${{ needs.model-config-guard.result }}" != "success" ]; then
+            echo "::error::model-config-guard (OMN-28030) did not pass."
+            exit 1
+          fi
+
+          if [ "${{ needs.model-config-guard-negative-control.result }}" != "success" ]; then
+            echo "::error::Model-config guard negative control (OMN-28030) did not pass."
             exit 1
           fi
 

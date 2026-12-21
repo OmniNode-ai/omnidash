@@ -4,6 +4,11 @@ import type { ModelComponentContract } from '../shared/types/generated/onex-mode
 import { COMPONENT_WIDGET_KINDS } from '@shared/types/component-manifest';
 import { isTenantNotConfiguredError } from '../data-source/projection-tenant';
 import { withDecisionsWindow } from '../contracts/local-read-budget';
+import {
+  LOCAL_READ_TIMEOUT_MS_DEFAULT,
+  SPEND_READ_TIMEOUT_MS_DEFAULT,
+  WORK_FIGURES_READ_TIMEOUT_MS_DEFAULT,
+} from '../config/generated/data-source-defaults';
 
 export type LocalPageName = 'overview' | 'runs' | 'workflow' | 'usage' | 'credentials' | 'api-keys' | 'status' | 'pricing';
 export type LocalPageEmptyState = 'NO_RUNS_YET' | 'BASELINE_UNRESOLVED';
@@ -33,7 +38,7 @@ export interface LocalPageDocument {
  * OMN-27474 r6 AC25: how long a page load waits for the work-figures setting before it keeps the local default (on)
  * and reads the Running and Done feeds anyway.
  */
-export const WORK_FIGURES_READ_TIMEOUT_MS = 2000;
+export const WORK_FIGURES_READ_TIMEOUT_MS = WORK_FIGURES_READ_TIMEOUT_MS_DEFAULT;
 
 export interface LocalPageLoadOptions {
   mode: 'http' | 'file';
@@ -96,13 +101,13 @@ export interface BoundProjectionSnapshot extends ProjectionSnapshot {
 }
 
 /** A read with no answer in this long is a typed timeout (requirements: loading turns into an error after 5 s). */
-export const LOCAL_READ_TIMEOUT_MS = 5000;
+export const LOCAL_READ_TIMEOUT_MS = LOCAL_READ_TIMEOUT_MS_DEFAULT;
 /**
  * OMN-26665 AC4: the spend source (metering-summary) sums every run's cost server-side and is the slowest read the
  * Overview makes, so it has its own deadline; every other source keeps the 5 s default. A source past its own deadline
  * is a typed timeout for that source alone, and until then its panels say they are loading.
  */
-export const SPEND_READ_TIMEOUT_MS = 10_000;
+export const SPEND_READ_TIMEOUT_MS = SPEND_READ_TIMEOUT_MS_DEFAULT;
 export function readDeadlineMs(topic: string): number {
   return topic === METERING_SUMMARY_TOPIC ? SPEND_READ_TIMEOUT_MS : LOCAL_READ_TIMEOUT_MS;
 }
