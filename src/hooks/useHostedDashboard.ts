@@ -48,12 +48,13 @@ export function useHostedDashboard(): boolean {
 }
 
 /** The page components nothing writes in the cloud: no hosted writer serves their projections (omninode_infra
- *  k8s/onex-dev at d2e605da327d deploys no node_projection_local_environment, _local_alerts or _usage_by_model_day). */
+ *  k8s/onex-dev deploys no node_projection_local_environment or _local_alerts, and identity and access describe this
+ *  machine). Usage by model and day is no longer here (2026-12-21): the tenant-projection writer runs
+ *  node_projection_usage_by_model_day, fed by the cloud orchestrator's usage calls (omnimarket #8237). */
 export const HOSTED_HIDDEN_COMPONENTS: ReadonlySet<string> = new Set([
   'status-alerts',
   'api-keys-local-identity',
   'api-keys-access',
-  'usage-by-model-day',
 ]);
 
 /** The Settings sections that describe this machine: Access (local identity, dashboard access) and System status. */
