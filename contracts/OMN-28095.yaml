@@ -9,6 +9,8 @@ summary: >-
   The hook rev and the ci.yml job model-config-guard now name one core revision that carries them, CI Summary needs the
   job and its negative control, the baseline holds the findings at that revision and only shrinks, and the six read
   deadlines are read from contract.yaml's timeouts section through the generated defaults.
+# AC4 of the ticket is read on the merged dev branch after this change lands, so this change delivers AC1 to AC3 (OMN-26961).
+delivers: ["AC1", "AC2", "AC3"]
 is_seam_ticket: false
 interface_change: false
 interfaces_touched: []
