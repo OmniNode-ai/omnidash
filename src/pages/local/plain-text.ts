@@ -112,6 +112,27 @@ export function tierLabel(name: unknown): string {
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
+/**
+ * OMN-27474 AC40: one model a route chose from. A tier name reads as its words (local runs); anything else is a model id
+ * (cloud runs) and reads exactly as served, since rewording a provider model id names no real model.
+ */
+export function candidateLabel(name: unknown): string {
+  const key = String(name ?? '').trim();
+  return Object.hasOwn(TIER_LABELS, key) ? TIER_LABELS[key] : key;
+}
+
+/**
+ * OMN-27474 AC40: the Requested model fact. A cloud request names no model (onex cloud delegate takes none), so on the
+ * hosted dashboard a missing one says the route chose it: from the customer's own model list on their key's route.
+ * The local dashboard, and any served value, are unchanged.
+ */
+export function requestedModelText(value: unknown, hosted: boolean, tier: unknown): string {
+  const missing = value === null || value === undefined || String(value).trim() === '';
+  if (!missing) return String(value);
+  if (!hosted) return 'Not recorded';
+  return String(tier ?? '').trim() === 'tenant_overlay' ? 'None chosen, routed from your model list' : 'None chosen';
+}
+
 /** OMN-21166: a task type as words ("code generation"); the served key stays the filter and URL value. */
 export function taskLabel(name: unknown): string {
   // A task type the run did not serve is a missing label (review 517 round 3, finding 2), never "undefined".

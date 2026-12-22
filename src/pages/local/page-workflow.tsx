@@ -10,7 +10,7 @@ import { normaliseRunId, readWorkflowFrom, workflowHref } from '@/navigation/wor
 import { RunTimingChart, runTimingBars } from '@/theme/design-system/charts';
 import { breakableName } from '@/theme/design-system/charts';
 import { Badge, EmptyState, Fact, FactList, StatusChip } from '@/theme/design-system/components';
-import { failureCauseLabel, plainFailureMessage, taskLabel, tierLabel } from '@/pages/local/plain-text';
+import { candidateLabel, failureCauseLabel, plainFailureMessage, requestedModelText, taskLabel } from '@/pages/local/plain-text';
 import { ConceptIcon, FieldIcon } from '@/components/dashboard/FieldIcon';
 import { fieldTone, isUnavailableField } from '@/components/dashboard/field-identity';
 import { RunAnswer, backendOf, RunTraceText, WorkflowDecisionCharts, WorkflowRecordDetails, WorkflowRoutingFlow } from '@/pages/local/workflow-analysis';
@@ -55,11 +55,11 @@ export function RunSummary({ decision, showAnalysis = false }: { decision: Row |
     ['Escalations', recordedCount(decision.escalation_count)],
     // The model the caller asked for, beside the model that answered; and the two timings the row serves beside its
     // duration. Each new one is the served column (omnimarket v0.4.309, OMN-19448): missing is Not recorded, never zero.
-    ['Requested model', recorded(decision.requested_model)],
+    ['Requested model', requestedModelText(decision.requested_model, hosted, decision.cost_tier_name)],
     // The three timings stand together and last, in the order their bars are drawn in under the tiles.
     ['Queue wait', duration(decision.queue_wait_ms)],
     // OMN-24615 AC8: Duration is the served run duration, as on Runs; the model call is its own, named tile.
-    [RUN_DURATION.label, durationText(duration(runDurationOf(decision)), runDurationOf(decision), hosted)],
+    [RUN_DURATION.label, durationText(duration(runDurationOf(decision)), runDurationOf(decision), hosted, decision.created_at)],
     [MODEL_CALL_TIME_LABEL, duration(modelCallTimeOf(decision))],
   ];
   const timings = [
@@ -218,8 +218,8 @@ export function RunTimeline({ steps, run, stepText }: {
           ...(isMissing(row.backend_id) || (run && String(row.backend_id) === String(run.backend_id)) ? [] : [['backend', String(row.backend_id)] as [string, string]]),
           ...(isMissing(row.model_id) || (run && String(row.model_id) === String(run.model_name)) ? [] : [['model', String(row.model_id)] as [string, string]]),
           ...(isMissing(row.attempt_number) ? [] : [['attempt', String(row.attempt_number)] as [string, string]]),
-          // OMN-21166 AC54: candidate tiers read as words; the served keys stay in the data.
-          ...(candidates.length === 0 ? [] : [['candidates', candidates.map(tierLabel).join(', ')] as [string, string]]),
+          // OMN-21166 AC54: candidate tiers read as words; OMN-27474 AC40: a cloud route's model ids read as served.
+          ...(candidates.length === 0 ? [] : [['candidates', candidates.map(candidateLabel).join(', ')] as [string, string]]),
         ];
         return (
           <li
