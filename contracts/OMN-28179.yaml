@@ -1,0 +1,52 @@
+# SPDX-FileCopyrightText: 2026 OmniNode.ai Inc.
+# SPDX-License-Identifier: MIT
+schema_version: "1.0.0"
+ticket_id: "OMN-28179"
+title: "omnidash's Typecheck & Tests job runs its vitest suite in 3 parallel shards, so PR CI drops from about 8 minutes to about 4"
+summary: >-
+  The single Typecheck & Tests job took a median 7.7 minutes over 35 CI runs, 415 s of it the vitest run. The suite now
+  runs as 3 shards in parallel: shard 1 inside Typecheck & Tests, which keeps no needs and no if (OMN-19612), and
+  shards 2 and 3 in a matrix job. Each shard writes a blob report with its own coverage floor off; Tests (merged
+  coverage) merges the three and applies vitest.config.ts's thresholds once. Storybook's build is its own parallel job,
+  and CI Summary needs and checks all three new jobs.
+is_seam_ticket: false
+interface_change: false
+interfaces_touched: []
+requirements:
+  - id: "req-omn28179-vitest-shards"
+    statement: "The vitest suite runs as 3 parallel shards, all of them, and one merge applies the coverage floor to the total."
+    acceptance:
+      - id: "AC1"
+        statement: >-
+          AC1: tests run as 3 shards with blob reports and the per-shard floor off (shard 1 in Typecheck & Tests, 2-3 in
+          test-shard), and Tests (merged coverage) merges them, applies the thresholds and uploads coverage-report;
+          Typecheck & Tests keeps no needs and no if -- falsifier: python3 -m pytest
+          tests/ci/test_vitest_shards_omn28179.py tests/ci/test_precommit_ci_backstops_omn19612.py -q fails when a
+          shard is dropped, a shard keeps the floor, or the job gains a needs
+      - id: "AC2"
+        statement: >-
+          AC2: the merged test count equals the unsharded count on the same commit -- falsifier: the merge job's summary
+          and a local unsharded vitest run on the NUC, both recorded in the PR (4312 and 4312 at f371af91)
+      - id: "AC3"
+        statement: >-
+          AC3: CI Summary fails when any shard, the merge or Storybook fails -- falsifier: python3 -m pytest
+          tests/ci/test_vitest_shards_omn28179.py -q -k ci_summary fails when a result check is removed; a control commit
+          with one failing test turns CI Summary red and is reverted before merge
+      - id: "AC4"
+        statement: >-
+          AC4: integrated: after merge, the median PR CI time over 10 runs is under 5 minutes -- falsifier: gh run list
+          job times for those 10 runs
+evidence_requirements: []
+emergency_bypass:
+  enabled: false
+  justification: ""
+  follow_up_ticket_id: ""
+dod_evidence:
+  - id: "dod-omn28179-shards-wired"
+    description: "AC1 and AC3: every shard runs once without its own floor, the merge applies the floor, CI Summary reads every new job, and Typecheck & Tests stays unconditional."
+    source: "manual"
+    binds_ac: ["AC1", "AC3"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "python3 -m pytest tests/ci/test_vitest_shards_omn28179.py tests/ci/test_precommit_ci_backstops_omn19612.py -q --noconftest -p no:cacheprovider -c /dev/null"
+        cwd: "${OMNI_HOME}/omnidash"

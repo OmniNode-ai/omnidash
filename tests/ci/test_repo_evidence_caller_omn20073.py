@@ -98,6 +98,10 @@ def test_ci_summary_judges_only_its_own_needs_never_external_check_runs() -> Non
     assert summary["name"] == "CI Summary"
     assert set(summary["needs"]) == {
         "test",
+        # OMN-28179: the other test shards, the merged-coverage check and Storybook.
+        "test-shard",
+        "test-coverage",
+        "storybook",
         "tenant-rls",
         "public-runner-placement",
         "activity-breakdown-labels",
