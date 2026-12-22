@@ -50,3 +50,19 @@ dod_evidence:
       - check_type: "test_passes"
         check_value: "python3 -m pytest tests/ci/test_vitest_shards_omn28179.py tests/ci/test_precommit_ci_backstops_omn19612.py -q --noconftest -p no:cacheprovider -c /dev/null"
         cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn28179-ac2-every-shard-runs"
+    description: "AC2: shards 1, 2 and 3 each run exactly once, so the merged report holds the whole suite (4312 merged and 4312 unsharded on the NUC at f371af91; the PR's merge job shows the CI count)."
+    source: "manual"
+    binds_ac: ["AC2"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "python3 -m pytest tests/ci/test_vitest_shards_omn28179.py -q --noconftest -p no:cacheprovider -c /dev/null -k every_shard"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn28179-ac4-summary-reads-the-merge"
+    description: "AC4: at the head, CI Summary reads the merged-coverage job's result (the same grep exits 1 on the merge base, which has no such job); the 10-run median is read with gh run list after the merge."
+    source: "manual"
+    binds_ac: ["AC4"]
+    checks:
+      - check_type: "command"
+        check_value: "bash -c 'git show HEAD:.github/workflows/ci.yml | grep -F needs.test-coverage.result'"
+        cwd: "${OMNI_HOME}/omnidash"
