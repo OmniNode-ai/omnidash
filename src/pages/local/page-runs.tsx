@@ -562,7 +562,7 @@ export function RunsTable({ decisions, sessions, now = Date.now(), pageSize = 25
       </div>
       {/* Lakshman 2026-11-04: the scope line ("N recent runs returned; earlier history is not included") and the totals
           line under it are removed from Runs; the pager below still counts the matching runs. */}
-      {routingSlot && createPortal(<RoutingAnalysis rows={runs} complete={!truncated} />, routingSlot)}
+      {routingSlot && createPortal(<RoutingAnalysis rows={runs} complete={!truncated} hosted={hosted} />, routingSlot)}
       {shown.length === 0 ? <EmptyState>No runs match these filters</EmptyState> : (
         <>
           <div className={`local-runs-list-detail${selectedRun ? ' local-runs-list-detail--selected' : ''}`}>

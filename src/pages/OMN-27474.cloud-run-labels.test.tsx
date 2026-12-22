@@ -16,7 +16,9 @@
 //   L3  a model id among the candidates is reworded as if it were a tier name, or a tier name loses its words;
 //   L4  a cloud run from before the timing reached dev says the cloud does not record it, or gives no reason;
 //   L5  a later cloud run with no whole-run time is told it was recorded before the timing existed;
-//   L6  a served duration is replaced by any of these sentences.
+//   L6  a served duration is replaced by any of these sentences;
+//   L7  the Runs page Routing table still says "Not recorded" for a hosted run's requested model, or marks a run
+//       that named no model as Rerouted (review of omnidash#578).
 import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
@@ -31,6 +33,7 @@ import { CLOUD_RUN_TIMING_SINCE, durationText } from '@/contracts/run-duration';
 import { HostedReaderContext } from '@/hooks/useHostedDashboard';
 import { RunSummary, RunTimeline } from '@/pages/local/page-workflow';
 import { candidateLabel, requestedModelText } from '@/pages/local/plain-text';
+import { routesOf } from '@/pages/local/decision-analysis';
 
 afterEach(() => cleanup());
 const as = (hosted: boolean) => function Hosted({ children }: { children: ReactNode }) {
@@ -113,5 +116,30 @@ describe('OMN-27474 AC40: Duration on a cloud run', () => {
       for (const at of [before, after]) expect(durationText('6.7 s', 6700, hosted, at)).toBe('6.7 s');
     }
     expect(durationText('Not measured', null, false, before)).toBe('Not measured');
+  });
+});
+
+describe('OMN-27474 AC40 L7: the Routing table reads like the rest of the Runs page', () => {
+  const routed = (requested: string | null, tier: string) => ({
+    correlation_id: 'c9feea41-83ad-4344-8a87-fa2d247cbe0a', requested_model: requested, model_name: 'example-vendor/served-model',
+    cost_tier_name: tier, backend_id: 'openrouter', finish_reason: 'stop', escalation_count: 0, execution_ms: 6700,
+  });
+
+  it('L7: a hosted run that named no model reads as the run details do, and is not marked Rerouted', () => {
+    const [own] = routesOf([routed(null, 'tenant_overlay')], true);
+    expect(own.requested).toBe(requestedModelText(null, true, 'tenant_overlay'));
+    expect(own.requested).toBe('None chosen, routed from your model list');
+    expect(own.requestedRecorded).toBe(false);
+    const [other] = routesOf([routed(null, 'cheap_frontier')], true);
+    expect(other.requested).toBe('None chosen');
+  });
+
+  it('L7: local keeps Not recorded, and a named model that differs from the served one is still Rerouted', () => {
+    const [local] = routesOf([routed(null, 'local')]);
+    expect(local.requested).toBe('Not recorded');
+    expect(local.requestedRecorded).toBe(false);
+    const [asked] = routesOf([routed('example-vendor/second-model', 'tenant_overlay')], true);
+    expect(asked.requested).toBe('example-vendor/second-model');
+    expect(asked.requestedRecorded).toBe(true);
   });
 });

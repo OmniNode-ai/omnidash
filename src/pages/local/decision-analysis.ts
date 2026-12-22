@@ -6,6 +6,7 @@
  * is not covered, never 0. Savings are not summed here: OMN-19980 AC2d keeps every savings figure on metering-summary.v1.
  */
 import { runDurationOf } from '@/contracts/run-duration';
+import { requestedModelText } from '@/pages/local/plain-text';
 
 type Row = Record<string, unknown>;
 
@@ -204,15 +205,21 @@ export function qualityTrend(rows: readonly unknown[], by: TrendSeriesBy, days =
 
 export interface Route {
   requested: string; routed: string; tier: string; backend: string; finish: string; escalations: string;
+  /** Whether the run named a model; the requested text alone cannot say (OMN-27474: hosted runs read "None chosen"). */
+  requestedRecorded: boolean;
   totals: Totals;
 }
 
-/** AC206: the sample grouped by how each run was routed; a field a run did not record is Not recorded, not a failure. */
-export function routesOf(rows: readonly unknown[]): Route[] {
+/**
+ * AC206: the sample grouped by how each run was routed; a field a run did not record is Not recorded, not a failure.
+ * OMN-27474 AC40: the requested model reads as the run details read it, so a hosted run that named none says the route chose.
+ */
+export function routesOf(rows: readonly unknown[], hosted = false): Route[] {
   const field = (row: Row, name: string) => (isMissing(row[name]) ? NOT_RECORDED : String(row[name]));
   const groups = new Map<string, { route: Omit<Route, 'totals'>; members: Row[] }>();
   for (const row of asRecords(rows)) {
-    const route = { requested: field(row, 'requested_model'), routed: field(row, 'model_name'), tier: field(row, 'cost_tier_name'),
+    const route = { requested: requestedModelText(row.requested_model, hosted, row.cost_tier_name),
+      requestedRecorded: !isMissing(row.requested_model), routed: field(row, 'model_name'), tier: field(row, 'cost_tier_name'),
       backend: field(row, 'backend_id'), finish: field(row, 'finish_reason'), escalations: field(row, 'escalation_count') };
     const key = Object.values(route).join('\u0000');
     const entry = groups.get(key) ?? { route, members: [] };
