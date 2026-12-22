@@ -25,7 +25,7 @@ import { RoutingAnalysis } from '@/pages/local/usage-analysis';
 import { Badge, ConfirmDialog, DashboardTabs, DataTable, Dialog, Dropdown, EmptyState, Fact, FactList, InfoTip, Panel, PanelTitle, Tooltip } from '@/theme/design-system/components';
 import { Bot, ChartArea, CircleCheck, CircleDollarSign, FileJson, FileSpreadsheet, Gauge, Layers, ListChecks, Server, Timer, TriangleAlert } from '@/theme/design-system/icons';
 import { isFixtureRow } from '@/pages/local/fixture-rows';
-import { failureCauseLabel, failureDetailText, taskLabel, tierLabel } from '@/pages/local/plain-text';
+import { failureCauseLabel, failureDetailText, requestedModelText, taskLabel, tierLabel } from '@/pages/local/plain-text';
 import { causeLabelOf, useRunFilter } from '@/pages/local/run-filter';
 import { Meter } from '@/theme/design-system/charts';
 import { ConceptIcon, FieldIcon } from '@/components/dashboard/FieldIcon';
@@ -562,7 +562,7 @@ export function RunsTable({ decisions, sessions, now = Date.now(), pageSize = 25
       </div>
       {/* Lakshman 2026-11-04: the scope line ("N recent runs returned; earlier history is not included") and the totals
           line under it are removed from Runs; the pager below still counts the matching runs. */}
-      {routingSlot && createPortal(<RoutingAnalysis rows={runs} complete={!truncated} />, routingSlot)}
+      {routingSlot && createPortal(<RoutingAnalysis rows={runs} complete={!truncated} hosted={hosted} />, routingSlot)}
       {shown.length === 0 ? <EmptyState>No runs match these filters</EmptyState> : (
         <>
           <div className={`local-runs-list-detail${selectedRun ? ' local-runs-list-detail--selected' : ''}`}>
@@ -669,7 +669,7 @@ export function RunsTable({ decisions, sessions, now = Date.now(), pageSize = 25
                     </button>
                   </td>}
                   {showRouting && <>
-                    <td data-label="Requested model" className="local-dashboard-cell-token" data-cell="requested-model">{recorded(run.requested_model)}</td>
+                    <td data-label="Requested model" className="local-dashboard-cell-token" data-cell="requested-model">{requestedModelText(run.requested_model, hosted, run.cost_tier_name)}</td>
                     <td data-label="Finish reason" data-cell="finish-reason"><QuietUnlessUnusual value={run.finish_reason} usual={text => text === 'stop'} usualText="Finished normally (stop)" /></td>
                     <td data-label="Escalations" data-cell="escalations" data-num=""><QuietUnlessUnusual figure value={run.escalation_count} usual={text => Number(text) === 0} usualText="No escalation" /></td>
                   </>}
@@ -721,7 +721,7 @@ export function RunsTable({ decisions, sessions, now = Date.now(), pageSize = 25
                   case 'cost': return [<Fact key="Cost" term={<><ConceptIcon concept="cost" size={13} />Cost</>} data-field-tone="cost">{costOf(selectedSession, run)}</Fact>];
                   case 'savings': return [<Fact key="Modelled saving" term={<><ConceptIcon concept="savings" size={13} />Modelled saving</>} data-field-tone="savings">{runModelledCell(run)}</Fact>];
                   // OMN-27474 AC4: on the hosted dashboard a run with no whole-run time says why.
-                  case 'duration': return [<Fact key="Duration" term={<><ConceptIcon concept="duration" size={13} />Duration</>} data-field-tone="duration">{durationText(duration(runDurationOf(run)), runDurationOf(run), hosted)}</Fact>];
+                  case 'duration': return [<Fact key="Duration" term={<><ConceptIcon concept="duration" size={13} />Duration</>} data-field-tone="duration">{durationText(duration(runDurationOf(run)), runDurationOf(run), hosted, run.created_at)}</Fact>];
                   case 'backend': return [<Fact key="Backend" term={<><ConceptIcon concept="backend" size={13} />Backend</>} data-field-tone="backend">{recorded(run.backend_id)}</Fact>];
                   case 'host': return [<Fact key="Host" term={<><ConceptIcon concept="host" size={13} />Host</>} data-field-tone="host">{recorded(run.host)}</Fact>];
                   case 'baseline': return [<Fact key="Baseline model" term={<><ConceptIcon concept="baseline" size={13} />Baseline model</>} data-field-tone="baseline">{recorded(isMissing(run.savings_baseline_model) ? selectedSession?.baseline_model : run.savings_baseline_model)}</Fact>];
@@ -736,7 +736,7 @@ export function RunsTable({ decisions, sessions, now = Date.now(), pageSize = 25
                         share={selectedScore} mark={Number.isFinite(selectedRequiredBar) ? selectedRequiredBar : null} />
                     </Fact>,
                     <Fact key="Required bar" term={<><ConceptIcon concept="threshold" size={13} />Required bar</>} data-field-tone="threshold">{isMissing(run.required_bar) ? 'bar not measured' : measuredText(run.required_bar)}</Fact>];
-                  case 'routing-model': return [<Fact key="Requested model" term={<><ConceptIcon concept="routing-model" size={13} />Requested model</>} data-field-tone="routing-model">{recorded(run.requested_model)}</Fact>];
+                  case 'routing-model': return [<Fact key="Requested model" term={<><ConceptIcon concept="routing-model" size={13} />Requested model</>} data-field-tone="routing-model">{requestedModelText(run.requested_model, hosted, run.cost_tier_name)}</Fact>];
                   case 'completion': return [<Fact key="Finish reason" term={<><ConceptIcon concept="completion" size={13} />Finish reason</>} data-field-tone="completion">{recorded(run.finish_reason)}</Fact>];
                   case 'escalated': return [<Fact key="Escalations" term={<><ConceptIcon concept="escalated" size={13} />Escalations</>} data-field-tone="escalated">{measuredText(run.escalation_count)}</Fact>];
                   default: return [];

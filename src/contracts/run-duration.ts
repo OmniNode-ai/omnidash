@@ -20,12 +20,31 @@ export function modelCallTimeOf(
   return latency === null || latency === undefined ? run?.delegation_latency_ms : latency;
 }
 
-/** OMN-27474 AC4: why a cloud run has no Duration. Its run result carries the model call alone (ModelDelegationResult). */
-export const HOSTED_DURATION_REASON = 'the cloud does not record the whole-run time yet.';
+/**
+ * OMN-27474 AC40: when dev first ran the cloud run timing (omnimarket #8237, pinned by omninode_infra 7ad5bd6f). A cloud
+ * run recorded before it never carried its whole-run time; one recorded since carries it unless the cloud lost it.
+ */
+export const CLOUD_RUN_TIMING_SINCE = '2026-12-21T03:46:15Z';
 
-/** The Duration text: as formatted, except a hosted run with no served duration says why it is not measured. */
-export function durationText(formatted: string, value: unknown, hosted: boolean): string {
-  return hosted && (value === null || value === undefined) ? `Not measured: ${HOSTED_DURATION_REASON}` : formatted;
+/** OMN-27474 AC40: why a cloud run recorded before CLOUD_RUN_TIMING_SINCE has no Duration. */
+export const HOSTED_DURATION_REASON = 'recorded before the cloud kept the whole-run time.';
+
+/** OMN-27474 AC40: why a later cloud run (or one with no readable time) has no Duration. No cause is claimed. */
+export const HOSTED_DURATION_UNRECORDED = 'the cloud did not record this run\'s whole-run time.';
+
+function recordedBeforeCloudTiming(recordedAt: unknown): boolean {
+  if (typeof recordedAt !== 'string' && !(recordedAt instanceof Date)) return false;
+  const at = recordedAt instanceof Date ? recordedAt.getTime() : Date.parse(recordedAt);
+  return Number.isFinite(at) && at < Date.parse(CLOUD_RUN_TIMING_SINCE);
+}
+
+/**
+ * The Duration text: as formatted, except a hosted run with no served duration says why it is not measured. A run
+ * recorded before the cloud kept the whole-run time says so; any other says only that the cloud did not record it.
+ */
+export function durationText(formatted: string, value: unknown, hosted: boolean, recordedAt?: unknown): string {
+  if (!hosted || !(value === null || value === undefined)) return formatted;
+  return `Not measured: ${recordedBeforeCloudTiming(recordedAt) ? HOSTED_DURATION_REASON : HOSTED_DURATION_UNRECORDED}`;
 }
 
 /** The run's served duration, read from the one column the backend names. */
