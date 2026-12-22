@@ -54,6 +54,8 @@ def test_each_shard_writes_a_blob_and_skips_the_floor() -> None:
     for job_id in ("test", "test-shard"):
         (command,) = _shard_commands(jobs[job_id])
         assert "--reporter=blob" in command and "--coverage" in command, job_id
+        assert "--reporter=default" in command, f"{job_id}'s log would not name a failing test"
+        assert "--outputFile.blob=" in command, job_id
         for flag in THRESHOLDS_OFF:
             assert flag in command, f"{job_id} would judge one shard against the whole-suite floor ({flag})"
 

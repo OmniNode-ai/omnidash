@@ -57,10 +57,12 @@ jobs:
       # the same time, and `test-coverage` merges all three and checks coverage.
       # A shard covers a third of the suite, so its own total is not compared
       # with the floor; only the merged total is.
+      # The default reporter runs beside the blob one so a failing shard's log
+      # names the failing test; the blob alone prints only its file path.
       - name: Run test shard 1/3 with coverage
         run: >-
-          npx vitest run --shard=1/3 --reporter=blob --coverage
-          --outputFile=.vitest-reports/blob-1.json
+          npx vitest run --shard=1/3 --reporter=default --reporter=blob --coverage
+          --outputFile.blob=.vitest-reports/blob-1.json
           --coverage.thresholds.lines=0 --coverage.thresholds.functions=0
           --coverage.thresholds.statements=0 --coverage.thresholds.branches=0
         env:
@@ -102,8 +104,8 @@ jobs:
 
       - name: Run test shard with coverage
         run: >-
-          npx vitest run --shard=${{ matrix.shard }}/3 --reporter=blob --coverage
-          --outputFile=.vitest-reports/blob-${{ matrix.shard }}.json
+          npx vitest run --shard=${{ matrix.shard }}/3 --reporter=default --reporter=blob --coverage
+          --outputFile.blob=.vitest-reports/blob-${{ matrix.shard }}.json
           --coverage.thresholds.lines=0 --coverage.thresholds.functions=0
           --coverage.thresholds.statements=0 --coverage.thresholds.branches=0
         env:
