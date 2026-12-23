@@ -95,8 +95,8 @@ timeouts:
   #   (default 10 s, OMN-26665).
   # work_figures_read_timeout_ms: how long a page load waits for the work-figures setting before it keeps the local
   #   default and reads the Running and Done feeds anyway (default 2 s, OMN-27474).
-  # cloud_models_timeout_ms: the hosted /models read from the tenant's saved keys (default 5 s). The server reads this one
-  #   straight from this file (server/data-source-contract.ts), so it is not in the generated defaults.
+  # cloud_models_timeout_ms: the hosted /models read from the tenant's saved keys (default 5 s). The server starts from the
+  #   generated default and a value named here or in contract.local.yaml wins (server/data-source-contract.ts).
   # generate_request_timeout_ms: the node-generation request. The runtime edge accepts a terminal wait up to 600 s and the
   #   transport adds five seconds of grace, so it must not inherit the projection-read bound (default 610 s).
   fetch_timeout_ms: "20000"

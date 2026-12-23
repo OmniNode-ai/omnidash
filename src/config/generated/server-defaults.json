@@ -1,0 +1,4 @@
+{
+  "_generated": "Do not edit. Source: contract.yaml. Regenerate with: npm run generate:config",
+  "CLOUD_MODELS_TIMEOUT_MS_DEFAULT": 5000
+}
