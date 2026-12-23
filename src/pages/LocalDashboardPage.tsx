@@ -17,7 +17,7 @@ import { resolveEffectiveDataSource } from '@/data-source/data-source-override';
 import { resolveConfiguredTenant } from '@/data-source/projection-tenant';
 import { latestServedRead, publishLocalPageRead, requestLocalPageRefresh, subscribeLocalPageRefresh } from '@/services/local-page-refresh';
 import { PAGE_PATHS, rememberOverviewWindow } from '@/navigation/page-routes';
-import { readWorkflowRunId, writeWorkflowRunId } from '@/navigation/workflow-url-state';
+import { readWorkflowFrom, readWorkflowRunId, writeWorkflowRunId } from '@/navigation/workflow-url-state';
 import { InsightsWindowContext, OverviewRunsContext, type ActivityWindow } from '@/pages/local/insight-charts';
 import { DashboardTabs, EmptyState, Panel, PanelTitle } from '@/theme/design-system/components';
 import { Bot, CalendarRange, ChartArea, ChartPie, Layers } from '@/theme/design-system/icons';
@@ -40,7 +40,7 @@ import { type Row, asRecord, asRecords, isMissing, metricConfigFor, timeOf } fro
 import { WorkflowRun } from '@/pages/local/page-workflow';
 import { NoRunsYet } from '@/pages/local/page-runs';
 import { meteringRunsTotal } from '@/pages/local/runs-count';
-import { hideFixtureRuns } from '@/pages/local/fixture-rows';
+import { hideFixtureRuns, readRunRecords, type RunRecords } from '@/pages/local/fixture-rows';
 import { NoProviderKeys } from '@/pages/local/page-settings';
 import { OverviewStatusStrip } from '@/pages/local/page-overview';
 import { readWorkFiguresSetting, type WorkFiguresReader } from '@/services/feature-flag-service';
@@ -88,8 +88,16 @@ export function LocalDashboardPage({ pageName, syncUrl = false, navigationCache,
   const destination: AppPage = embedded ? 'local-settings' : `local-${pageName}` as AppPage;
   const Frame = embedded ? 'div' : 'main';
   const [rawSnapshots, setSnapshots] = useState<BoundProjectionSnapshot[]>([]);
+  // OMN-27817: only Runs, and a run opened from its Experiments view, show experiments; every other page is real.
+  const pageSearch = useSearch();
+  const recordsAddress = !syncUrl ? ''
+    : pageName === 'runs' ? pageSearch
+    : pageName === 'workflow' && readWorkflowRunId(pageSearch) !== null ? readWorkflowFrom(pageSearch)?.split('?')[1] ?? ''
+    : '';
+  const records: RunRecords = readRunRecords(recordsAddress);
+  const experiments = records === 'experiments';
   // OMN-27629 item 5: fixture runs leave here, so every page below counts the same real rows.
-  const { snapshots, hidden: fixturesHidden } = useMemo(() => hideFixtureRuns(rawSnapshots), [rawSnapshots]);
+  const { snapshots, hidden: fixturesHidden } = useMemo(() => hideFixtureRuns(rawSnapshots, records), [rawSnapshots, records]);
   // OMN-27474 spec r5 AC11: the Runs card names the all-time total beside the returned runs, from the metering
   // summary the loader reads for the Runs header. A failed or unusable read leaves it unknown ("Latest N runs").
   const meteringRead = pageName === 'runs' ? snapshots.find(snapshot => snapshot.topic === METERING_SUMMARY_TOPIC && !snapshot.failure) : undefined;
@@ -400,6 +408,8 @@ export function LocalDashboardPage({ pageName, syncUrl = false, navigationCache,
           // OMN-26623: the weekly delegation-quality section reads the cells delegation.quality-weekly.v1 serves.
           : component.component_id === 'usage-delegation-quality' ? <DelegationQualitySection rows={rows} />
           : pricing ? <PricingFacts rows={rows as Record<string, unknown>[]} />
+          // OMN-27817: an empty Experiments view is not a first run.
+          : experiments && component.component_id === 'recent-runs' && rows.length === 0 ? <EmptyState>No experiment records returned.</EmptyState>
           : emptyState === 'NO_RUNS_YET' ? <NoRunsYet />
           : emptyState ? <EmptyState>Baseline unresolved</EmptyState>
           : component.component_kind === 'table' ? (
@@ -548,7 +558,7 @@ export function LocalDashboardPage({ pageName, syncUrl = false, navigationCache,
             read; a read that failed draws no strip (its panels say why). */}
         {!loading && !error && page && pageName === 'runs' && (() => {
           const read = snapshots.find(snapshot => snapshot.topic === DELEGATION_DECISIONS_TOPIC);
-          return read && !read.failure ? <RunsKpis rows={read.rows} now={now} complete={read.truncated !== true} total={runsTotal} /> : null;
+          return read && !read.failure ? <RunsKpis rows={read.rows} now={now} complete={read.truncated !== true} total={experiments ? null : runsTotal} /> : null;
         })()}
         {!loading && !error && page && pageName === 'usage' && (() => {
           const read = snapshots.find(snapshot => snapshot.topic === METERING_SUMMARY_TOPIC);
@@ -582,6 +592,14 @@ export function LocalDashboardPage({ pageName, syncUrl = false, navigationCache,
           </div>;
         })()}
       </header>}
+      {pageName === 'runs' && syncUrl && <div className="local-dashboard-filters local-run-filter">
+        <div role="group" aria-label="Runs view" className="local-run-filter-results">
+          {([['real', 'Real traffic', ''], ['experiments', 'Experiments', '?records=experiments']] as const).map(([value, label, query]) => (
+            <button key={value} type="button" aria-pressed={records === value}
+              onClick={() => navigateWindow(`${PAGE_PATHS['local-runs']}${query}`)}>{label}</button>
+          ))}
+        </div>
+      </div>}
       {fixturesHidden > 0 && <p className="local-dashboard-caption" data-testid="fixtures-hidden" role="note">
         {`${formatDashboardCount(fixturesHidden)} fixture ${fixturesHidden === 1 ? 'run' : 'runs'} hidden: sample data, not counted on any page.`}</p>}
       {loading && <p role="status">Loading runtime exposures…</p>}
@@ -771,7 +789,8 @@ export function LocalDashboardPage({ pageName, syncUrl = false, navigationCache,
                   return insights ? renderComponent(insights) : null;
                 })()}
                 {(() => {
-                  const tiers = page.components.find(component => component.component_id === 'runs-tier-mix');
+                  // OMN-27817: the tier breakdown is a server total of real traffic, so the Experiments view leaves it out.
+                  const tiers = experiments ? undefined : page.components.find(component => component.component_id === 'runs-tier-mix');
                   return (
                     <Panel className="local-runs-routing-panel" aria-labelledby="runs-routing-title" aria-busy="false">
                       <PanelTitle id="runs-routing-title"><ConceptIcon concept="runs-analysis" label="Routing" size={16} />Routing</PanelTitle>

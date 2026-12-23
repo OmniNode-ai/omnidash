@@ -18,6 +18,7 @@ import { rowsForLocalBinding, DELEGATION_DECISIONS_TOPIC, RUN_TRACE_TOPIC, CORRE
 import { useModelIdentityStyle } from '@/components/dashboard/model-tiers';
 import { CopyButton, type Row, asRecords, causeTextOf, duration, isMissing, measuredText, modelOrUnknown, newestFirst, recorded, recordedCount, recordedTokens, statusOf, tierOf, tokensTitle } from '@/pages/local/page-shared';
 import { NoRunsYet } from '@/pages/local/page-runs';
+import { isExperimentRow } from '@/pages/local/fixture-rows';
 
 /** A served flag as a word. The stores serve it as 1 and 0 or as true and false; anything else is shown as served. */
 function yesOrNo(value: unknown): string {
@@ -379,6 +380,7 @@ export function WorkflowRun({ component, snapshots, requested, onOpen }: Workflo
       <p className="local-dashboard-subtitle local-run-title">
         Run <code>{runId}</code>
         {requested === null && <span className="local-run-tag">newest run</span>}
+        {isExperimentRow(decision) && <Badge>Experiment</Badge>}
         <CopyButton text={runId} label="Copy the run id" />
         <RunsBackLink />
         <RunNeighbours decisions={decisions} runId={runId} />
