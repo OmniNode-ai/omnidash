@@ -145,7 +145,7 @@ export function HostedSystemStatus() {
         <span className="local-provider-status" data-tone={service.running ? 'pass' : 'fail'}>
           <span className="local-provider-dot" aria-hidden="true" />{service.running ? 'Running' : 'Not answering'}
         </span>
-        {service.checked_at !== null && <> · checked <When value={service.checked_at} /></>}
+        {service.checked_at !== null && <span className="hosted-settings-checked">Checked <When value={service.checked_at} /></span>}
       </Fact>)}
       <Fact term="Newest run"><NewestRunValue newest={newest} /></Fact>
     </FactList>

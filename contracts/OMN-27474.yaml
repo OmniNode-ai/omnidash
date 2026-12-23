@@ -335,6 +335,14 @@ dod_evidence:
       - check_type: "test_passes"
         check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/server/cloud-settings.omn27474-r7.test.ts tests/pages/hosted-settings.omn27474-r7.test.tsx src/pages/OMN-27474.hosted.test.tsx"
         cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn27474-ac36-cloud-row-no-command"
+    description: "AC36 (screen fix): an opened cloud provider row that is set up names no terminal command, since the cloud's keys are managed in the app, while an opened local row keeps the onex models add command. U5 fails on dev's model-keys.tsx and passes on this change."
+    source: "manual"
+    binds_ac: ["AC36"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/pages/hosted-settings.omn27474-r7.test.tsx"
+        cwd: "${OMNI_HOME}/omnidash"
   - id: "dod-omn27474-release-1120-version"
     description: >-
       AC44 (version part): tests/ci/test_release_version_omn21469.py pins package.json version, package-lock.json version

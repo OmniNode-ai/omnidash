@@ -12,7 +12,8 @@
  *   U2  hosted Access shows this machine's page, misses one of the four served facts, or says "this machine"
  *   U3  hosted System status shows this machine's services, reads a service state wrongly, or has no newest-run time
  *   U4  the local Access and System status change, or read the hosted answers
- *   U5  a served setup note or test note is not what the provider row shows, or the key caption names the terminal
+ *   U5  a served setup note or test note is not what the provider row shows, an opened cloud row that is set up names
+ *       the terminal command, or the key caption names the terminal
  */
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -145,6 +146,8 @@ describe('OMN-27474 r7 AC32/AC36: the provider list shows the cloud\'s own sente
     expect(openrouter.textContent).toContain('The cloud does not record key tests yet');
     expect(openrouter.textContent).not.toContain('Not tested');
     expect(openrouter.textContent).not.toContain('not tested yet');
+    // The opened row of a set-up cloud provider names no terminal command: its key is managed in the app.
+    expect(openrouter.textContent).not.toContain('onex models add');
     const anthropic = screen.getByRole('article', { name: 'anthropic' });
     expect(anthropic.textContent).toContain('Add its key on the Provider API Keys page in the OmniNode app.');
     expect(anthropic.textContent).not.toContain('onex models add');
@@ -163,6 +166,7 @@ describe('OMN-27474 r7 AC32/AC36: the provider list shows the cloud\'s own sente
     const openrouter = await screen.findByRole('article', { name: 'OpenRouter' });
     expect(openrouter.textContent).toContain('Not tested');
     expect(openrouter.textContent).toContain('Set up, not tested yet');
+    expect(openrouter.textContent).toContain('onex models add openrouter');
     expect(screen.getByRole('article', { name: 'anthropic' }).textContent).toContain('onex models add anthropic');
     expect(document.body.textContent).toContain('in the terminal with onex models add');
   });
