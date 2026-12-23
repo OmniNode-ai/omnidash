@@ -154,6 +154,9 @@ function ProviderCard({ row, keys, listed = true }: { row: ModelProviderRow; key
   const servedSetup = missing(row.setup_note) ? null : String(row.setup_note);
   const setup = servedSetup !== null ? <>{servedSetup}</> : note !== null ? <>{note}</>
     : <>Set up with <code className="mono">{`onex models add ${row.provider}`}</code></>;
+  // A row carrying the server's own sentences is the cloud's: its key is managed in the app, which the caption names,
+  // so the opened row of a set-up cloud provider shows no terminal command.
+  const cloudRow = !missing(row.setup_note) || !missing(row.test_note);
   const testedOn = tested ? shortDate(last.tested_at) : null;
   const firstKey = keys.find(key => !missing(key.fingerprint));
   return <article className="local-provider-row" aria-label={name} data-tone={status.tone}>
@@ -200,7 +203,7 @@ function ProviderCard({ row, keys, listed = true }: { row: ModelProviderRow; key
             <KeyList provider={name} list={keys} />
           </section>
         </div>
-        {listed && row.set_up && <p className="local-provider-setup">{setup}</p>}
+        {listed && row.set_up && !cloudRow && <p className="local-provider-setup">{setup}</p>}
       </div>
     </details>
   </article>;
