@@ -30,6 +30,10 @@ export interface ModelProviderRow {
   /** Whether routing tries this provider first, and the model it starts with, when the server serves them. */
   tried_first?: boolean | null;
   first_model?: string | null;
+  /** OMN-27474 r7 AC32: the server's own sentence for how a provider that is not set up gets set up (the hosted dashboard). */
+  setup_note?: string | null;
+  /** OMN-27474 r7 AC36: the server's own sentence for why a set-up provider shows no test (the hosted dashboard). */
+  test_note?: string | null;
 }
 
 /** A refusal or failure, carrying the server's own text. */
@@ -82,6 +86,8 @@ function malformedField(row: unknown): string | null {
   if (!Array.isArray(row.models) || !row.models.every(model => typeof model === 'string')) return 'models';
   if (!(row.tried_first === undefined || row.tried_first === null || typeof row.tried_first === 'boolean')) return 'tried_first';
   if (!optionalText(row.first_model)) return 'first_model';
+  if (!optionalText(row.setup_note)) return 'setup_note';
+  if (!optionalText(row.test_note)) return 'test_note';
   const test = row.last_test;
   if (test === null || test === undefined) return null;
   if (!isRecord(test)) return 'last_test';

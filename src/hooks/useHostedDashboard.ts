@@ -2,7 +2,8 @@
 // or the local one `onex dashboard` serves. The server knows: it signs customers in only when hosted (tenant mode
 // required), and says so on /api/settings/dashboard. The hosted dashboard hides the sections nothing writes in the
 // cloud (system status, alerts, local identity and dashboard access, usage by model and day, run steps) and drops the
-// words that only fit one machine. The local dashboard is unchanged.
+// words that only fit one machine. The local dashboard is unchanged. Revision 7 (AC34/AC35) gives hosted Settings its
+// own Access and System status sections, read from the cloud (src/pages/hosted-settings.tsx).
 import { createContext, useContext, useEffect, useState } from 'react';
 import { environmentLabel } from '@/components/frame/environment-label';
 import { DASHBOARD_SETTINGS_ENDPOINT } from '@/services/feature-flag-service';
@@ -56,9 +57,6 @@ export const HOSTED_HIDDEN_COMPONENTS: ReadonlySet<string> = new Set([
   'api-keys-local-identity',
   'api-keys-access',
 ]);
-
-/** The Settings sections that describe this machine: Access (local identity, dashboard access) and System status. */
-export const HOSTED_HIDDEN_SETTINGS: ReadonlySet<string> = new Set(['access', 'system']);
 
 /** The page as the hosted dashboard shows it: the hidden components left out. The local page is returned as loaded. */
 export function hostedPage<T extends { components: ReadonlyArray<{ component_id: string }> }>(page: T | null, hosted: boolean): T | null {
