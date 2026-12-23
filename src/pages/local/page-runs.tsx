@@ -24,7 +24,7 @@ import { PassRateSparkline, TaskIcon } from '@/pages/local/insight-charts';
 import { RoutingAnalysis } from '@/pages/local/usage-analysis';
 import { Badge, ConfirmDialog, DashboardTabs, DataTable, Dialog, Dropdown, EmptyState, Fact, FactList, InfoTip, Panel, PanelTitle, Tooltip } from '@/theme/design-system/components';
 import { Bot, ChartArea, CircleCheck, CircleDollarSign, FileJson, FileSpreadsheet, Gauge, Layers, ListChecks, Server, Timer, TriangleAlert } from '@/theme/design-system/icons';
-import { isFixtureRow } from '@/pages/local/fixture-rows';
+import { isExperimentRow, isFixtureRow } from '@/pages/local/fixture-rows';
 import { failureCauseLabel, failureDetailText, requestedModelText, taskLabel, tierLabel } from '@/pages/local/plain-text';
 import { causeLabelOf, useRunFilter } from '@/pages/local/run-filter';
 import { Meter } from '@/theme/design-system/charts';
@@ -647,7 +647,7 @@ export function RunsTable({ decisions, sessions, now = Date.now(), pageSize = 25
                   <td data-label="Run" className="local-dashboard-cell-token">
                     {/* WF-3: a run opens its own path on Workflow; a run with no recorded id has nothing to open. */}
                     <RunRef id={run.correlation_id} short />
-                    {isFixture(run) && <Badge>fixture</Badge>}
+                    {isExperimentRow(run) ? <Badge>Experiment</Badge> : isFixture(run) && <Badge>fixture</Badge>}
                   </td>
                   <td data-label="Time" className="local-dashboard-cell-token local-dashboard-cell-time"><RunTimeCell value={run.created_at} /></td>
                   <td data-label="Task type">{isMissing(run.task_type) ? recorded(run.task_type) : <span className="local-task-cell"><TaskIcon task={String(run.task_type)} />{taskLabel(run.task_type)}</span>}</td>
@@ -704,6 +704,7 @@ export function RunsTable({ decisions, sessions, now = Date.now(), pageSize = 25
             {selectedRun && <div className="local-run-detail">
             <p className="local-dashboard-caption local-run-selected-facts">
               <OutcomePill value={statusOf(selectedRun)} />
+              {isExperimentRow(selectedRun) && <Badge>Experiment</Badge>}
               <CellTime value={selectedRun.created_at} />
             </p>
             {/* Lakshman 2026-11-11: the dialog shows the fields the table shows, in its order: with both switches off the

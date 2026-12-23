@@ -1,0 +1,43 @@
+# SPDX-FileCopyrightText: 2026 OmniNode.ai Inc.
+# SPDX-License-Identifier: MIT
+schema_version: "1.0.0"
+ticket_id: "OMN-27817"
+title: "Show recorded experiments in OmniDash Runs without changing organic totals"
+summary: >-
+  AC1 and AC2 of OMN-27817, bound to one new vitest file that fails at the merge base. AC3 (lab walkthrough) is not
+  claimed here.
+is_seam_ticket: false
+interface_change: false
+interfaces_touched: []
+requirements:
+  - id: "req-omn27817-experiments-view"
+    statement: "Recorded experiments have their own Runs view and never mix into real traffic."
+    acceptance:
+      - id: "AC1"
+        statement: >-
+          AC1: Runs offers a visible Experiments view, retains its selection in the URL and labels the served experiment records. Search, status and export respect the selected view. Real traffic stays the default and actual fixtures stay hidden -- falsifier: npm test -- --run src/pages/LocalDashboardPage.experiments.test.tsx
+      - id: "AC2"
+        statement: >-
+          AC2: opening an experiment shows that exact run with its served tokens and outcome, even after reload. Overview and Usage exclude experiment records. A fixture and an unknown source cannot be opted in as an experiment -- falsifier: npm test -- --run src/pages/LocalDashboardPage.experiments.test.tsx
+evidence_requirements: []
+emergency_bypass:
+  enabled: false
+  justification: ""
+  follow_up_ticket_id: ""
+dod_evidence:
+  - id: "dod-omn27817-ac1"
+    description: "AC1: the experiments test drives the rendered pages over stubbed projection reads."
+    source: "manual"
+    binds_ac: ["AC1"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "bash -c 'npm ci --prefer-offline --no-audit --no-fund && npx vitest run src/pages/LocalDashboardPage.experiments.test.tsx'"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn27817-ac2"
+    description: "AC2: the experiments test drives the rendered pages over stubbed projection reads."
+    source: "manual"
+    binds_ac: ["AC2"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "bash -c 'npm ci --prefer-offline --no-audit --no-fund && npx vitest run src/pages/LocalDashboardPage.experiments.test.tsx'"
+        cwd: "${OMNI_HOME}/omnidash"
