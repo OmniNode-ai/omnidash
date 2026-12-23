@@ -23,6 +23,7 @@ environment runs it with --noconftest.
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 from typing import Any
@@ -48,7 +49,7 @@ MOVED = {
 }
 
 
-# The one deadline the server reads straight from the contract (server/data-source-contract.ts).
+# The one deadline the server reads at runtime, starting from the generated default (server/data-source-contract.ts).
 SERVER_READ = "cloud_models_timeout_ms"
 
 
@@ -138,20 +139,24 @@ def test_every_moved_deadline_is_declared_in_the_contract_and_generated_from_it(
     generated = (REPO_ROOT / "src/config/generated/data-source-defaults.ts").read_text(
         encoding="utf-8"
     )
+    server_generated = json.loads(
+        (REPO_ROOT / "src/config/generated/server-defaults.json").read_text(encoding="utf-8")
+    )
     for key, value in declared.items():
-        if key == SERVER_READ:
-            continue
         name = key.upper().replace("_TIMEOUT_MS", "_TIMEOUT_MS_DEFAULT")
-        assert f"export const {name}: number = {int(value)};" in generated, key
+        if key == SERVER_READ:
+            assert server_generated[name] == int(value), key
+        else:
+            assert f"export const {name}: number = {int(value)};" in generated, key
 
 
-def test_the_cloud_models_deadline_is_read_by_the_server_from_the_contract() -> None:
+def test_the_cloud_models_deadline_starts_from_the_generated_default() -> None:
     handler = (REPO_ROOT / "src/handlers/cloud-models.ts").read_text(encoding="utf-8")
     assert "DEFAULT_TIMEOUT_MS" not in handler, "the handler holds no default of its own"
     routes = (REPO_ROOT / "server/routes.ts").read_text(encoding="utf-8")
     assert "timeoutMs: loadCloudModelsTimeoutMs()" in routes
     contract = (REPO_ROOT / "server/data-source-contract.ts").read_text(encoding="utf-8")
-    assert SERVER_READ in contract
+    assert f"{SERVER_READ}: String(serverDefaults.CLOUD_MODELS_TIMEOUT_MS_DEFAULT)," in contract
 
 
 READ_SITES: dict[str, tuple[str, ...]] = {
