@@ -45,7 +45,7 @@ describe('OMN-27474 r7 AC34: the hosted Access answer', () => {
   });
 
   it('A2: falls back to the email, then the tenant id from the configured claim, then the token expiry', () => {
-    const { name: _name, tenant_slug: _slug, ...rest } = CLAIMS;
+    const rest = Object.fromEntries(Object.entries(CLAIMS).filter(([key]) => key !== 'name' && key !== 'tenant_slug'));
     const out = cloudAccess({ accessToken: token({ ...rest, org_id: 'org-0002' }), tenantClaim: 'org_id', sessionEndsAt: null, now: NOW });
     expect(out).toEqual({ status: 200, body: {
       signed_in_as: 'user@example.test', company: 'org-0002', protection: 'OmniNode sign-in',
