@@ -15,6 +15,8 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const contractPath = resolve(__dirname, '..', 'contract.yaml');
 const contractOverlayPath = resolve(__dirname, '..', 'contract.local.yaml');
 const outPath = resolve(__dirname, '..', 'src', 'config', 'generated', 'data-source-defaults.ts');
+// OMN-28095: what only the server imports. A file of its own, because the node and app TypeScript projects cannot share one.
+const serverOutPath = resolve(dirname(outPath), 'server-defaults.ts');
 
 type DataSourceMode = 'sqlite' | 'postgres' | 'file' | 'http';
 
@@ -31,6 +33,7 @@ export interface Defaults {
   localReadTimeoutMs: number;
   spendReadTimeoutMs: number;
   workFiguresReadTimeoutMs: number;
+  cloudModelsTimeoutMs: number;
   generateRequestTimeoutMs: number;
 }
 
@@ -67,6 +70,7 @@ function defaultDataSource(): Defaults {
     localReadTimeoutMs: 5_000,
     spendReadTimeoutMs: 10_000,
     workFiguresReadTimeoutMs: 2_000,
+    cloudModelsTimeoutMs: 5_000,
     generateRequestTimeoutMs: 610_000,
   };
 }
@@ -102,12 +106,12 @@ export function parseContract(raw: string, initial: Defaults = defaultDataSource
     if (!m) continue;
     const [, key, value] = m;
     if (section === 'timeouts') {
-      // cloud_models_timeout_ms is read by the server straight from the contract (server/data-source-contract.ts), not generated.
       const ms = (): number => wholeNumber(key, value, TIMEOUT_MS_FLOOR, TIMEOUT_MS_CEILING, 'timeouts');
       if (key === 'fetch_timeout_ms') defaults.fetchTimeoutMs = ms();
       else if (key === 'local_read_timeout_ms') defaults.localReadTimeoutMs = ms();
       else if (key === 'spend_read_timeout_ms') defaults.spendReadTimeoutMs = ms();
       else if (key === 'work_figures_read_timeout_ms') defaults.workFiguresReadTimeoutMs = ms();
+      else if (key === 'cloud_models_timeout_ms') defaults.cloudModelsTimeoutMs = ms();
       else if (key === 'generate_request_timeout_ms') defaults.generateRequestTimeoutMs = ms();
       continue;
     }
@@ -169,6 +173,16 @@ export const GENERATE_REQUEST_TIMEOUT_MS_DEFAULT: number = ${d.generateRequestTi
 
 mkdirSync(dirname(outPath), { recursive: true });
 writeFileSync(outPath, generated, 'utf8');
+writeFileSync(
+  serverOutPath,
+  `// GENERATED — do not edit. Source: contract.yaml
+// Regenerate with: npm run generate:config
+
+// OMN-28095: how long the server's hosted /models read waits, in milliseconds (contract.yaml timeouts section).
+export const CLOUD_MODELS_TIMEOUT_MS_DEFAULT: number = ${d.cloudModelsTimeoutMs};
+`,
+  'utf8',
+);
 console.log(`[generate:config] wrote ${outPath}`);
 }
 

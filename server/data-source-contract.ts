@@ -3,6 +3,7 @@ import { resolve, join } from 'node:path';
 import { homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { primeStoreSecrets, readPrimedStoreSecret } from '../src/handlers/secret-store.js';
+import { CLOUD_MODELS_TIMEOUT_MS_DEFAULT } from '../src/config/generated/server-defaults.js';
 
 const __dirname = resolve(fileURLToPath(import.meta.url), '..');
 const CONTRACT_PATH = resolve(__dirname, '..', 'contract.yaml');
@@ -82,9 +83,9 @@ function defaultContract(): RuntimeContract {
       heartbeat_enabled: 'true',
       heartbeat_interval_ms: '30000',
     },
-    // OMN-28030: no value of its own; contract.yaml's timeouts section declares it and loadCloudModelsTimeoutMs refuses a contract without it.
+    // OMN-28095: the generated contract default; a runtime contract.yaml or contract.local.yaml that names the key wins.
     timeouts: {
-      cloud_models_timeout_ms: '',
+      cloud_models_timeout_ms: String(CLOUD_MODELS_TIMEOUT_MS_DEFAULT),
     },
     auth: {
       // OMN-13824: tenant auth ships disabled until the Keycloak realm carries
@@ -344,7 +345,8 @@ export function loadRuntimeEdgeConfig(): RuntimeEdgeConfig {
 
 /**
  * OMN-28030: how long the hosted /models read waits, from contract.yaml's timeouts.cloud_models_timeout_ms (a deployment
- * overlay, contract.local.yaml, may name another). A contract with no value, or one outside 100 ms to an hour, is refused.
+ * overlay, contract.local.yaml, may name another). A contract that names none gets the generated contract default
+ * (OMN-28095); a named value outside 100 ms to an hour is refused.
  */
 export function loadCloudModelsTimeoutMs(contract: RuntimeContract = loadContract()): number {
   const raw = contract.timeouts.cloud_models_timeout_ms;

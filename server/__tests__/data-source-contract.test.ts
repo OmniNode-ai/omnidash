@@ -3,6 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync, existsSync, readFileSync } from 'no
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { loadCloudModelsTimeoutMs, loadDataSourceConfig, loadRuntimeContract, loadRuntimeEdgeConfig } from '../data-source-contract.js';
+import { CLOUD_MODELS_TIMEOUT_MS_DEFAULT } from '../../src/config/generated/server-defaults.js';
 
 describe('loadDataSourceConfig', () => {
   const savedEnv: Record<string, string | undefined> = {};
@@ -159,8 +160,13 @@ describe('loadCloudModelsTimeoutMs', () => {
     expect(loadCloudModelsTimeoutMs(loadRuntimeContract(undefined, overlay))).toBe(12000);
   });
 
-  it.each(['', '99', '3600001', 'slow', '2.5'])('refuses a contract whose deadline is "%s"', (value) => {
-    const bare = contractWith(value === '' ? '' : `timeouts:\n  cloud_models_timeout_ms: "${value}"\n`);
+  it('a contract that names no deadline gets the generated contract default', () => {
+    const bare = contractWith('');
+    expect(loadCloudModelsTimeoutMs(loadRuntimeContract(bare, join(dir, 'none.yaml')))).toBe(CLOUD_MODELS_TIMEOUT_MS_DEFAULT);
+  });
+
+  it.each(['99', '3600001', 'slow', '2.5'])('refuses a contract whose deadline is "%s"', (value) => {
+    const bare = contractWith(`timeouts:\n  cloud_models_timeout_ms: "${value}"\n`);
     expect(() => loadCloudModelsTimeoutMs(loadRuntimeContract(bare, join(dir, 'none.yaml')))).toThrow(/timeouts\.cloud_models_timeout_ms/);
   });
 });

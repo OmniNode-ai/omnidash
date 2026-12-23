@@ -5,10 +5,12 @@
 //   P2  an overlay's refresh section being ignored, so the lab cannot slow the page down through config;
 //   P3  an overlay that names a refresh section clobbering the data-source values it does not name;
 //   P4  an interval under the 30 s floor, or a window that is not a whole number in 0..500, being accepted silently.
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parseContract } from '../../scripts/generate-data-source-config';
+import * as generated from '../../src/config/generated/data-source-defaults';
+import * as serverGenerated from '../../src/config/generated/server-defaults';
 
 const BASE_CONTRACT = readFileSync(path.resolve(__dirname, '..', '..', 'contract.yaml'), 'utf8');
 
@@ -63,7 +65,8 @@ describe('OMN-26056 refresh section of the data-source contract', () => {
 //   T1  the base contract's deadlines drifting from the values the pages shipped with;
 //   T2  an overlay's timeouts section being ignored, so a slow lab cannot widen a read through config;
 //   T3  an overlay that names one deadline clobbering the others, or the data-source and refresh values;
-//   T4  a deadline that is not a whole number of milliseconds in 100..3600000 being accepted silently.
+//   T4  a deadline that is not a whole number of milliseconds in 100..3600000 being accepted silently;
+//   T5  a deadline changed in the contract while the committed generated defaults keep the old value.
 describe('OMN-28030 timeouts section of the data-source contract', () => {
   it('T1: the base contract carries the deadlines the pages shipped with', () => {
     const d = parseContract(BASE_CONTRACT);
@@ -71,6 +74,7 @@ describe('OMN-28030 timeouts section of the data-source contract', () => {
     expect(d.localReadTimeoutMs).toBe(5_000);
     expect(d.spendReadTimeoutMs).toBe(10_000);
     expect(d.workFiguresReadTimeoutMs).toBe(2_000);
+    expect(d.cloudModelsTimeoutMs).toBe(5_000);
     expect(d.generateRequestTimeoutMs).toBe(610_000);
   });
 
@@ -97,5 +101,26 @@ describe('OMN-28030 timeouts section of the data-source contract', () => {
     ['deadline that is not a whole number', 'timeouts:\n  generate_request_timeout_ms: "2.5"\n'],
   ])('T4: %s is refused', (_name, overlay) => {
     expect(() => parseContract(overlay, parseContract(BASE_CONTRACT))).toThrow(/timeouts\./);
+  });
+
+  it('T5: the generated defaults carry the six deadlines the contract declares', () => {
+    const overlay = path.resolve(__dirname, '..', '..', 'contract.local.yaml');
+    const base = parseContract(BASE_CONTRACT);
+    const d = existsSync(overlay) ? parseContract(readFileSync(overlay, 'utf8'), base) : base;
+    expect({
+      fetch: generated.FETCH_TIMEOUT_MS_DEFAULT,
+      localRead: generated.LOCAL_READ_TIMEOUT_MS_DEFAULT,
+      spendRead: generated.SPEND_READ_TIMEOUT_MS_DEFAULT,
+      workFiguresRead: generated.WORK_FIGURES_READ_TIMEOUT_MS_DEFAULT,
+      cloudModels: serverGenerated.CLOUD_MODELS_TIMEOUT_MS_DEFAULT,
+      generateRequest: generated.GENERATE_REQUEST_TIMEOUT_MS_DEFAULT,
+    }).toEqual({
+      fetch: d.fetchTimeoutMs,
+      localRead: d.localReadTimeoutMs,
+      spendRead: d.spendReadTimeoutMs,
+      workFiguresRead: d.workFiguresReadTimeoutMs,
+      cloudModels: d.cloudModelsTimeoutMs,
+      generateRequest: d.generateRequestTimeoutMs,
+    });
   });
 });
