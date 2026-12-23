@@ -113,28 +113,3 @@ export async function listModelKeys(): Promise<ModelProviderRow[]> {
   });
   return body.providers as ModelProviderRow[];
 }
-
-/*
- * OMN-27474 r7 AC34/AC35: the hosted Settings Access and System status answers, which server/routes.ts serves from
- * src/handlers/cloud-settings.ts. They sit here beside GET /models, the hosted Settings' other read, so this module
- * owns those two path literals too and only reads them.
- */
-export const HOSTED_ACCESS_ENDPOINT = '/api/hosted/access';
-export const HOSTED_SYSTEM_STATUS_ENDPOINT = '/api/hosted/system-status';
-
-/** A served answer, signed out (401), or failed: any other status, a network failure or a body that is not JSON. */
-export type HostedSettingsRead = { status: 'served'; body: unknown } | { status: 'signed_out' } | { status: 'failed' };
-
-async function readHosted(url: string): Promise<HostedSettingsRead> {
-  try {
-    const res = await fetch(url, { headers: { Accept: 'application/json' } });
-    if (res.status === 401) return { status: 'signed_out' };
-    if (!res.ok) return { status: 'failed' };
-    return { status: 'served', body: await res.json() };
-  } catch {
-    return { status: 'failed' };
-  }
-}
-
-export const readHostedAccess = (): Promise<HostedSettingsRead> => readHosted(HOSTED_ACCESS_ENDPOINT);
-export const readHostedSystemStatus = (): Promise<HostedSettingsRead> => readHosted(HOSTED_SYSTEM_STATUS_ENDPOINT);
