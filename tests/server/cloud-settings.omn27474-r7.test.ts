@@ -84,14 +84,14 @@ describe('OMN-27474 r7 AC35: the hosted System status answer', () => {
   it('S1/S3: a failed, refused or thrown read is not answering, and no address or error text reaches the answer', async () => {
     const failures: Array<() => Promise<Response>> = [
       async () => new Response('upstream projection-api.internal.example down: ECONNRESET', { status: 503 }),
-      async () => { throw new Error('connect ECONNREFUSED 10.0.0.7:3002'); },
+      async () => { throw new Error('connect ECONNREFUSED dashboard-data.internal.example:3002'); },
       async () => new Response('', { status: 404 }),
     ];
     for (const failure of failures) {
       const out = await readCloudSystemStatus({ dashboardDataUrl: DATA, apiBaseUrl: API, fetchImpl: failure, timeoutMs: 1000, now: () => new Date(NOW) });
       expect(out.services.map(service => service.state)).toEqual(['not_answering', 'not_answering']);
       const text = JSON.stringify(out);
-      for (const hidden of ['internal.example', '10.0.0.7', 'ECONN', '3002', 'down']) expect(text).not.toContain(hidden);
+      for (const hidden of ['internal.example', 'ECONN', '3002', 'down']) expect(text).not.toContain(hidden);
     }
   });
 

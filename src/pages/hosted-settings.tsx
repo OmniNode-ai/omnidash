@@ -14,7 +14,7 @@ import { EmptyState, Fact, FactList } from '@/theme/design-system/components';
 import { authedFetch } from '@/data-source/authed-fetch';
 import { DELEGATION_DECISIONS_TOPIC } from '@/layout/local-page-loader';
 import { toInsightRuns } from '@/pages/local/insights';
-import { readHostedAccess, readHostedSystemStatus, type HostedSettingsRead } from '@/services/hosted-settings-api';
+import { readHostedAccess, readHostedSystemStatus, type HostedSettingsRead } from '@/services/models-api';
 
 /** The newest runs first, as the Runs page reads them; the newest of those is the newest run. */
 const NEWEST_RUNS_URL = `/projection/${encodeURIComponent(DELEGATION_DECISIONS_TOPIC)}?order=desc&limit=50`;
