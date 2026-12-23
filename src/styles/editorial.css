@@ -147,6 +147,11 @@ html body .local-dashboard-page--settings .local-provider-row { --pill-fg: var(-
 html body .local-dashboard-page--settings .local-provider-row[data-tone="pass"] { --pill-fg: var(--ds-ok); --pill-bg: var(--ds-ok-soft); --dot: var(--ds-ok); }
 html body .local-dashboard-page--settings .local-provider-row[data-tone="fail"] { --pill-fg: var(--ds-bad); --pill-bg: var(--ds-bad-soft); --dot: var(--ds-bad); }
 html body .local-dashboard-page--settings .local-provider-row[data-tone="idle"] { --pill-fg: var(--ds-info); --pill-bg: var(--ds-info-soft); --dot: var(--ds-info); }
+/* OMN-27474 r7 AC35: a hosted System status pill sits outside any provider row, so it carries its own tone; inside a
+   provider row the pill's tone is the row's, so these give the same colours there. */
+html body .local-dashboard-page--settings .local-provider-status[data-tone="pass"] { --pill-fg: var(--ds-ok); --pill-bg: var(--ds-ok-soft); --dot: var(--ds-ok); }
+html body .local-dashboard-page--settings .local-provider-status[data-tone="fail"] { --pill-fg: var(--ds-bad); --pill-bg: var(--ds-bad-soft); --dot: var(--ds-bad); }
+html body .local-dashboard-page--settings .hosted-settings-checked { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; color: var(--ds-ink-2); }
 html body .local-dashboard-page--settings .local-provider-status { border: 0; border-radius: 999px; padding: 3px 10px; background: var(--pill-bg); color: var(--pill-fg); }
 html body .local-dashboard-page--settings .local-provider-dot { border-radius: 999px; outline: 0; background: var(--dot); }
 html body .local-dashboard-page--settings .local-provider-line:hover, html body .local-dashboard-page--settings .local-provider-disclosure[open] > .local-provider-line { background: var(--ds-surface-2); }
