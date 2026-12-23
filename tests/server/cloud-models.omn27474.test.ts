@@ -10,7 +10,8 @@
  * last_test, tried_first, first_model }] }.
  *
  * Failure modes, each with a test below:
- *   M1  a key, a key prefix, a key ref or a fingerprint reaches the answer (only the six row fields may)
+ *   M1  a key, a key prefix, a key ref or a fingerprint reaches the answer (only the row fields may; r7 AC32 adds
+ *       setup_note and test_note, and lists the ten providers: tests/server/cloud-models.omn27474-r7.test.ts)
  *   M2  a withdrawn key (revoked_at set) is listed as set up
  *   M3  two live keys for one provider give two rows, or the older key's models
  *   M4  no signed-in token: the API is called anyway, or the answer is not one plain refusal
@@ -37,14 +38,16 @@ const live = {
 };
 
 describe('OMN-27474 r6 AC24: cloud GET /models', () => {
-  it('M1: serves only the six row fields, forwarding the user token to the inference-credentials list', async () => {
+  it('M1: serves only the row fields, forwarding the user token to the inference-credentials list', async () => {
     const fetchImpl = vi.fn(async () => json([live]));
     const out = await readCloudModelProviders({ accessToken: TOKEN, baseUrl: `${BASE}/`, fetchImpl, timeoutMs: TEST_TIMEOUT_MS });
     expect(out.status).toBe(200);
-    expect(out.body).toEqual({ providers: [{
+    const served = (out.body as { providers: Array<Record<string, unknown>> }).providers;
+    expect(served).toHaveLength(10);
+    expect(served.find(row => row.provider === 'openrouter')).toEqual({
       provider: 'openrouter', set_up: true, models: live.models, last_test: null, tried_first: null,
-      first_model: 'example-vendor/model-alpha',
-    }] });
+      first_model: 'example-vendor/model-alpha', setup_note: null, test_note: 'The cloud does not record key tests yet',
+    });
     const text = JSON.stringify(out.body);
     for (const hidden of ['PLACEHOLDER', 'sk-or', 'ref-live-1', '22f4419a']) expect(text).not.toContain(hidden);
     expect(fetchImpl).toHaveBeenCalledTimes(1);
@@ -57,9 +60,9 @@ describe('OMN-27474 r6 AC24: cloud GET /models', () => {
     const older = { ...live, api_key_ref: 'ref-old', created_at: '2026-12-16T15:04:12Z', models: ['example-vendor/model-gamma:free'] };
     const withdrawn = { ...live, provider: 'gemini', api_key_ref: 'ref-gone', revoked_at: '2026-12-17T00:00:00Z' };
     const out = await readCloudModelProviders({ accessToken: TOKEN, baseUrl: BASE, fetchImpl: async () => json([older, withdrawn, live]), timeoutMs: TEST_TIMEOUT_MS });
-    const rows = (out.body as { providers: Array<{ provider: string; models: string[] }> }).providers;
-    expect(rows.map(r => r.provider)).toEqual(['openrouter']);
-    expect(rows[0]!.models).toEqual(live.models);
+    const rows = (out.body as { providers: Array<{ provider: string; set_up: boolean; models: string[] }> }).providers;
+    expect(rows.filter(r => r.set_up).map(r => r.provider)).toEqual(['openrouter']);
+    expect(rows.find(r => r.provider === 'openrouter')!.models).toEqual(live.models);
   });
 
   it('M4/M5: no token or no API address answers one plain refusal and never calls the API', async () => {
@@ -88,7 +91,8 @@ describe('OMN-27474 r6 AC24: cloud GET /models', () => {
   it('M7: malformed models read as no models, never a crash or a non-text entry', async () => {
     for (const models of [null, undefined, 'model-alpha', [1, null, 'kept/model']]) {
       const out = await readCloudModelProviders({ accessToken: TOKEN, baseUrl: BASE, fetchImpl: async () => json([{ ...live, models }]), timeoutMs: TEST_TIMEOUT_MS });
-      const row = (out.body as { providers: Array<{ models: unknown; first_model: unknown }> }).providers[0]!;
+      const row = (out.body as { providers: Array<{ provider: string; models: unknown; first_model: unknown }> }).providers
+        .find(entry => entry.provider === 'openrouter')!;
       expect(row.models).toEqual(Array.isArray(models) ? ['kept/model'] : []);
       expect(row.first_model).toBe(Array.isArray(models) ? 'kept/model' : null);
     }

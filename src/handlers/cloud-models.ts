@@ -20,7 +20,28 @@ export interface CloudModelProviderRow {
   last_test: null;
   tried_first: null;
   first_model: string | null;
+  /** OMN-27474 r7 AC32: how a provider that is not set up gets set up, in the cloud's words; null once set up. */
+  setup_note: string | null;
+  /** OMN-27474 r7 AC36: why a set-up provider shows no test, since the cloud records none; null when not set up. */
+  test_note: string | null;
 }
+
+/**
+ * OMN-27474 r7 AC32: the ten providers onex offers, in onex's order: omnimarket's DECLARED_PROVIDERS (OMN-23413), the
+ * same ten on the onex CLI and TUI, the cloud and the dashboard (operator ruling 2026-12-17). The local dashboard
+ * lists the same ten from `onex dashboard` (read 2026-12-23 13:50Z).
+ */
+export const CLOUD_PROVIDER_ORDER: readonly string[] = [
+  'gemini', 'openrouter', 'openai', 'reflection', 'anthropic', 'glm', 'opencode', 'opencode-go', 'local', 'openai_compatible',
+];
+
+/** The two the cloud cannot use yet (2026-12-17 decision, OMN-27599): they are used from onex on the user's own computer. */
+export const LOCAL_ONLY_PROVIDERS: ReadonlySet<string> = new Set(['local', 'openai_compatible']);
+
+export const ADD_KEY_NOTE = 'Add its key on the Provider API Keys page in the OmniNode app.';
+export const LOCAL_ONLY_NOTE = 'Used from onex on your own computer; the cloud does not use it yet.';
+/** The OmniNode API's saved-key rows carry no test (omnimarket node_inference_credentials, read 2026-12-23 13:45Z). */
+export const NO_CLOUD_TEST_NOTE = 'The cloud does not record key tests yet';
 
 export type CloudModelsAnswer =
   | { status: 200; body: { providers: CloudModelProviderRow[] } }
@@ -53,7 +74,10 @@ function createdAt(row: Record<string, unknown>): number {
   return Number.isFinite(at) ? at : Number.NEGATIVE_INFINITY;
 }
 
-/** One row per provider with a live key; the newest live key of a provider is the one onex uses. */
+/**
+ * OMN-27474 r7 AC32: the ten providers in onex's order, each set up when the tenant holds a live key for it, then any
+ * other provider the tenant holds a live key for. The newest live key of a provider is the one onex uses.
+ */
 export function providerRows(keys: readonly unknown[]): CloudModelProviderRow[] {
   const newest = new Map<string, Record<string, unknown>>();
   for (const key of keys) {
@@ -63,10 +87,22 @@ export function providerRows(keys: readonly unknown[]): CloudModelProviderRow[] 
     const held = newest.get(key.provider);
     if (held === undefined || createdAt(key) > createdAt(held)) newest.set(key.provider, key);
   }
-  return [...newest.entries()].map(([provider, key]) => {
+  const row = (provider: string): CloudModelProviderRow => {
+    const key = newest.get(provider);
+    if (key === undefined) {
+      return {
+        provider, set_up: false, models: [], last_test: null, tried_first: null, first_model: null,
+        setup_note: LOCAL_ONLY_PROVIDERS.has(provider) ? LOCAL_ONLY_NOTE : ADD_KEY_NOTE, test_note: null,
+      };
+    }
     const models = textModels(key.models);
-    return { provider, set_up: true, models, last_test: null, tried_first: null, first_model: models[0] ?? null };
-  });
+    return {
+      provider, set_up: true, models, last_test: null, tried_first: null, first_model: models[0] ?? null,
+      setup_note: null, test_note: NO_CLOUD_TEST_NOTE,
+    };
+  };
+  const others = [...newest.keys()].filter((provider) => !CLOUD_PROVIDER_ORDER.includes(provider));
+  return [...CLOUD_PROVIDER_ORDER, ...others].map(row);
 }
 
 export async function readCloudModelProviders(input: CloudModelsInput): Promise<CloudModelsAnswer> {

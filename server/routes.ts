@@ -16,6 +16,7 @@ import {
 import { sanitizeForLog, describeError } from './projection-utils.js';
 import { getActiveTenantId } from './auth/tenant-context.js';
 import { accessTokenFromRequest, readCloudModelProviders } from '../src/handlers/cloud-models.js';
+import { cloudAccessFromRequest, readCloudSystemStatus } from '../src/handlers/cloud-settings.js';
 import delegateSkillTaskTypeContract from '../shared/contracts/delegation-task-types.json';
 
 const router = Router();
@@ -691,6 +692,29 @@ router.get('/models', async (req, res) => {
     timeoutMs: loadCloudModelsTimeoutMs(),
   });
   res.status(answer.status).json(answer.body);
+});
+
+// OMN-27474 r7 AC34: the hosted Settings Access section: who is signed in, the company, how the dashboard is protected
+// and when the session ends, from the signed-in user's own token (src/handlers/cloud-settings.ts). Never the token.
+router.get('/api/hosted/access', (req, res) => {
+  let tenantClaim = 'tenant_id';
+  try {
+    tenantClaim = loadAuthConfig().tenantClaim;
+  } catch {
+    // an unreadable auth config keeps the contract's default tenant claim
+  }
+  const answer = cloudAccessFromRequest(req, tenantClaim);
+  res.status(answer.status).json(answer.body);
+});
+
+// OMN-27474 r7 AC35: the hosted Settings System status section: whether the two cloud services this dashboard reads
+// answer their health read, each under the hosted read time limit. No address and no error text reaches the page.
+router.get('/api/hosted/system-status', async (_req, res) => {
+  res.json(await readCloudSystemStatus({
+    dashboardDataUrl: dsConfig.mode === 'http' ? dsConfig.url : null,
+    apiBaseUrl: process.env.ONEX_API_BASE_URL,
+    timeoutMs: loadCloudModelsTimeoutMs(),
+  }));
 });
 
 router.get('/api/runtime-config', (_req, res) => {
