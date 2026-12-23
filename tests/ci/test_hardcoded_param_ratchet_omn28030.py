@@ -13,7 +13,9 @@ These tests pin what makes it a ratchet here:
 * ``CI Summary``, the required aggregate, needs the guard and its negative control;
 * the negative control plants a literal timeout, requires the refusal and accepts a contract read;
 * the baseline holds the findings of the adoption and the six read deadlines are no longer in it;
-* the six read deadlines are read from the generated contract defaults, never a literal.
+* the six read deadlines are read from the generated contract defaults, never a literal;
+* each read site is pinned to the contract default, because the pinned core guard does not read
+  literals passed at a use site or as a TypeScript default parameter.
 
 Only the standard library, pytest and pyyaml are used, so the workflow-script-refs.yml bare
 environment runs it with --noconftest.
@@ -150,3 +152,36 @@ def test_the_cloud_models_deadline_is_read_by_the_server_from_the_contract() -> 
     assert "timeoutMs: loadCloudModelsTimeoutMs()" in routes
     contract = (REPO_ROOT / "server/data-source-contract.ts").read_text(encoding="utf-8")
     assert SERVER_READ in contract
+
+
+READ_SITES: dict[str, tuple[str, ...]] = {
+    "src/data-source/fetch-with-timeout.ts": (
+        "export const DEFAULT_FETCH_TIMEOUT_MS = FETCH_TIMEOUT_MS_DEFAULT;",
+        "timeoutMs: number = DEFAULT_FETCH_TIMEOUT_MS,",
+        "setTimeout(() => controller.abort(), timeoutMs)",
+    ),
+    "src/layout/local-page-loader.ts": (
+        "export const LOCAL_READ_TIMEOUT_MS = LOCAL_READ_TIMEOUT_MS_DEFAULT;",
+        "export const SPEND_READ_TIMEOUT_MS = SPEND_READ_TIMEOUT_MS_DEFAULT;",
+        "export const WORK_FIGURES_READ_TIMEOUT_MS = WORK_FIGURES_READ_TIMEOUT_MS_DEFAULT;",
+        "? SPEND_READ_TIMEOUT_MS : LOCAL_READ_TIMEOUT_MS;",
+        "setTimeout(() => resolve(true), WORK_FIGURES_READ_TIMEOUT_MS)",
+    ),
+    "src/services/event-dash-api.ts": (
+        "export const GENERATE_REQUEST_TIMEOUT_MS = GENERATE_REQUEST_TIMEOUT_MS_DEFAULT;",
+        "GENERATE_REQUEST_TIMEOUT_MS, ); if (!res.ok)",
+    ),
+    "src/handlers/cloud-models.ts": (
+        "resolve(UNREADABLE); }, input.timeoutMs);",
+    ),
+    "server/routes.ts": (
+        "timeoutMs: loadCloudModelsTimeoutMs(),",
+    ),
+}
+
+
+def test_each_read_site_waits_on_the_contract_default() -> None:
+    for path, snippets in READ_SITES.items():
+        text = " ".join((REPO_ROOT / path).read_text(encoding="utf-8").split())
+        for snippet in snippets:
+            assert snippet in text, f"{path} missing snippet: {snippet}"
