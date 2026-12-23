@@ -191,6 +191,10 @@ def test_no_occ_callers_ci_summary_expects_no_occ_context() -> None:
     summary = _workflows()["ci.yml"]["jobs"]["ci-summary"]
     assert set(_needs(summary)) == {
         "test",
+        # OMN-28179: the other test shards, the merged-coverage check and Storybook.
+        "test-shard",
+        "test-coverage",
+        "storybook",
         "tenant-rls",
         "public-runner-placement",
         "activity-breakdown-labels",
