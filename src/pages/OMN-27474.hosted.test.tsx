@@ -9,7 +9,8 @@
 //   H2  Settings still offers Access or System status on the hosted dashboard, or a link to one opens an empty page;
 //   H3  the Overview strip still reads "Runtime status not recorded" on the hosted dashboard;
 //   H4  the sidebar is still named "Local" on the hosted dashboard: src/components/frame/Sidebar.omn27474-hosted.test.tsx;
-//   H5  a cloud run's Duration reads a bare "Not measured" with no reason, or the local one gains the cloud's reason;
+//   H5  a cloud run's Duration reads a bare "Not measured" with no reason, or the local one gains the cloud's reason
+//       (OMN-27474 AC40: the reason now depends on when the run was recorded: OMN-27474.cloud-run-labels.test.tsx L4, L5);
 //   H6  the server's answer does not say whether the dashboard is hosted: tests/server/settings-hosted.omn27474.test.ts.
 import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -94,7 +95,7 @@ describe('OMN-27474 AC6: the hosted dashboard shows what the cloud records', () 
     const summary = screen.getByRole('region', { name: 'Run summary' });
     const duration = within(summary).getAllByRole('term').find(term => term.textContent === 'Duration')!.nextElementSibling!;
     await waitFor(() => expect(duration.textContent).toBe(hosted
-      ? 'Not measured: the cloud does not record the whole-run time yet.' : 'Not measured'));
+      ? 'Not measured: the cloud did not record this run\'s whole-run time.' : 'Not measured'));
     expect(duration.closest('[data-field-unavailable]')?.getAttribute('data-field-unavailable')).toBe('true');
   });
 });

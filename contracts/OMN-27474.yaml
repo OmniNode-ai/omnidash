@@ -137,6 +137,17 @@ requirements:
           run whose steps cannot be read keeps the prompt and answer card, and the hosted Usage page carries usage by
           model and day; alerts, local identity and access stay out of the hosted page -- falsifier:
           tests/pages/hosted-steps-usage.omn27474.test.tsx, whose S1 and U1 fail on dev 62726e34ea6132a03e4d6cb4dba2b9cd7065c737.
+  - id: "req-omn27474-ac40-cloud-run-labels"
+    statement: "A cloud run's Workflow and Runs pages say plainly what the cloud records about it."
+    acceptance:
+      - id: "AC40"
+        statement: >-
+          AC40: on the hosted dashboard a run with no requested model reads "None chosen, routed from your model list"
+          on its own key's route (else "None chosen"), the local dashboard keeps "Not recorded"; a route's model ids read
+          exactly as served and tier names as words; a cloud run with no Duration recorded before
+          2026-12-21T03:46:15Z (when dev first ran the cloud run timing) says it was recorded before the cloud kept the
+          whole-run time, and a later one says only that the cloud did not record it -- falsifier:
+          tests/pages/cloud-run-labels.omn27474.test.tsx, whose L1-L5 and L7 fail on dev f371af9164f70fcfea7c0421adde544fa959bb33.
 evidence_requirements: []
 emergency_bypass:
   enabled: false
@@ -289,4 +300,12 @@ dod_evidence:
     checks:
       - check_type: "test_passes"
         check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/pages/hosted-steps-usage.omn27474.test.tsx src/pages/OMN-27474.hosted.test.tsx"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn27474-ac40-cloud-run-labels"
+    description: "AC40: hosted requested-model wording, model ids verbatim among candidates, and a true Duration reason by recorded time."
+    source: "manual"
+    binds_ac: ["AC40"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/pages/cloud-run-labels.omn27474.test.tsx src/pages/OMN-27474.hosted.test.tsx"
         cwd: "${OMNI_HOME}/omnidash"

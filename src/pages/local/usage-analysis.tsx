@@ -361,8 +361,8 @@ const ROUTING_HEADERS: ReadonlyArray<readonly [string, string, string]> = [
  * backend, how it stopped and how often it escalated, with runs and pass rate per group. A field a run did not record is
  * Not recorded, which says nothing about whether the run was dispatched.
  */
-export function RoutingAnalysis({ rows, complete = false }: { rows: readonly unknown[]; complete?: boolean }) {
-  const routes = useMemo(() => routesOf(rows), [rows]);
+export function RoutingAnalysis({ rows, complete = false, hosted = false }: { rows: readonly unknown[]; complete?: boolean; hosted?: boolean }) {
+  const routes = useMemo(() => routesOf(rows, hosted), [rows, hosted]);
   if (routes.length === 0) return <EmptyState>No returned runs to group by route</EmptyState>;
   return <Panel className="local-run-routing" aria-label="Routing" aria-busy="false">
     <PanelTitle><ConceptIcon concept="run-routes" label="Routing" size={16} />Routing</PanelTitle>
@@ -382,7 +382,7 @@ export function RoutingAnalysis({ rows, complete = false }: { rows: readonly unk
             <span className="local-table-head" data-field-tone={concept} tabIndex={0}><ConceptIcon concept={concept} label={label} size={13} />{shown}{rest && <span className="local-visually-hidden">{rest}</span>}</span></ColumnTip></th>;
         })}</tr></thead>
         <tbody>{routes.map(route => {
-          const rerouted = route.requested !== NOT_RECORDED && route.routed !== NOT_RECORDED && route.requested !== route.routed;
+          const rerouted = route.requestedRecorded && route.routed !== NOT_RECORDED && route.requested !== route.routed;
           return <tr key={[route.requested, route.routed, route.tier, route.backend, route.finish, route.escalations].join('|')}
             data-requested={route.requested} data-routed={route.routed}>
             <td data-cell="requested">{breakableName(route.requested)}</td>
