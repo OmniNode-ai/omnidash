@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync, existsSync, readFileSync } from 'no
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { loadCloudModelsTimeoutMs, loadDataSourceConfig, loadRuntimeContract, loadRuntimeEdgeConfig } from '../data-source-contract.js';
-import { CLOUD_MODELS_TIMEOUT_MS_DEFAULT } from '../../src/config/generated/server-defaults.js';
+import serverDefaults from '../../src/config/generated/server-defaults.json';
 
 describe('loadDataSourceConfig', () => {
   const savedEnv: Record<string, string | undefined> = {};
@@ -162,7 +162,7 @@ describe('loadCloudModelsTimeoutMs', () => {
 
   it('a contract that names no deadline gets the generated contract default', () => {
     const bare = contractWith('');
-    expect(loadCloudModelsTimeoutMs(loadRuntimeContract(bare, join(dir, 'none.yaml')))).toBe(CLOUD_MODELS_TIMEOUT_MS_DEFAULT);
+    expect(loadCloudModelsTimeoutMs(loadRuntimeContract(bare, join(dir, 'none.yaml')))).toBe(serverDefaults.CLOUD_MODELS_TIMEOUT_MS_DEFAULT);
   });
 
   it.each(['99', '3600001', 'slow', '2.5'])('refuses a contract whose deadline is "%s"', (value) => {

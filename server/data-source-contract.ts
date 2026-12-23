@@ -3,7 +3,7 @@ import { resolve, join } from 'node:path';
 import { homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { primeStoreSecrets, readPrimedStoreSecret } from '../src/handlers/secret-store.js';
-import { CLOUD_MODELS_TIMEOUT_MS_DEFAULT } from '../src/config/generated/server-defaults.js';
+import serverDefaults from '../src/config/generated/server-defaults.json';
 
 const __dirname = resolve(fileURLToPath(import.meta.url), '..');
 const CONTRACT_PATH = resolve(__dirname, '..', 'contract.yaml');
@@ -85,7 +85,7 @@ function defaultContract(): RuntimeContract {
     },
     // OMN-28095: the generated contract default; a runtime contract.yaml or contract.local.yaml that names the key wins.
     timeouts: {
-      cloud_models_timeout_ms: String(CLOUD_MODELS_TIMEOUT_MS_DEFAULT),
+      cloud_models_timeout_ms: String(serverDefaults.CLOUD_MODELS_TIMEOUT_MS_DEFAULT),
     },
     auth: {
       // OMN-13824: tenant auth ships disabled until the Keycloak realm carries

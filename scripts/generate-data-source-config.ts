@@ -15,8 +15,8 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const contractPath = resolve(__dirname, '..', 'contract.yaml');
 const contractOverlayPath = resolve(__dirname, '..', 'contract.local.yaml');
 const outPath = resolve(__dirname, '..', 'src', 'config', 'generated', 'data-source-defaults.ts');
-// OMN-28095: what only the server imports. A file of its own, because the node and app TypeScript projects cannot share one.
-const serverOutPath = resolve(dirname(outPath), 'server-defaults.ts');
+// OMN-28095: what only the server imports. JSON of its own, because the node and app TypeScript projects cannot share one source file.
+const serverOutPath = resolve(dirname(outPath), 'server-defaults.json');
 
 type DataSourceMode = 'sqlite' | 'postgres' | 'file' | 'http';
 
@@ -173,14 +173,17 @@ export const GENERATE_REQUEST_TIMEOUT_MS_DEFAULT: number = ${d.generateRequestTi
 
 mkdirSync(dirname(outPath), { recursive: true });
 writeFileSync(outPath, generated, 'utf8');
+// OMN-28095: how long the server's hosted /models read waits, in milliseconds (contract.yaml timeouts section).
 writeFileSync(
   serverOutPath,
-  `// GENERATED — do not edit. Source: contract.yaml
-// Regenerate with: npm run generate:config
-
-// OMN-28095: how long the server's hosted /models read waits, in milliseconds (contract.yaml timeouts section).
-export const CLOUD_MODELS_TIMEOUT_MS_DEFAULT: number = ${d.cloudModelsTimeoutMs};
-`,
+  `${JSON.stringify(
+    {
+      _generated: 'Do not edit. Source: contract.yaml. Regenerate with: npm run generate:config',
+      CLOUD_MODELS_TIMEOUT_MS_DEFAULT: d.cloudModelsTimeoutMs,
+    },
+    null,
+    2,
+  )}\n`,
   'utf8',
 );
 console.log(`[generate:config] wrote ${outPath}`);

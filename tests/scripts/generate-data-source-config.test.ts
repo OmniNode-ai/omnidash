@@ -10,7 +10,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parseContract } from '../../scripts/generate-data-source-config';
 import * as generated from '../../src/config/generated/data-source-defaults';
-import * as serverGenerated from '../../src/config/generated/server-defaults';
+import serverGenerated from '../../src/config/generated/server-defaults.json';
 
 const BASE_CONTRACT = readFileSync(path.resolve(__dirname, '..', '..', 'contract.yaml'), 'utf8');
 
