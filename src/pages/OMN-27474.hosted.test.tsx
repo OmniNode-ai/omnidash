@@ -6,7 +6,8 @@
 //
 // Failure modes, each with a test below:
 //   H1  the hosted page still carries a section nothing in the cloud writes, or the local page loses one;
-//   H2  Settings still offers Access or System status on the hosted dashboard, or a link to one opens an empty page;
+//   H2  hosted Settings lacks a section the local one has, or its System status describes this machine (r7 AC34/AC35
+//       amend AC6: tests/pages/hosted-settings.omn27474-r7.test.tsx covers both cloud sections);
 //   H3  the Overview strip still reads "Runtime status not recorded" on the hosted dashboard;
 //   H4  the sidebar is still named "Local" on the hosted dashboard: src/components/frame/Sidebar.omn27474-hosted.test.tsx;
 //   H5  a cloud run's Duration reads a bare "Not measured" with no reason, or the local one gains the cloud's reason
@@ -65,18 +66,18 @@ describe('OMN-27474 AC6: the hosted dashboard shows what the cloud records', () 
     }
   });
 
-  it.each([true, false])('H2: Settings on the hosted dashboard (%s) offers only the sections the cloud fills', async (hosted) => {
+  // r7 AC34/AC35 amend AC6: the hosted dashboard now has all four sections, and its System status is the cloud's.
+  it.each([true, false])('H2: Settings on the hosted dashboard (%s) offers all four sections, System status never this machine\'s', async (hosted) => {
     window.history.replaceState(null, '', '/settings#system');
     const Wrapper = as(hosted);
     render(<Wrapper><SettingsPage navigationCache={{ context: null, snapshots: new Map() }} /></Wrapper>);
     const menu = screen.getByRole('navigation', { name: 'Settings sections' });
-    await waitFor(() => expect(within(menu).queryByText('System status') === null).toBe(hosted));
     const names = within(menu).getAllByRole('link').map(link => link.textContent?.replace(/^\d+/, ''));
-    expect(names).toEqual(hosted ? ['Model providers', 'Pricing and routing']
-      : ['Model providers', 'Access', 'Pricing and routing', 'System status']);
-    // A link to System status opens Model providers on the hosted dashboard, never an empty page.
+    expect(names).toEqual(['Model providers', 'Access', 'Pricing and routing', 'System status']);
     const open = within(menu).getAllByRole('link').find(link => link.getAttribute('aria-current') === 'page');
-    expect(open?.textContent).toContain(hosted ? 'Model providers' : 'System status');
+    expect(open?.textContent).toContain('System status');
+    const system = document.getElementById('settings-system-status')!;
+    await waitFor(() => expect((system.textContent ?? '').includes('on this machine')).toBe(!hosted));
   });
 
   it.each([true, false])('H3: the Overview strip on the hosted dashboard (%s) names no runtime status', (hosted) => {

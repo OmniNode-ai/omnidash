@@ -319,6 +319,22 @@ dod_evidence:
       - check_type: "test_passes"
         check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/pages/cloud-run-labels.omn27474.test.tsx src/pages/OMN-27474.hosted.test.tsx"
         cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn27474-ac32-ac36-cloud-providers"
+    description: "AC32 and AC36: the hosted GET /models lists the ten providers onex offers, set up or not, with the cloud's own setup and test sentences, never a key."
+    source: "manual"
+    binds_ac: ["AC32", "AC36"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/server/cloud-models.omn27474-r7.test.ts tests/server/cloud-models.omn27474.test.ts tests/pages/hosted-settings.omn27474-r7.test.tsx"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn27474-ac34-ac35-hosted-settings"
+    description: "AC34, AC35 and amended AC6: hosted Settings has Access (user, company, protection, session end, no token) and System status (two cloud services, checked time, newest run, no address); the local sections are unchanged."
+    source: "manual"
+    binds_ac: ["AC34", "AC35", "AC6"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/server/cloud-settings.omn27474-r7.test.ts tests/pages/hosted-settings.omn27474-r7.test.tsx src/pages/OMN-27474.hosted.test.tsx"
+        cwd: "${OMNI_HOME}/omnidash"
   - id: "dod-omn27474-release-1120-version"
     description: >-
       AC44 (version part): tests/ci/test_release_version_omn21469.py pins package.json version, package-lock.json version

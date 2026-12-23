@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ConceptIcon } from '@/components/dashboard/FieldIcon';
 import { DestinationIcon } from '@/navigation/destination-icons';
 import { LocalDashboardPage, type LocalDashboardCache } from './LocalDashboardPage';
-import { HOSTED_HIDDEN_SETTINGS, useHostedDashboard } from '@/hooks/useHostedDashboard';
+import { HostedAccess, HostedSystemStatus } from './hosted-settings';
+import { useHostedDashboard } from '@/hooks/useHostedDashboard';
 
 // OMN-21970 AC10 (Lakshman 2026-11-02, "yes best way", after a review of how leading AI products lay out settings):
 // Settings has a section menu down its left side and shows the chosen section beside it, as Linear, Vercel and
@@ -24,6 +25,24 @@ export const SETTINGS_SECTIONS = [
 ] as const;
 
 type SectionHash = (typeof SETTINGS_SECTIONS)[number]['hash'];
+
+/**
+ * OMN-27474 r7 AC34/AC35 (AC6 amended, operator ruling 2026-12-23): the hosted dashboard has the same four
+ * sections. Its Access and System status are the cloud's (src/pages/hosted-settings.tsx), since the local pages describe
+ * this machine, and they read as the cloud's.
+ */
+const HOSTED_DESCRIPTIONS: Partial<Record<SectionHash, string>> = {
+  access: 'Who is signed in and how this dashboard is protected.',
+  system: 'Whether the OmniNode cloud services this dashboard reads are answering.',
+};
+
+function SectionBody({ hash, page, hosted, navigationCache }: {
+  hash: SectionHash; page: (typeof SETTINGS_SECTIONS)[number]['page']; hosted: boolean; navigationCache: LocalDashboardCache;
+}) {
+  if (hosted && hash === 'access') return <HostedAccess />;
+  if (hosted && hash === 'system') return <HostedSystemStatus />;
+  return <LocalDashboardPage pageName={page} embedded navigationCache={navigationCache} />;
+}
 
 /** The section a hash names, or Model providers for no hash or one no section has. */
 export function sectionFromHash(hash: string): SectionHash {
@@ -62,12 +81,10 @@ function useSectionInView(current: SectionHash) {
 }
 
 export function SettingsPage({ navigationCache }: { navigationCache: LocalDashboardCache }) {
-  const requested = useSectionHash();
-  // OMN-27474 AC6: Access and System status describe this machine, so the hosted dashboard leaves them out, and a
-  // hash that names one opens Model providers.
+  const current = useSectionHash();
+  // OMN-27474 r7 AC34/AC35: every section on both dashboards; the hosted Access and System status are the cloud's.
   const hosted = useHostedDashboard();
-  const sections = hosted ? SETTINGS_SECTIONS.filter(section => !HOSTED_HIDDEN_SETTINGS.has(section.hash)) : SETTINGS_SECTIONS;
-  const current = sections.some(section => section.hash === requested) ? requested : 'providers';
+  const sections = SETTINGS_SECTIONS;
   useSectionInView(current);
   return <main data-destination="local-settings" aria-label="Settings page" className="local-dashboard-page local-dashboard-page--settings">
     <header className="local-dashboard-header">
@@ -99,8 +116,8 @@ export function SettingsPage({ navigationCache }: { navigationCache: LocalDashbo
           className={`local-settings-section${section.single ? ' local-settings-section--single' : ''}`}>
           <p className="local-settings-eyebrow mono" aria-hidden="true">{`Section ${String(index + 1).padStart(2, '0')} of ${String(sections.length).padStart(2, '0')}`}</p>
           <h2 id={`${section.id}-heading`}>{section.title}</h2>
-          <p className="local-settings-description">{section.description}</p>
-          <LocalDashboardPage pageName={section.page} embedded navigationCache={navigationCache} />
+          <p className="local-settings-description">{(hosted ? HOSTED_DESCRIPTIONS[section.hash] : undefined) ?? section.description}</p>
+          <SectionBody hash={section.hash} page={section.page} hosted={hosted} navigationCache={navigationCache} />
         </section>)}
       </div>
     </div>

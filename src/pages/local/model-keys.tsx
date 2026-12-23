@@ -81,7 +81,8 @@ function failureClass(reason: string | null | undefined): string | null {
 function statusOf(row: ModelProviderRow): { text: string; tone: StatusTone } {
   if (!row.set_up) return { text: 'Not set up', tone: 'off' };
   const last = row.last_test;
-  if (last === null || last.status === 'not_set_up') return { text: 'Set up, not tested yet', tone: 'idle' };
+  // OMN-27474 r7 AC36: a row whose server records no tests (the cloud's test_note) is set up, never "not tested yet".
+  if (last === null || last.status === 'not_set_up') return { text: missing(row.test_note) ? 'Set up, not tested yet' : 'Set up', tone: 'idle' };
   if (last.status === 'passed') return { text: 'Last test passed', tone: 'pass' };
   const cause = failureClass(last.reason);
   return { text: cause === null ? 'Last test failed' : `Last test failed · ${cause}`, tone: 'fail' };
@@ -149,7 +150,10 @@ function ProviderCard({ row, keys, listed = true }: { row: ModelProviderRow; key
   if (tested && !missing(last.endpoint)) facts.push(['Endpoint', String(last.endpoint), true]);
   const reason = last?.status === 'failed' && !missing(last.reason) ? String(last.reason) : null;
   const note = Object.hasOwn(PROVIDER_SETUP_NOTES, String(row.provider)) ? PROVIDER_SETUP_NOTES[String(row.provider)] : null;
-  const setup = note !== null ? <>{note}</> : <>Set up with <code className="mono">{`onex models add ${row.provider}`}</code></>;
+  // OMN-27474 r7 AC32: the server's own setup sentence first (the cloud's keys are added in the OmniNode app, not with onex).
+  const servedSetup = missing(row.setup_note) ? null : String(row.setup_note);
+  const setup = servedSetup !== null ? <>{servedSetup}</> : note !== null ? <>{note}</>
+    : <>Set up with <code className="mono">{`onex models add ${row.provider}`}</code></>;
   const testedOn = tested ? shortDate(last.tested_at) : null;
   const firstKey = keys.find(key => !missing(key.fingerprint));
   return <article className="local-provider-row" aria-label={name} data-tone={status.tone}>
@@ -173,7 +177,8 @@ function ProviderCard({ row, keys, listed = true }: { row: ModelProviderRow; key
             <span className="local-provider-cell local-provider-cell--key mono" data-label="Key">
               {firstKey ? `${String(firstKey.fingerprint)}${keys.length > 1 ? ` +${keys.length - 1}` : ''}` : '—'}
             </span>
-            <span className="local-provider-cell local-provider-cell--tested" data-label="Last test">{testedOn ? `Tested ${testedOn}` : 'Not tested'}</span>
+            <span className="local-provider-cell local-provider-cell--tested" data-label="Last test">
+              {testedOn ? `Tested ${testedOn}` : missing(row.test_note) ? 'Not tested' : String(row.test_note)}</span>
           </>}
         <ChevronRight className="local-provider-chevron" size={18} aria-hidden="true" />
       </summary>
@@ -293,6 +298,7 @@ export function ModelKeys({ client = LIVE_CLIENT, keys = [], empty, refreshMs = 
   const unlisted = [...new Set(keys.map(key => String(key.provider ?? '').toLowerCase()).filter(provider => !listed.has(provider)))];
   const showExpires = keys.some(key => !missing(key.expires_at));
   const showHost = keys.some(key => !missing(key.bound_host));
+  const cloudRows = rows.some(row => !missing(row.setup_note) || !missing(row.test_note));
   return (
     <section className="local-model-keys" aria-label="Model providers">
       <FactList look="provider-figures">
@@ -312,7 +318,10 @@ export function ModelKeys({ client = LIVE_CLIENT, keys = [], empty, refreshMs = 
         {unlisted.map(provider => <ProviderCard key={`unlisted-${provider}`} listed={false} keys={keysOf(provider)}
           row={{ provider, set_up: false, last_test: null, models: [] }} />)}
       </div>
-      <p className="local-dashboard-caption">Keys are added, replaced and removed in the terminal with onex models add and onex models remove; this page only shows them.</p>
+      {/* OMN-27474 r7 AC32: rows carrying the cloud's own sentences are the cloud's, whose keys are managed in the app. */}
+      <p className="local-dashboard-caption">{cloudRows
+        ? 'Keys are added, replaced and removed on the Provider API Keys page in the OmniNode app; this page only shows them.'
+        : 'Keys are added, replaced and removed in the terminal with onex models add and onex models remove; this page only shows them.'}</p>
       {keys.length > 0 && !showExpires && !showHost && <p className="local-dashboard-caption">No key records an expiry or a bound host.</p>}
       {keys.length > 0 && showExpires && !showHost && <p className="local-dashboard-caption">No key records a bound host.</p>}
       {keys.length > 0 && !showExpires && showHost && <p className="local-dashboard-caption">No key records an expiry.</p>}
