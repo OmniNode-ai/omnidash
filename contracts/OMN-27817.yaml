@@ -6,7 +6,6 @@ title: "Show recorded experiments in OmniDash Runs without changing organic tota
 summary: >-
   AC1 and AC2 of OMN-27817, bound to one new vitest file that fails at the merge base. AC3 (lab walkthrough) is not
   claimed here.
-delivers: ["AC1", "AC2"]
 is_seam_ticket: false
 interface_change: false
 interfaces_touched: []
