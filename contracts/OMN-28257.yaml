@@ -6,8 +6,6 @@ summary: >-
 is_seam_ticket: false
 interface_change: false
 interfaces_touched: []
-delivers:
-  - AC1
 requirements:
   - id: req-omn28257-draft-runs-nothing
     statement: "A draft pull request of omnidash runs one failing check and no other job."
