@@ -66,6 +66,17 @@ dod_evidence:
       - check_type: "test_passes"
         check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/layout/local-page-loader.omn19998-walk-budget.test.ts tests/pages/LocalDashboardPage.omn19998.poll.test.tsx"
         cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn24458-says-unmeasured"
+    description: >-
+      AC3, the page saying so. A 30-day Overview over 2,000 runs read as the newest 500 shows "Not measured for the
+      full window" and no median run time; the 400-run control shows the median and no such notice. With the notice
+      removed from src/pages/local/insight-charts.tsx the 2,000-run test fails.
+    source: "manual"
+    binds_ac: ["AC3"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/pages/LocalDashboardPage.omn19998.poll.test.tsx"
+        cwd: "${OMNI_HOME}/omnidash"
   - id: "dod-omn24458-window-param"
     description: >-
       Carries the former AC5 work, which the ticket no longer lists, so it binds no criterion. The loader sends window=<days>d only on the decisions list read, and the Overview page reloads on a window change with its figures kept
