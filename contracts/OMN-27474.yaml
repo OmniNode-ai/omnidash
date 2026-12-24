@@ -158,6 +158,16 @@ requirements:
           exist only after the merge and are not proved here -- falsifier:
           tests/ci/test_release_version_omn21469.py with RELEASE = "1.1.20", which fails on dev
           20470bd8d1e7bca6d44d50544c130c783452b909
+  - id: "req-omnidash-1121"
+    statement: "omnidash releases 1.1.21 so the bundle an install serves carries the dashboard changes merged since 1.1.20 (omnidash#580 and omnidash#582 to omnidash#589)."
+    acceptance:
+      - id: "AC46"
+        statement: >-
+          AC46 (version part): omnidash dev declares 1.1.21 in package.json version, package-lock.json version and
+          package-lock.json packages[""].version. The tag v1.1.21 and its release assets are the rest of AC46; they
+          exist only after the merge and are not proved here -- falsifier:
+          tests/ci/test_release_version_omn21469.py with RELEASE = "1.1.21", which fails on dev
+          30ae2eaac7ed62fb6188ede694e3775d8fdbc8e0
 evidence_requirements: []
 emergency_bypass:
   enabled: false
@@ -350,6 +360,17 @@ dod_evidence:
       tests fail; on this change all three pass. It does not prove the tag or the release assets.
     source: "manual"
     binds_ac: ["AC44"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "uv run --no-project --python 3.12 --with pytest python -m pytest tests/ci/test_release_version_omn21469.py -q --noconftest -p no:cacheprovider -c /dev/null"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn27474-release-1121-version"
+    description: >-
+      AC46 (version part): tests/ci/test_release_version_omn21469.py pins package.json version, package-lock.json version
+      and package-lock.json packages[""].version to 1.1.21. On dev 30ae2eaac7ed62fb6188ede694e3775d8fdbc8e0 all three
+      tests fail; on this change all three pass. It does not prove the tag or the release assets.
+    source: "manual"
+    binds_ac: ["AC46"]
     checks:
       - check_type: "test_passes"
         check_value: "uv run --no-project --python 3.12 --with pytest python -m pytest tests/ci/test_release_version_omn21469.py -q --noconftest -p no:cacheprovider -c /dev/null"
