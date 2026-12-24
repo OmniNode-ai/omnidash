@@ -65,11 +65,21 @@ def _ratchet(tree: Path) -> subprocess.CompletedProcess[str]:
 def test_ac3_runs_on_pull_requests_merge_queue_and_dev_without_filters() -> None:
     workflow = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
     triggers = workflow.get("on", workflow.get(True))
-    for event in ("pull_request", "merge_group"):
-        assert event in triggers
-        assert triggers[event] in (None, {}), f"{event} must run without filters"
+    assert "merge_group" in triggers
+    assert triggers["merge_group"] in (None, {}), "merge_group must run without filters"
+    # OMN-28257: the types only add the two draft events to the default three.
+    assert triggers["pull_request"] == {
+        "types": [
+            "opened",
+            "synchronize",
+            "reopened",
+            "ready_for_review",
+            "converted_to_draft",
+        ]
+    }
     assert triggers["push"] == {"branches": ["dev"]}
-    assert "if" not in _job()
+    # OMN-28257: the one allowed condition skips a draft, which cannot merge.
+    assert _job().get("if") == "${{ !github.event.pull_request.draft }}"
     assert not _job().get("continue-on-error", False)
     assert all("if" not in step for step in _job()["steps"])
 

@@ -42,7 +42,14 @@ def test_alarm_job_runs_on_every_pull_request_to_dev():
     if isinstance(pr, dict):
         assert "paths" not in pr, "pull_request must not filter by paths"
         assert "paths-ignore" not in pr, "pull_request must not filter by paths-ignore"
-        assert "types" not in pr, "pull_request must not filter by types"
+        # OMN-28257: the types only add the two draft events to the default three.
+        assert pr.get("types") == [
+            "opened",
+            "synchronize",
+            "reopened",
+            "ready_for_review",
+            "converted_to_draft",
+        ]
 
 
 def test_alarm_job_is_unconditional_on_a_pinned_hosted_runner():
@@ -57,7 +64,8 @@ def test_alarm_job_is_unconditional_on_a_pinned_hosted_runner():
     assert job.get("runs-on") == RUNNER, (
         f"runs-on is {job.get('runs-on')!r}, expected {RUNNER!r}"
     )
-    assert "if" not in job, "alarm job must not have an 'if' gate"
+    # OMN-28257: the one allowed condition skips a draft, which cannot merge.
+    assert job.get("if") == "${{ !github.event.pull_request.draft }}"
     assert "needs" not in job, "alarm job must not have a 'needs' dependency"
 
 
