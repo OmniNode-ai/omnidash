@@ -167,4 +167,19 @@ describe('OMN-19998: a page timer poll never walks the run history', () => {
     expect(sinceCursors()).toHaveLength(0);
     expect(screen.queryByText(/^Median run /)).not.toBeInTheDocument();
   });
+
+  // AC3's other half: the page says why the figure is missing. The window is 30 days; 400 runs are the whole store,
+  // while the newest 500 of 2,000 runs span about 10 days.
+  for (const [runs, at, said] of [[400, '2026-10-10T08:00:00Z', 0], [2_000, '2026-11-12T16:00:00Z', 1]] as const) {
+    it(`a 30-day Overview over ${runs} runs says ${said ? 'a' : 'no'} figure is unmeasured for the full window`, async () => {
+      vi.setSystemTime(new Date(at));
+      window.history.replaceState(null, '', '/overview?window=30d');
+      harness.runs = runs;
+      render(<LocalDashboardPage pageName="overview" />);
+      await settle();
+      expect(sinceCursors()).toHaveLength(0);
+      expect(screen.queryAllByText('Not measured for the full window')).toHaveLength(said);
+      expect(screen.queryAllByText(/^Median run /)).toHaveLength(1 - said);
+    });
+  }
 });
