@@ -45,7 +45,7 @@ name: Repo Evidence Gate
 
 on:
   pull_request_target:
-    types: [opened, synchronize, reopened, edited, ready_for_review]
+    types: [opened, synchronize, reopened, edited, ready_for_review, converted_to_draft]
     branches: [dev, main]
 
 concurrency:

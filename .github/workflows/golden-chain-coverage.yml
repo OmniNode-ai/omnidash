@@ -12,6 +12,7 @@ name: Golden Chain Coverage Gate
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
   merge_group:
   push:
     branches: [main, "hotfix/**"]
@@ -24,6 +25,12 @@ jobs:
   golden-chain:
     runs-on: ubuntu-latest
     steps:
+      - name: Refuse a draft
+        id: draft-refusal
+        if: github.event.pull_request.draft
+        run: |
+          echo "::error::This pull request is a draft. Mark it ready for review to run the tests."
+          exit 1
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0

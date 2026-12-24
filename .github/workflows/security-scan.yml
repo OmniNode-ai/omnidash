@@ -19,6 +19,7 @@ on:
   push:
     branches: [main, dev, "hotfix/**"]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
     branches: [main, dev, "hotfix/**"]
   schedule:
     # Run weekly on Monday at 06:00 UTC
@@ -30,6 +31,7 @@ concurrency:
 
 jobs:
   codeql:
+    if: ${{ !github.event.pull_request.draft }}
     name: CodeQL
     uses: OmniNode-ai/omnibase_core/.github/workflows/codeql-reusable.yml@3fbb43eaff028a30edccb1b9b794e0a3f3d9523c  # pinned omnibase_core rev (OMN-20995)
     with:

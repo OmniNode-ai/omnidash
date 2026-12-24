@@ -7,6 +7,9 @@ c1eadc47a2552a0bde29c267ee8e42820f099334, with only jobs.codeql.uses removed.
 Keep the snapshot in this repo so shallow CI checkouts need no sibling clone
 or historical git object. Replacing the workflow with that base is the AC1/AC3
 positive control; AC2 must continue to pass there.
+
+OMN-26815 added the draft rule to the baseline: the two ready and draft event
+types and the draft condition on the call.
 """
 
 from __future__ import annotations
@@ -26,7 +29,16 @@ MERGE_BASE_CALLER = {
     # PyYAML's YAML 1.1 parser reads bare `on` as True.
     True: {
         "push": {"branches": ["main", "dev", "hotfix/**"]},
-        "pull_request": {"branches": ["main", "dev", "hotfix/**"]},
+        "pull_request": {
+            "types": [
+                "opened",
+                "synchronize",
+                "reopened",
+                "ready_for_review",
+                "converted_to_draft",
+            ],
+            "branches": ["main", "dev", "hotfix/**"],
+        },
         "schedule": [{"cron": "0 6 * * 1"}],
     },
     "concurrency": {
@@ -36,6 +48,7 @@ MERGE_BASE_CALLER = {
     "jobs": {
         "codeql": {
             "name": "CodeQL",
+            "if": "${{ !github.event.pull_request.draft }}",
             "with": {
                 "language": "javascript-typescript",
                 "query_suite": "security-and-quality",

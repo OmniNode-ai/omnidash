@@ -48,6 +48,7 @@ on:
   push:
     branches: [main, develop, dev, "hotfix/**"]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
     branches: [main, develop, dev, "hotfix/**"]
   # Cross-repo dispatch: triggered by dependency-cascade.yml in omnibase_core
   # and omniintelligence when their Python event models change.
@@ -86,6 +87,12 @@ jobs:
       # imply something real landed). For pull_request events we diff against
       # the PR base and skip when none of the watched paths changed.
       # -----------------------------------------------------------------------
+      - name: Refuse a draft
+        id: draft-refusal
+        if: github.event.pull_request.draft
+        run: |
+          echo "::error::This pull request is a draft. Mark it ready for review to run the tests."
+          exit 1
       - name: Checkout omnidash (shallow, for path detection)
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v4
         with:
@@ -208,7 +215,7 @@ jobs:
             --omniintelligence "$GITHUB_WORKSPACE/omniintelligence"
 
       - name: Report result
-        if: steps.changes.outputs.run_check == 'true' && failure()
+        if: ${{ !github.event.pull_request.draft && steps.changes.outputs.run_check == 'true' && failure() }}
         run: |
           echo "::error::TypeScript boundary types are out of sync with Python models."
           echo "::error::Update the TypeScript types in shared/ to include the missing fields."
