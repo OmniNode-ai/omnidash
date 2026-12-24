@@ -11,6 +11,7 @@ summary: >-
   it is declared here with no dod_evidence item, because the hosted gate cannot take that reading; it stays unproven
   until the reading is taken in a runtime that serves the windowed read. The window= parameter change this branch
   carries was the ticket's former AC5, which the ticket no longer lists; its tests stay in the branch.
+delivers: ["AC1", "AC2", "AC3"]
 is_seam_ticket: false
 interface_change: false
 interfaces_touched: []
