@@ -6,6 +6,7 @@ title: "Show recorded experiments in OmniDash Runs without changing organic tota
 summary: >-
   AC1 and AC2 of OMN-27817, bound to one new vitest file that fails at the merge base. AC3 (lab walkthrough) is not
   claimed here.
+delivers: ["AC2"]
 is_seam_ticket: false
 interface_change: false
 interfaces_touched: []
@@ -40,4 +41,15 @@ dod_evidence:
     checks:
       - check_type: "test_passes"
         check_value: "bash -c 'npm ci --prefer-offline --no-audit --no-fund && npx vitest run src/pages/LocalDashboardPage.experiments.test.tsx'"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn27817-ac2-id-check"
+    description: >-
+      AC2, Overview and Usage exclude experiment records. The experiment ids start with letters, so a decimal chart
+      position in the markup cannot be read as an experiment on the page. With the all-digit ids the Overview case
+      failed on the style value left: 27.333333333333332%.
+    source: "manual"
+    binds_ac: ["AC2"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "bash -c 'npm ci --prefer-offline --no-audit --no-fund && npx vitest run src/pages/LocalDashboardPage.experiments.test.tsx -t \"leaves experiment records off\"'"
         cwd: "${OMNI_HOME}/omnidash"

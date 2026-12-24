@@ -26,8 +26,10 @@ const DECISIONS = 'onex.snapshot.projection.delegation.decisions.v1';
 const SAVINGS = 'onex.snapshot.projection.delegation.savings.v1';
 const RUN_TRACE = 'onex.snapshot.projection.run-trace.v1';
 const REAL = '11111111-1111-4111-8111-111111111111';
-const EXP_OK = '22222222-2222-4222-8222-222222222222';
-const EXP_FAIL = '33333333-3333-4333-8333-333333333333';
+// Letters in the first eight characters: the page's chart positions are decimals (left: 27.333333333333332%), so an
+// all-digit prefix can appear in the markup with no experiment on the page.
+const EXP_OK = 'eacbdafe-2222-4222-8222-222222222222';
+const EXP_FAIL = 'fbdcaebf-3333-4333-8333-333333333333';
 const FIXTURE = '44444444-4444-4444-8444-444444444444';
 const UNKNOWN = '55555555-5555-4555-8555-555555555555';
 
