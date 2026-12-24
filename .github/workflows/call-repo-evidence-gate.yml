@@ -45,7 +45,7 @@ name: Repo Evidence Gate
 
 on:
   pull_request_target:
-    types: [opened, synchronize, reopened, edited, ready_for_review]
+    types: [opened, synchronize, reopened, edited, ready_for_review, converted_to_draft]
     branches: [dev, main]
 
 concurrency:
@@ -58,6 +58,7 @@ permissions:
 
 jobs:
   repo-evidence:
+    if: ${{ !github.event.pull_request.draft }}
     uses: OmniNode-ai/omnibase_core/.github/workflows/receipt-gate.yml@abc2cb3e85b962bb8dc5a12a308d8a723b3f42a4 # OMN-21166: immutable full-SHA pin, omnibase_core#2102 squash on dev
     with:
       evidence-source: caller

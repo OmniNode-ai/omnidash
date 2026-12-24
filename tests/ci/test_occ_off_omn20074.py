@@ -78,7 +78,9 @@ def _occ_offenders(node: Any, where: str) -> list[str]:
 
 def _guard_script() -> str:
     steps = _load(GUARD_PATH)["jobs"]["main-target-guard"]["steps"]
-    scripts = [step["run"] for step in steps if "run" in step]
+    scripts = [
+        step["run"] for step in steps if "run" in step and step.get("id") != "draft-refusal"
+    ]
     assert len(scripts) == 1, "main-target-guard is expected to carry one run step"
     return scripts[0]
 

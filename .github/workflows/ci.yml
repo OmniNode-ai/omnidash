@@ -6,6 +6,7 @@ on:
   push:
     branches: [main, "hotfix/**"]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
     branches: [main, dev, "hotfix/**"]
   merge_group:
   workflow_dispatch:
@@ -16,6 +17,12 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Refuse a draft
+        id: draft-refusal
+        if: github.event.pull_request.draft
+        run: |
+          echo "::error::This pull request is a draft. Mark it ready for review to run the tests."
+          exit 1
       - name: Checkout code
         uses: actions/checkout@v4
 
@@ -76,12 +83,17 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 1
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+      - name: Draft pull requests run one quick check only (OMN-26815)
+        run: >-
+          uv run --no-project --with pytest==8.3.3 --with pyyaml==6.0.2 pytest --noconftest -c /dev/null --rootdir=. -p no:cacheprovider tests/ci/test_draft_runs_nothing_omn26815.py -q
 
   # OMN-28179: the vitest suite runs in 3 parallel shards. Measured over 35 CI
   # runs (2026-12-15 to 22) the single job took a median 7.7 minutes, and its
   # test step a median 415 s. `test` keeps no needs: and no if: (OMN-19612's
   # backstop test), so it runs shard 1 itself and the rest run beside it.
   test-shard:
+    if: ${{ !github.event.pull_request.draft }}
     name: Tests (shard ${{ matrix.shard }}/3)
     runs-on: ubuntu-latest
     strategy:
@@ -160,6 +172,7 @@ jobs:
           retention-days: 14
 
   storybook:
+    if: ${{ !github.event.pull_request.draft }}
     name: Storybook build
     runs-on: ubuntu-latest
 
@@ -203,6 +216,12 @@ jobs:
           --health-retries 10
 
     steps:
+      - name: Refuse a draft
+        id: draft-refusal
+        if: github.event.pull_request.draft
+        run: |
+          echo "::error::This pull request is a draft. Mark it ready for review to run the tests."
+          exit 1
       - name: Checkout code
         uses: actions/checkout@v4
 
@@ -256,6 +275,12 @@ jobs:
       # The published release whose tag v0.47.46 is the pre-commit hook's rev.
       RUNNER_PLACEMENT_CORE: "omnibase-core==0.47.46"
     steps:
+      - name: Refuse a draft
+        id: draft-refusal
+        if: github.event.pull_request.draft
+        run: |
+          echo "::error::This pull request is a draft. Mark it ready for review to run the tests."
+          exit 1
       - name: Checkout code
         uses: actions/checkout@v4
         with:
@@ -303,6 +328,7 @@ jobs:
   # repo-evidence gate ran these Playwright tests, so a change relabelling
   # "Total runs" back to "Runs per day" would merge green. ci-summary needs it.
   activity-breakdown-labels:
+    if: ${{ !github.event.pull_request.draft }}
     name: Activity breakdown labels (OMN-24282)
     # Pinned: ubuntu-latest is ubuntu-26.04, where `playwright install` refuses
     # ("Playwright does not support chromium on ubuntu26.04-x64").
@@ -359,6 +385,7 @@ jobs:
   # (tests/ci/test_hardcoded_param_ratchet_omn28030.py). Unconditional: no `if:`; a ci-summary need,
   # so it is a required context through CI Summary.
   model-config-guard:
+    if: ${{ !github.event.pull_request.draft }}
     name: model-config-guard
     permissions:
       contents: read
@@ -371,6 +398,7 @@ jobs:
   # (an old core pin, a rule removed) turns this job red. The values are spelled in pieces so this
   # file is not itself a finding of the guard it runs.
   model-config-guard-negative-control:
+    if: ${{ !github.event.pull_request.draft }}
     name: Model-config guard negative control (OMN-28030)
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -419,6 +447,12 @@ jobs:
     if: always()
 
     steps:
+      - name: Refuse a draft
+        id: draft-refusal
+        if: github.event.pull_request.draft
+        run: |
+          echo "::error::This pull request is a draft. Mark it ready for review to run the tests."
+          exit 1
       - name: Verify CI gate results
         run: |
           echo "Typecheck & Tests: ${{ needs.test.result }}"

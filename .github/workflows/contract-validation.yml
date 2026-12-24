@@ -25,6 +25,7 @@ name: Contract Validation
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
     branches: [main, develop, dev, "hotfix/**"]
   merge_group:
   workflow_dispatch:
@@ -51,6 +52,12 @@ jobs:
       OMNIBASE_CORE_VERSION: "0.47.39"
 
     steps:
+      - name: Refuse a draft
+        id: draft-refusal
+        if: github.event.pull_request.draft
+        run: |
+          echo "::error::This pull request is a draft. Mark it ready for review to run the tests."
+          exit 1
       - name: Resolve branch name
         id: resolve-branch
         env:
@@ -184,7 +191,7 @@ jobs:
           -q --noconftest -p no:cacheprovider -c /dev/null
 
       - name: Report validation result
-        if: always()
+        if: ${{ !github.event.pull_request.draft && always() }}
         env:
           TICKET_ID: ${{ steps.validate-contract.outputs.ticket-id }}
           VALIDATION_STATUS: ${{ steps.validate-contract.outputs.validation-status }}

@@ -34,7 +34,7 @@ name: Required-Check Skip-Vector Guard
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
     branches: [main, dev, "hotfix/**"]
   merge_group:
     types: [checks_requested]

@@ -14,6 +14,7 @@ on:
   push:
     branches: [main, "hotfix/**"]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
     branches: [main, dev, "hotfix/**"]
 
 concurrency:
@@ -25,6 +26,12 @@ jobs:
     name: Scan for hardcoded numeric fallbacks
     runs-on: ubuntu-latest
     steps:
+      - name: Refuse a draft
+        id: draft-refusal
+        if: github.event.pull_request.draft
+        run: |
+          echo "::error::This pull request is a draft. Mark it ready for review to run the tests."
+          exit 1
       - uses: actions/checkout@v6
 
       - name: Check for hardcoded fallback patterns

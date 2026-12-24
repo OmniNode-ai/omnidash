@@ -81,7 +81,8 @@ def test_workflow_preserves_context_triggers_and_runner() -> None:
     workflow = _workflow()
     assert workflow["name"] == "PR Title Check"
     assert set(workflow["jobs"]) == {"pr-title"}
-    assert workflow[True] == {"pull_request": {"types": ["opened", "edited"]}}
+    types = ["opened", "edited", "ready_for_review", "converted_to_draft"]
+    assert workflow[True] == {"pull_request": {"types": types}}
     job = _job()
     assert job["name"] == CONTEXT
     assert job["runs-on"] == RUNS_ON
