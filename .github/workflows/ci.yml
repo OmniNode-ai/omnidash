@@ -83,17 +83,12 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 1
-      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
-      - name: Draft pull requests run one quick check only (OMN-26815)
-        run: >-
-          uv run --no-project --with pytest==8.3.3 --with pyyaml==6.0.2 pytest --noconftest -c /dev/null --rootdir=. -p no:cacheprovider tests/ci/test_draft_runs_nothing_omn26815.py -q
 
   # OMN-28179: the vitest suite runs in 3 parallel shards. Measured over 35 CI
   # runs (2026-12-15 to 22) the single job took a median 7.7 minutes, and its
   # test step a median 415 s. `test` keeps no needs: and no if: (OMN-19612's
   # backstop test), so it runs shard 1 itself and the rest run beside it.
   test-shard:
-    if: ${{ !github.event.pull_request.draft }}
     name: Tests (shard ${{ matrix.shard }}/3)
     runs-on: ubuntu-latest
     strategy:
@@ -102,6 +97,12 @@ jobs:
         shard: [2, 3]
 
     steps:
+      - name: Refuse a draft
+        id: draft-refusal
+        if: github.event.pull_request.draft
+        run: |
+          echo "::error::This pull request is a draft. Mark it ready for review to run the tests."
+          exit 1
       - name: Checkout code
         uses: actions/checkout@v4
 
@@ -321,6 +322,9 @@ jobs:
           fi
           uv run --no-project --python 3.12 --with "$RUNNER_PLACEMENT_CORE" \
             python -m omnibase_core.handlers.handler_public_runner_placement_cli "${args[@]}"
+      - name: Draft pull requests run one quick check only (OMN-26815)
+        run: >-
+          uv run --no-project --with pytest==8.3.3 --with pyyaml==6.0.2 pytest --noconftest -c /dev/null --rootdir=. -p no:cacheprovider tests/ci/test_draft_runs_nothing_omn26815.py -q
 
   # OMN-24282 Amendments 2 and 3 (Lakshman, approved 2026-11-22; VF-23): the
   # standing alarm for the Overview's Activity breakdown tab labels, run on every
@@ -385,7 +389,6 @@ jobs:
   # (tests/ci/test_hardcoded_param_ratchet_omn28030.py). Unconditional: no `if:`; a ci-summary need,
   # so it is a required context through CI Summary.
   model-config-guard:
-    if: ${{ !github.event.pull_request.draft }}
     name: model-config-guard
     permissions:
       contents: read

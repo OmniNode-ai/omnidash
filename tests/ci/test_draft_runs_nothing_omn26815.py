@@ -86,6 +86,9 @@ STILL_RUNS_ON_A_DRAFT: frozenset[str] = frozenset(
         "call",
         "call-reject-skip-token",
         "kb-doc-gate",
+        "model-config-guard",
+        "public-repo-hygiene",
+        "repo-evidence",
         "required-check-skip-guard",
     }
 )
@@ -192,7 +195,9 @@ def _skipped_on_a_draft(job_id: str, jobs: dict[str, Job]) -> bool:
     if DRAFT_CONDITION in _conjuncts(job.condition):
         return True
     return not _RUNS_PAST_A_SKIP.search(job.condition) and any(
-        _skipped_on_a_draft(needed, jobs) for needed in job.needs
+        (needed in jobs and jobs[needed].refuses)
+        or _skipped_on_a_draft(needed, jobs)
+        for needed in job.needs
     )
 
 

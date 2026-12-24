@@ -55,6 +55,7 @@ def test_caller_runs_from_the_base_branch_on_dev_and_main() -> None:
         "reopened",
         "edited",
         "ready_for_review",
+        "converted_to_draft",
     ]
     assert doc["permissions"] == {"contents": "read", "pull-requests": "read"}
     assert set(doc["jobs"]) == {"repo-evidence"}
