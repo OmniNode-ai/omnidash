@@ -31,7 +31,7 @@ dod_evidence:
     binds_ac: ["AC1"]
     checks:
       - check_type: "test_passes"
-        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx playwright test tests/e2e/delegation-quality-fail.omn21607.spec.ts -g delegation_quality_fail --project=chromium --workers=1 --retries=0 --reporter=list"
+        check_value: "bash -c 'npm ci --prefer-offline --no-audit --no-fund && npx playwright test tests/e2e/delegation-quality-fail.omn21607.spec.ts -g delegation_quality_fail --project=chromium --workers=1 --retries=0 --reporter=list'"
         cwd: "${OMNI_HOME}/omnidash"
   - id: "dod-omn21607-integration-proof-lab-run"
     description: "The delegation control plane's tests run on a lab host at the pushed head."
