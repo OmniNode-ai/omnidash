@@ -120,6 +120,8 @@ function fixtureFileName(url: string): string {
 
 test.describe('OMN-21607: delegation control plane quality gate integrity', () => {
   test('delegation_quality_fail: failed run reads failed despite disagreeing routing trace', async ({ page }) => {
+    // A first load on a cold dev server compiles dependencies before it renders, and once passed 15s on a lab host.
+    test.setTimeout(120_000);
     const decisionsTopic = encodeURIComponent('onex.snapshot.projection.delegation.decisions.v1');
     const routingTopic = encodeURIComponent('onex.snapshot.projection.delegation.model-routing.v1');
     const traceTopic = encodeURIComponent('onex.snapshot.projection.delegation.correlation-trace.v1');
@@ -187,7 +189,7 @@ test.describe('OMN-21607: delegation control plane quality gate integrity', () =
 
     await seedDashboard(page);
     await page.goto('/dashboard');
-    await page.waitForSelector('[data-testid="grid-item"]', { timeout: 15000 });
+    await page.waitForSelector('[data-testid="grid-item"]', { timeout: 60000 });
 
     // (1) The omn21607-fail run row must read failed — including the gate
     // detail — because the decisions topic wins over the disagreeing
