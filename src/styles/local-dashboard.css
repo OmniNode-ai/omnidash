@@ -1765,3 +1765,11 @@
 /* A 6% tint keeps the accent text at 4.79:1 on the raised light surface (12% read 4.40, the AC170 walk). */
 .local-settings-choice label:has(input:checked) { background: color-mix(in srgb, var(--ds-accent) 6%, transparent); color: var(--ds-accent); box-shadow: inset 0 0 0 1px var(--ds-accent); }
 .local-settings-choice label:has(input:focus-visible) { outline: 2px solid var(--ds-accent); outline-offset: 2px; }
+
+/* OMN-28324 AC9: a hosted page's pointer to the web app page that owns the thing (keys, the account). */
+.account-page-links { margin: 0 0 16px; font-size: 13px; color: var(--ds-ink-2); }
+.account-page-links a, .account-offer { color: var(--ds-link); text-decoration: underline; text-underline-offset: 2px; }
+.account-page-links a:focus-visible, .account-offer:focus-visible { outline: 2px solid var(--ds-link); outline-offset: 2px; border-radius: 2px; }
+.account-offers { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0 0 16px; padding: 12px 16px;
+  border: 1px solid var(--ds-line); border-radius: 8px; background: var(--ds-surface-2); font-size: 14px; color: var(--ds-ink-2); }
+.account-offers-lead { color: var(--ds-ink); font-weight: 500; }

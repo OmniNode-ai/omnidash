@@ -13,7 +13,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
 import { useLocation } from 'wouter';
-import { SlidersHorizontal, ChevronsLeft, ChevronsRight, Copy, Edit, MoreHorizontal, Plus, Trash2 } from '@/theme/design-system/icons';
+import { SlidersHorizontal, ChevronsLeft, ChevronsRight, Copy, Edit, Key, KeyRound, MoreHorizontal, Plus, Trash2 } from '@/theme/design-system/icons';
 // Grid3x3 removed from import while Instruction Eval nav entry is commented out (OMN-12833 A4).
 import type { AppPage } from '@/store/types';
 import {
@@ -28,7 +28,9 @@ import { DeleteDashboardDialog } from './DeleteDashboardDialog';
 import { pageForPath, pagePath } from '@/navigation/page-routes';
 import { DestinationIcon } from '@/navigation/destination-icons';
 import { environmentLabel } from './environment-label';
-import { useHostedDashboard } from '@/hooks/useHostedDashboard';
+import { useAccountSite, useHostedConfirmed, useHostedDashboard } from '@/hooks/useHostedDashboard';
+import { ACCOUNT_PAGES, accountPageHref, type AccountPage } from '@/navigation/account-pages';
+import { AccountMenu } from './AccountMenu';
 
 /** The local pages in the required order; Settings holds API Keys and Credentials (OMN-21166 part 26). */
 const LOCAL_PAGES: ReadonlyArray<{ page: AppPage; label: string; icon: React.ReactNode }> = [
@@ -42,6 +44,12 @@ const LOCAL_PAGES: ReadonlyArray<{ page: AppPage; label: string; icon: React.Rea
 // Deferred from the default MVP surface; the legacy implementation and stores
 // stay intact. Developer tools never enable custom dashboard editing.
 const SHOW_CUSTOM_DASHBOARDS = false;
+
+/** OMN-28324 AC1: the web app's key pages, drawn in the hosted menu as ordinary rows (names and paths from the one table). */
+const KEY_ROWS: ReadonlyArray<{ page: AccountPage; icon: React.ReactNode }> = [
+  { page: 'omninode-keys', icon: <Key className="destination-icon" data-destination="omninode-keys" size={16} aria-hidden="true" /> },
+  { page: 'provider-keys', icon: <KeyRound className="destination-icon" data-destination="provider-keys" size={16} aria-hidden="true" /> },
+];
 const DEVELOPER_PAGES: ReadonlyArray<{ page: AppPage; label: string; icon: React.ReactNode }> = [
   { page: 'experiments', label: 'Experimentation', icon: <DestinationIcon page="experiments" /> },
   { page: 'sea-control', label: 'Agent Workbench', icon: <DestinationIcon page="sea-control" /> },
@@ -157,6 +165,17 @@ export function Sidebar() {
   const environment = environmentLabel(window.location.hostname);
   // OMN-27474 AC6: the hosted dashboard is a customer's account, not this machine.
   const hosted = useHostedDashboard();
+  // OMN-28324 AC2: null on the local dashboard, before the server answers, and when it served no usable address.
+  const accountSite = useAccountSite();
+  // The cloud parts of the menu (key rows, account button, Log out) wait for the server's own word that this is the
+  // hosted dashboard. `hosted` above starts from a host-name guess, which a local dashboard opened by a LAN name fails.
+  const hostedConfirmed = useHostedConfirmed();
+  const keyRows = hostedConfirmed
+    ? KEY_ROWS.flatMap(({ page, icon }) => {
+        const href = accountPageHref(accountSite, page);
+        return href === null ? [] : [{ page, icon, href, label: ACCOUNT_PAGES[page].label }];
+      })
+    : [];
   const toggleCollapsed = useFrameStore((s) => s.toggleSidebarCollapsed);
   const showDeveloperTools = useFrameStore((s) => s.showDeveloperTools);
   const setShowDeveloperTools = useFrameStore((s) => s.setShowDeveloperTools);
@@ -360,6 +379,28 @@ export function Sidebar() {
 
       </>}
 
+      {/* OMN-28324 AC1: the key pages live on the web app. The two sites show one menu, so these are ordinary rows:
+          the same tab, no mark at the end, never the current page here. Hosted only, and only with a served address. */}
+      {keyRows.length > 0 && (
+        <nav aria-label="Keys" className="local-nav evidence-nav keys-nav">
+          {!collapsed && <div className="mvp-nav-title"><Text size="xs" color="tertiary" transform="uppercase" weight="medium" family="sans">Keys</Text></div>}
+          {keyRows.map(({ page, icon, href, label }) => (
+            <a
+              key={page}
+              href={href}
+              data-testid={`nav-${page}`}
+              data-destination={page}
+              className="dash-item mvp-nav-item"
+              aria-label={label}
+              title={collapsed ? label : undefined}
+            >
+              <span className="dash-marker" aria-hidden="true">{icon}</span>
+              {!collapsed && <span className="dash-name">{label}</span>}
+            </a>
+          ))}
+        </nav>
+      )}
+
       <nav aria-label="Evidence" className="local-nav evidence-nav">
         {!collapsed && <div className="mvp-nav-title"><Text size="xs" color="tertiary" transform="uppercase" weight="medium" family="sans">Evidence</Text></div>}
         {renderNavItem({ page: 'delegation-evidence', label: 'Delegation Evidence', icon: <DestinationIcon page="delegation-evidence" /> })}
@@ -372,7 +413,7 @@ export function Sidebar() {
         </nav>
       )}
 
-      <div className="sidebar-settings">
+      <div className={hostedConfirmed ? 'sidebar-settings with-account' : 'sidebar-settings'}>
         <button
           type="button"
           role="checkbox"
@@ -386,6 +427,8 @@ export function Sidebar() {
           <SlidersHorizontal size={16} aria-hidden="true" />
           {!collapsed && <><span>Show developer tools</span><span className="developer-switch" aria-hidden="true" /></>}
         </button>
+        {/* OMN-28324 AC1: the account button the web app already has, pinned below everything. Hosted only. */}
+        {hostedConfirmed && <AccountMenu collapsed={collapsed} accountHref={accountPageHref(accountSite, 'account')} />}
       </div>
 
       <DeleteDashboardDialog

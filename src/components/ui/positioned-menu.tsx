@@ -47,7 +47,11 @@ export type MenuPlacement =
   /** Below the trigger, right edge aligned. */
   | 'bottom-end'
   /** Right of the trigger, top aligned. */
-  | 'right-start';
+  | 'right-start'
+  /** Above the trigger, left edge aligned: for a trigger at the foot of the page (OMN-28324, the account button). */
+  | 'top-start'
+  /** Right of the trigger, bottom edges aligned: the same trigger when the sidebar is collapsed. */
+  | 'right-end';
 
 interface UsePositionedMenuResult {
   isOpen: boolean;
@@ -144,6 +148,13 @@ export function PositionedMenu({
     style.left = anchor.left;
   } else if (placement === 'right-start') {
     style.top = anchor.top;
+    style.left = anchor.left + anchor.width + 4;
+  } else if (placement === 'top-start') {
+    // Anchored by its bottom edge, so the menu grows upward whatever its height turns out to be.
+    style.bottom = window.innerHeight - anchor.top + 4;
+    style.left = anchor.left;
+  } else if (placement === 'right-end') {
+    style.bottom = window.innerHeight - (anchor.top + anchor.height);
     style.left = anchor.left + anchor.width + 4;
   } else {
     // bottom-end: right edges aligned

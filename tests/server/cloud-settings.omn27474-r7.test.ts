@@ -37,7 +37,7 @@ describe('OMN-27474 r7 AC34: the hosted Access answer', () => {
     const jwt = token(CLAIMS);
     const out = cloudAccess({ accessToken: jwt, tenantClaim: 'tenant_id', sessionEndsAt: SESSION_ENDS, now: NOW });
     expect(out).toEqual({ status: 200, body: {
-      signed_in_as: 'Example User', company: 'example-co', protection: 'OmniNode sign-in',
+      signed_in_as: 'Example User', email: 'user@example.test', company: 'example-co', protection: 'OmniNode sign-in',
       session_ends_at: '2026-12-23T22:00:00.000Z',
     } });
     const text = JSON.stringify(out);
@@ -48,12 +48,12 @@ describe('OMN-27474 r7 AC34: the hosted Access answer', () => {
     const rest = Object.fromEntries(Object.entries(CLAIMS).filter(([key]) => key !== 'name' && key !== 'tenant_slug'));
     const out = cloudAccess({ accessToken: token({ ...rest, org_id: 'org-0002' }), tenantClaim: 'org_id', sessionEndsAt: null, now: NOW });
     expect(out).toEqual({ status: 200, body: {
-      signed_in_as: 'user@example.test', company: 'org-0002', protection: 'OmniNode sign-in',
+      signed_in_as: 'user@example.test', email: 'user@example.test', company: 'org-0002', protection: 'OmniNode sign-in',
       session_ends_at: new Date(EXP * 1000).toISOString(),
     } });
     const bare = cloudAccess({ accessToken: token({ exp: EXP }), tenantClaim: 'tenant_id', sessionEndsAt: null, now: NOW });
     expect(bare).toEqual({ status: 200, body: {
-      signed_in_as: null, company: null, protection: 'OmniNode sign-in', session_ends_at: new Date(EXP * 1000).toISOString(),
+      signed_in_as: null, email: null, company: null, protection: 'OmniNode sign-in', session_ends_at: new Date(EXP * 1000).toISOString(),
     } });
   });
 

@@ -19,6 +19,8 @@ export const HEALTH_PATH = '/health';
 export interface CloudAccess {
   /** The signed-in user's name, else their email, else their user name, from the token's claims. */
   signed_in_as: string | null;
+  /** The signed-in user's email, from the token's email claim: the account button's second line (OMN-28324). */
+  email: string | null;
   /** The company: the tenant's name or slug, else its id. */
   company: string | null;
   protection: string;
@@ -74,6 +76,7 @@ export function cloudAccess(input: CloudAccessInput): CloudAccessAnswer {
     status: 200,
     body: {
       signed_in_as: claimText(claims.name) ?? claimText(claims.email) ?? claimText(claims.preferred_username),
+      email: claimText(claims.email),
       company: claimText(claims.tenant_name) ?? claimText(claims.tenant_slug) ?? claimText(claims[input.tenantClaim]),
       protection: SIGN_IN_PROTECTION,
       session_ends_at: (session ?? new Date(exp * 1000)).toISOString(),

@@ -45,6 +45,7 @@ import { NoProviderKeys } from '@/pages/local/page-settings';
 import { OverviewStatusStrip } from '@/pages/local/page-overview';
 import { readWorkFiguresSetting, type WorkFiguresReader } from '@/services/feature-flag-service';
 import { hostedPage, useHostedDashboard } from '@/hooks/useHostedDashboard';
+import { AccountPageLinks } from '@/navigation/AccountPageLinks';
 import { ServedCountCard, WorkFigures, WorkFiguresGate, type ServedRows, doneItemsCount, runningRowsCount } from '@/pages/local/served-count-card';
 import { DelegationQualitySection } from '@/pages/local/delegation-quality';
 
@@ -592,6 +593,9 @@ export function LocalDashboardPage({ pageName, syncUrl = false, navigationCache,
           </div>;
         })()}
       </header>}
+      {/* OMN-28324 AC9: a hosted account with no runs is told where to start, once, not in every empty panel. */}
+      {!embedded && pageName === 'overview' && emptyState === 'NO_RUNS_YET'
+        && <AccountPageLinks offer lead="No runs on this account yet." pages={['provider-keys', 'omninode-keys']} />}
       {pageName === 'runs' && syncUrl && <div className="local-dashboard-filters local-run-filter">
         <div role="group" aria-label="Runs view" className="local-run-filter-results">
           {([['real', 'Real traffic', ''], ['experiments', 'Experiments', '?records=experiments']] as const).map(([value, label, query]) => (
