@@ -266,15 +266,15 @@ jobs:
   # repos only". omnibase_core's check refuses a job whose runs-on is, or can
   # resolve to, a self-hosted label (a computed runs-on counts). omnidash is
   # public and carries no baseline entry, so every job here runs on a
-  # GitHub-hosted label. Same core release as the check-public-runner-placement
+  # GitHub-hosted label. Same core commit as the check-public-runner-placement
   # pre-commit hook. Unconditional: no `if:`, no `needs:`; a ci-summary need.
   public-runner-placement:
     name: Public Runner Placement (OMN-19998)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      # The published release whose tag v0.47.46 is the pre-commit hook's rev.
-      RUNNER_PLACEMENT_CORE: "omnibase-core==0.47.46"
+      # The core commit that is the pre-commit hook's rev (dev-20261225051122-c4e669cc6a78).
+      RUNNER_PLACEMENT_CORE: "omnibase-core @ git+${{ github.server_url }}/${{ github.repository_owner }}/omnibase_core@c4e669cc6a78425966ef4c99f3ef9e452b0157d9"
     steps:
       - name: Refuse a draft
         id: draft-refusal
@@ -295,33 +295,32 @@ jobs:
           set -u
           printf 'on: push\njobs:\n  planted:\n    runs-on: [self-hosted, omnibase-ci]\n    steps:\n      - run: "true"\n' \
             > .github/workflows/zz-canary-planted.yml
-          git add .github/workflows/zz-canary-planted.yml
-          if uv run --no-project --python 3.12 --with "$RUNNER_PLACEMENT_CORE" \
-            python -m omnibase_core.handlers.handler_public_runner_placement_cli --repo omnidash --visibility public \
-            .github/workflows/zz-canary-planted.yml; then
+          # The refusal must name the rule: a module that fails to import also exits non-zero.
+          if out="$(uv run --no-project --python 3.12 --with "$RUNNER_PLACEMENT_CORE" \
+            python -m omnibase_core.validation.validator_public_runner_placement --repo omnidash --visibility public \
+            .github/workflows/zz-canary-planted.yml)"; then
             echo "POSITIVE CONTROL FAILED: planted self-hosted job was accepted"
             exit 1
           fi
+          printf '%s\n' "$out"
+          if ! grep -q 'rule self_hosted_in_public' <<<"$out"; then
+            echo "POSITIVE CONTROL FAILED: the check exited non-zero without refusing the planted job"
+            exit 1
+          fi
           echo "positive control: planted self-hosted job refused"
-          git rm -q --cached .github/workflows/zz-canary-planted.yml
           rm .github/workflows/zz-canary-planted.yml
 
-      - name: Refuse new self-hosted jobs in this public repository
-        env:
-          PR_BASE: ${{ github.event.pull_request.base.sha }}
-          MQ_BASE: ${{ github.event.merge_group.base_sha }}
-          PUSH_BEFORE: ${{ github.event.before }}
+      # The check has no baseline (OMN-21280): every workflow file is judged, on every event.
+      # The files are named one by one: a `.github/workflows` directory argument reads no file.
+      - name: Refuse self-hosted jobs in this public repository
         run: |
-          set -u
-          base="${PR_BASE:-${MQ_BASE:-${PUSH_BEFORE:-}}}"
-          args=(--repo omnidash --visibility public)
-          if [ -n "$base" ] && git cat-file -e "${base}^{commit}" 2>/dev/null; then
-            args+=(--base-ref "$(git merge-base "$base" HEAD)")
-          else
-            echo "no base revision on this event; checking the tree against the baseline only"
-          fi
+          set -euo pipefail
+          shopt -s nullglob
+          workflows=(.github/workflows/*.yml .github/workflows/*.yaml)
+          [ "${#workflows[@]}" -gt 0 ] || { echo "no workflow file found"; exit 1; }
           uv run --no-project --python 3.12 --with "$RUNNER_PLACEMENT_CORE" \
-            python -m omnibase_core.handlers.handler_public_runner_placement_cli "${args[@]}"
+            python -m omnibase_core.validation.validator_public_runner_placement --repo omnidash --visibility public \
+            "${workflows[@]}"
       - name: Draft pull requests run one quick check only (OMN-26815)
         run: >-
           uv run --no-project --with pytest==8.3.3 --with pyyaml==6.0.2 pytest --noconftest -c /dev/null --rootdir=. -p no:cacheprovider tests/ci/test_draft_runs_nothing_omn26815.py -q

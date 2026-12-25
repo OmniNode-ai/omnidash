@@ -12,7 +12,7 @@ RULING 2026-10-16T07:07:09Z: "Ci runners should be for private repos only."
   routing variables that fall back to it; ``self-hosted`` is caught by the
   runs-on check above, which reads the parsed value.
 * omnibase_core's check-public-runner-placement runs as a ci.yml job that CI
-  Summary requires, and as a pre-commit hook, both at release v0.47.46.
+  Summary requires, and as a pre-commit hook, both at core commit c4e669cc6a78.
 
 Only the standard library, pytest and pyyaml are used, so the
 workflow-script-refs.yml bare environment runs it with --noconftest.
@@ -39,7 +39,8 @@ FLEET_NAMES = re.compile(
 JOB_ID = "public-runner-placement"
 JOB_NAME = "Public Runner Placement (OMN-19998)"
 HOOK_ID = "check-public-runner-placement"
-CORE_RELEASE = "0.47.46"
+# The omnibase_core dev tag dev-20261225051122-c4e669cc6a78 (OMN-28306).
+CORE_COMMIT = "c4e669cc6a78425966ef4c99f3ef9e452b0157d9"
 # The ci.yml job's positive control writes a planted self-hosted workflow with
 # one printf; that line must name the fleet to prove the check refuses it.
 CANARY_WRITER = "printf 'on: push"
@@ -147,17 +148,22 @@ def test_ci_job_runs_the_core_check_unconditionally_on_a_hosted_runner() -> None
     assert "if" not in job
     assert job.get("continue-on-error") is not True
     runs = "\n".join(str(step.get("run", "")) for step in job["steps"])
-    assert "omnibase_core.handlers.handler_public_runner_placement_cli" in runs
+    assert "omnibase_core.validation.validator_public_runner_placement" in runs
     assert "POSITIVE CONTROL FAILED" in runs
-    assert "--base-ref" in runs
+    assert "rule self_hosted_in_public" in runs, "the control requires the refusal itself"
+    assert "workflows=(.github/workflows/*.yml .github/workflows/*.yaml)" in runs
+    assert '"${workflows[@]}"' in runs
     assert "--repo omnidash --visibility public" in runs
 
 
-def test_ci_job_and_hook_run_the_same_core_release() -> None:
-    assert _job()["env"]["RUNNER_PLACEMENT_CORE"] == f"omnibase-core=={CORE_RELEASE}"
+def test_ci_job_and_hook_run_the_same_core_commit() -> None:
+    assert _job()["env"]["RUNNER_PLACEMENT_CORE"] == (
+        "omnibase-core @ git+${{ github.server_url }}/${{ github.repository_owner }}/"
+        f"omnibase_core@{CORE_COMMIT}"
+    )
     hooks = _hooks()
     assert len(hooks) == 1, f"expected one {HOOK_ID} hook, found {len(hooks)}"
-    assert hooks[0][0] == f"v{CORE_RELEASE}"
+    assert hooks[0][0] == CORE_COMMIT
     assert hooks[0][1]["args"] == ["--repo", "omnidash", "--visibility", "public"]
 
 
