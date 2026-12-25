@@ -8,7 +8,6 @@ summary: >-
   dev tag dev-20261225051122-c4e669cc6a78, with its ci.yml job and test. The check-hardcoded-model-config-compute rev
   stays on dev-20261221092308-c0b38edbe005, which is inside the bound. The other criteria belong to other repositories
   and are not claimed here.
-delivers: ["AC3"]
 is_seam_ticket: false
 interface_change: false
 interfaces_touched: []
