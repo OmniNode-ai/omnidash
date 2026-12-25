@@ -6,7 +6,8 @@ title: "On cloud dev OmniDash is the one customer dashboard: it links to keys, a
 summary: >-
   AC1, AC2 and AC9 of OMN-28324, the OmniDash part, bound to new vitest files that fail at the merge base. The other
   criteria (the dev setting, the customer walks, the web app's shared menu and the /app redirect) belong to
-  omninode_infra and omniweb and are not claimed here.
+  omninode_infra and omniweb and are not claimed here. The slow-host item, added later, changes tests only: what
+  fails at the merge base for it is the guard in front of its test run, not a test.
 is_seam_ticket: false
 interface_change: false
 interfaces_touched: []
@@ -58,4 +59,16 @@ dod_evidence:
     checks:
       - check_type: "test_passes"
         check_value: "bash -c 'npm ci --prefer-offline --no-audit --no-fund && npx vitest run src/pages/OMN-28324.account-links.test.tsx'"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn28324-ac1-slow-host"
+    description: >-
+      AC1 on a slow host: the Sidebar test W1 holds the hosted answer back a second and a half and still reads the two
+      key rows, and both hosted menu test files wait ten seconds for a row where the testing library's default is one.
+      This item changes tests only, so no product behaviour turns red without it: at the merge base the three greps in
+      front of the test run are what fail (W1 is not there and neither file calls the helper), and the tests do not run.
+    source: "manual"
+    binds_ac: ["AC1"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "bash -c 'grep -q W1: src/components/frame/Sidebar.omn28324-account.test.tsx && grep -q ^waitLongerOnSlowHosts src/components/frame/Sidebar.omn28324-account.test.tsx && grep -q ^waitLongerOnSlowHosts src/pages/OMN-28324.account-links.test.tsx && npm ci --prefer-offline --no-audit --no-fund && npx vitest run src/components/frame/Sidebar.omn28324-account.test.tsx src/pages/OMN-28324.account-links.test.tsx'"
         cwd: "${OMNI_HOME}/omnidash"
