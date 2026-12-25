@@ -32,8 +32,10 @@ repos:
   # constants; G: first-party URLs; OMN-21537). The findings it reports here are in the baseline, which
   # only shrinks. Only a contract default (contract.yaml, overridden by contract.local.yaml) may hold a
   # limit, timeout, retry, interval, batch size, threshold, URL, host, port or model name.
-  # The TypeScript rules of the check read only the forms core knew at this tag; the next core bump
-  # re-baselines once for the TypeScript default-parameter and `??` fallback rules (omnibase_core#2457).
+  # The TypeScript rules of the check read only the forms core knew at this tag. A newer rev carries the
+  # TypeScript default-parameter and `??` fallback rules (omnibase_core#2457), which report values that
+  # already stand in this tree; moving this rev waits on those values or on a one-time re-baseline
+  # (OMN-28306 did not move it).
   - repo: https://github.com/OmniNode-ai/omnibase_core
     rev: c0b38edbe005433ded0e31522e18d9cb3d87f278  # dev-20261221092308-c0b38edbe005
     hooks:
@@ -42,9 +44,9 @@ repos:
   # OMN-19998: public-repository runner placement (RULING 2026-10-16T07:07:09Z,
   # "Ci runners should be for private repos only"). CI twin job
   # public-runner-placement in .github/workflows/ci.yml; keep this rev equal to
-  # that job's release.
+  # that job's core commit.
   - repo: https://github.com/OmniNode-ai/omnibase_core
-    rev: v0.47.46
+    rev: c4e669cc6a78425966ef4c99f3ef9e452b0157d9  # dev-20261225051122-c4e669cc6a78
     hooks:
       - id: check-public-runner-placement
         args: [--repo, omnidash, --visibility, public]

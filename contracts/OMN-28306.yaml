@@ -1,0 +1,38 @@
+# SPDX-FileCopyrightText: 2026 OmniNode.ai Inc.
+# SPDX-License-Identifier: MIT
+schema_version: "1.0.0"
+ticket_id: "OMN-28306"
+title: "Five repositories move their omnibase_core hook revs back inside the dependency-pin bound"
+summary: >-
+  AC3 of OMN-28306, the omnidash part. The check-public-runner-placement rev moves from v0.47.46 to the omnibase_core
+  dev tag dev-20261225051122-c4e669cc6a78, with its ci.yml job and test. The check-hardcoded-model-config-compute rev
+  stays on dev-20261221092308-c0b38edbe005, which is inside the bound. The other criteria belong to other repositories
+  and are not claimed here.
+delivers: ["AC3"]
+is_seam_ticket: false
+interface_change: false
+interfaces_touched: []
+requirements:
+  - id: "req-omn28306-omnidash-hook-revs"
+    statement: "Every omnibase_core hook rev of omnidash is inside the release bound and the hook set passes."
+    acceptance:
+      - id: "AC3"
+        statement: >-
+          AC3: every omnibase_core hook rev in omnidash .pre-commit-config.yaml is fewer than 10 release tags behind and pre-commit run --all-files passes at the pull request head -- falsifier: pre-commit run --all-files on a lab host exits non-zero, or a rev line still has 10 or more newer release tags
+evidence_requirements: []
+emergency_bypass:
+  enabled: false
+  justification: ""
+  follow_up_ticket_id: ""
+dod_evidence:
+  - id: "dod-omn28306-ac3"
+    description: >-
+      AC3: the two pin tests require the named core commits in .pre-commit-config.yaml and ci.yml, then both core hooks
+      run over the whole tree at those revs. The count of release tags behind (0 and 3, read 2026-12-25) and
+      pre-commit run --all-files over the whole hook set are the lab receipt in the pull request.
+    source: "manual"
+    binds_ac: ["AC3"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "bash -c 'uv run --no-project --with pytest==8.4.2 --with pyyaml==6.0.3 pytest tests/ci/test_public_runner_placement_omn19998.py tests/ci/test_hardcoded_param_ratchet_omn28030.py -q --noconftest -p no:cacheprovider -c /dev/null && uvx pre-commit==4.3.0 run check-public-runner-placement --all-files && uvx pre-commit==4.3.0 run check-hardcoded-model-config-compute --all-files'"
+        cwd: "${OMNI_HOME}/omnidash"
