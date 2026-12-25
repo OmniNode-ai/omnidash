@@ -68,7 +68,7 @@ const toSite = () => [...document.querySelectorAll<HTMLAnchorElement>(`a[href^="
 
 const decisionRow = (id: string) => ({
   correlation_id: id, written_at: '2026-12-25T04:00:00Z', created_at: '2026-12-25T04:00:00Z', quality_gate_passed: true,
-  quality_gate_detail: 'completed', model_name: 'Qwen3.8-27B', latency_ms: 813, tokens_input: 162, tokens_output: 52,
+  quality_gate_detail: 'completed', model_name: 'sample-model', latency_ms: 813, tokens_input: 162, tokens_output: 52,
   task_type: 'summarization', cost_tier_name: 'local', actual_score: '1.000', data_source: 'real',
 });
 
