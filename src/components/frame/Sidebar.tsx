@@ -29,7 +29,7 @@ import { pageForPath, pagePath } from '@/navigation/page-routes';
 import { DestinationIcon } from '@/navigation/destination-icons';
 import { environmentLabel } from './environment-label';
 import { useAccountSite, useHostedConfirmed, useHostedDashboard } from '@/hooks/useHostedDashboard';
-import { ACCOUNT_PAGES, accountPageHref, type AccountPage } from '@/navigation/account-pages';
+import { ACCOUNT_PAGES, accountPageHref, type AccountPage } from '@/components/frame/account-pages';
 import { AccountMenu } from './AccountMenu';
 
 /** The local pages in the required order; Settings holds API Keys and Credentials (OMN-21166 part 26). */

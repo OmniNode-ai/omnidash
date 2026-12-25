@@ -29,7 +29,7 @@ import { Providers } from '@/providers/Providers';
 import { RegistryProvider } from '@/registry/RegistryProvider';
 import { AccountSiteReaderContext, HostedReaderContext } from '@/hooks/useHostedDashboard';
 import { AccountReaderContext, LOG_OUT_PATH, type AccountReader } from './AccountMenu';
-import { ACCOUNT_PAGES, accountPageHref } from '@/navigation/account-pages';
+import { ACCOUNT_PAGES, accountPageHref } from '@/components/frame/account-pages';
 import { Sidebar } from './Sidebar';
 import { useFrameStore } from '@/store/store';
 import type { RegistryManifest } from '@/registry/types';

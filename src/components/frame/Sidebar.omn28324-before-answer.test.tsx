@@ -28,7 +28,7 @@ import { Providers } from '@/providers/Providers';
 import { RegistryProvider } from '@/registry/RegistryProvider';
 import { AccountSiteReaderContext, HostedReaderContext, hostedGuess, type HostedReader } from '@/hooks/useHostedDashboard';
 import { AccountReaderContext } from './AccountMenu';
-import { AccountPageLinks } from '@/navigation/AccountPageLinks';
+import { AccountPageLinks } from '@/components/frame/AccountPageLinks';
 import { Sidebar } from './Sidebar';
 import { useFrameStore } from '@/store/store';
 import type { RegistryManifest } from '@/registry/types';

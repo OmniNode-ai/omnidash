@@ -3,8 +3,8 @@ import { ConceptIcon } from '@/components/dashboard/FieldIcon';
 import { DestinationIcon } from '@/navigation/destination-icons';
 import { LocalDashboardPage, type LocalDashboardCache } from './LocalDashboardPage';
 import { HostedAccess, HostedSystemStatus } from './hosted-settings';
-import { AccountPageLinks } from '@/navigation/AccountPageLinks';
-import type { AccountPage } from '@/navigation/account-pages';
+import { AccountPageLinks } from '@/components/frame/AccountPageLinks';
+import type { AccountPage } from '@/components/frame/account-pages';
 import { useHostedDashboard } from '@/hooks/useHostedDashboard';
 
 // OMN-21970 AC10 (Lakshman 2026-11-02, "yes best way", after a review of how leading AI products lay out settings):

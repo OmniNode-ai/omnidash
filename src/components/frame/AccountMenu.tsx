@@ -4,7 +4,7 @@
 import { createContext, useContext, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { ChevronDown, ChevronUp, IdCard, LogOut, UserRound } from '@/theme/design-system/icons';
 import { MenuSeparator, PositionedMenu, usePositionedMenu } from '@/components/ui/positioned-menu';
-import { ACCOUNT_PAGES } from '@/navigation/account-pages';
+import { ACCOUNT_PAGES } from '@/components/frame/account-pages';
 import { readHostedAccess } from '@/services/onboarding-api';
 
 /** The dashboard's own sign-out address (server/index.ts hands it to the sign-in middleware). */

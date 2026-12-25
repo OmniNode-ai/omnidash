@@ -49,7 +49,7 @@ vi.mock('@/data-source/authed-fetch', () => ({
 }));
 
 import { AccountSiteReaderContext, HostedReaderContext } from '@/hooks/useHostedDashboard';
-import { ACCOUNT_PAGES, accountPageHref } from '@/navigation/account-pages';
+import { ACCOUNT_PAGES, accountPageHref } from '@/components/frame/account-pages';
 import { LocalDashboardPage } from './LocalDashboardPage';
 import { SettingsPage } from './SettingsPage';
 import { Sidebar } from '@/components/frame/Sidebar';
