@@ -16,6 +16,8 @@
  *   N1  hosted with no web app address: a key row or an Account entry links to nowhere, or Log out is gone too
  *   C1  collapsed: a key row or the account button loses its name
  *   T1  the menu spells a page's name or path itself, so the table and the menu can disagree
+ *   W1  the hosted answer is slow (a loaded host, a slow network): the key rows never come, or the test's wait for
+ *       them ends before they are drawn
  * Found by running the built menu against worst-case names and windows (2026-12-25):
  *   B1  a name that starts with an emoji gets half a character as its initial
  *   B2  an account with only an email shows that email twice
@@ -32,20 +34,27 @@ import { AccountReaderContext, LOG_OUT_PATH, type AccountReader } from './Accoun
 import { ACCOUNT_PAGES, accountPageHref } from '@/components/frame/account-pages';
 import { Sidebar } from './Sidebar';
 import { useFrameStore } from '@/store/store';
+import { waitLongerOnSlowHosts } from '../../../tests/test-utils/slow-host-waits';
 import type { RegistryManifest } from '@/registry/types';
+
+waitLongerOnSlowHosts();
 
 const manifest: RegistryManifest = { manifestVersion: '1.0', generatedAt: '2026-12-25T00:00:00Z', components: {} };
 const SITE = 'https://app.example.test';
 const PERSON = { name: 'Example User', email: 'user@example.test' };
 
-interface Place { hosted: boolean; site: string | null; reader?: AccountReader }
+interface Place { hosted: boolean; site: string | null; reader?: AccountReader; hostedAfterMs?: number }
 
-function wrapper({ hosted, site, reader = async () => PERSON }: Place) {
+function wrapper({ hosted, site, reader = async () => PERSON, hostedAfterMs = 0 }: Place) {
+  const answerHosted = async () => {
+    if (hostedAfterMs > 0) await new Promise((resolve) => setTimeout(resolve, hostedAfterMs));
+    return hosted;
+  };
   return function Wrapper({ children }: { children: ReactNode }) {
     return (
       <Providers>
         <RegistryProvider manifest={manifest}>
-          <HostedReaderContext.Provider value={async () => hosted}>
+          <HostedReaderContext.Provider value={answerHosted}>
             <AccountSiteReaderContext.Provider value={async () => site}>
               <AccountReaderContext.Provider value={reader}>{children}</AccountReaderContext.Provider>
             </AccountSiteReaderContext.Provider>
@@ -85,6 +94,13 @@ describe('OMN-28324 AC1, AC2: keys, account and sign-out in the hosted dashboard
       expect(row.querySelectorAll('svg')).toHaveLength(1);
       expect(row.querySelector('.dash-marker svg')).not.toBeNull();
     }
+  });
+
+  it('W1: a hosted answer that takes a second and a half still brings the key rows', async () => {
+    show({ hosted: true, site: SITE, hostedAfterMs: 1500 });
+    expect(screen.queryByRole('navigation', { name: 'Keys' })).toBeNull();
+    const keys = await screen.findByRole('navigation', { name: 'Keys' });
+    expect(within(keys).getAllByRole('link')).toHaveLength(2);
   });
 
   it('K3/K4: the account button names who is signed in and opens Account and Log out', async () => {

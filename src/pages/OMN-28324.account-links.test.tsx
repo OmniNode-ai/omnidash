@@ -55,6 +55,9 @@ import { SettingsPage } from './SettingsPage';
 import { Sidebar } from '@/components/frame/Sidebar';
 import { Providers } from '@/providers/Providers';
 import { RegistryProvider } from '@/registry/RegistryProvider';
+import { waitLongerOnSlowHosts } from '../../tests/test-utils/slow-host-waits';
+
+waitLongerOnSlowHosts();
 
 const SITE = 'https://app.example.test';
 const place = (hosted: boolean, site: string | null) => function Place({ children }: { children: ReactNode }) {
