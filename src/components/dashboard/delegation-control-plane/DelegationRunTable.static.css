@@ -1,0 +1,2 @@
+/* OMN-21607: the failed run's reason spans the row's grid. A class, since OMN-23330 AC25 caps static inline styles. */
+.delegation-run-failure-reason { grid-column: 1 / -1; overflow-wrap: anywhere; }

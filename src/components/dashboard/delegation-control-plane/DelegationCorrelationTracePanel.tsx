@@ -11,6 +11,13 @@ function fmtBool(value: boolean | null | undefined): { label: string; color: 'ok
   return { label: 'unknown', color: 'tertiary' };
 }
 
+/** OMN-21607: the verdict as served; the local SQLite store sends 1/0, which has no boolean type. */
+function servedVerdict(value: unknown): boolean | null {
+  if (value === true || value === 1) return true;
+  if (value === false || value === 0) return false;
+  return null;
+}
+
 function latencyBetween(prev: CorrelationTraceEvent | undefined, curr: CorrelationTraceEvent): string {
   if (!prev) return '';
   const t0 = Date.parse(prev.created_at ?? '') || 0;
@@ -66,7 +73,8 @@ function ExpandableText({ label, text }: { label: string; text: string }) {
 }
 
 function EventRow({ event, prev, index }: { event: CorrelationTraceEvent; prev: CorrelationTraceEvent | undefined; index: number }) {
-  const gate = fmtBool(event.quality_gate_passed);
+  const passed = servedVerdict(event.quality_gate_passed);
+  const gate = fmtBool(passed);
   const delta = latencyBetween(prev, event);
   const tokens = (event.tokens_input ?? 0) + (event.tokens_output ?? 0);
   const tokenLabel = tokens > 0 ? fmtTokens(tokens) : '-';
@@ -93,9 +101,9 @@ function EventRow({ event, prev, index }: { event: CorrelationTraceEvent; prev: 
             width: 8,
             height: 8,
             borderRadius: '50%',
-            background: event.quality_gate_passed === true
+            background: passed === true
               ? 'var(--ds-ok, var(--ds-ok))'
-              : event.quality_gate_passed === false
+              : passed === false
               ? 'var(--ds-bad, var(--ds-hue-red))'
               : 'var(--ds-ink-3, var(--ds-ink-4))',
             flexShrink: 0,
@@ -127,15 +135,15 @@ function EventRow({ event, prev, index }: { event: CorrelationTraceEvent; prev: 
             gap: 8,
             padding: '3px 8px',
             borderRadius: 4,
-            background: event.quality_gate_passed === true
+            background: passed === true
               ? 'color-mix(in srgb, var(--ds-ok, var(--ds-ok)) 12%, transparent)'
-              : event.quality_gate_passed === false
+              : passed === false
               ? 'color-mix(in srgb, var(--ds-bad, var(--ds-hue-red)) 12%, transparent)'
               : 'var(--ds-surface-2)',
             border: '1px solid',
-            borderColor: event.quality_gate_passed === true
+            borderColor: passed === true
               ? 'color-mix(in srgb, var(--ds-ok, var(--ds-ok)) 30%, transparent)'
-              : event.quality_gate_passed === false
+              : passed === false
               ? 'color-mix(in srgb, var(--ds-bad, var(--ds-hue-red)) 30%, transparent)'
               : 'var(--ds-line-soft)',
           }}

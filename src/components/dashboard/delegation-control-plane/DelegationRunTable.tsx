@@ -4,6 +4,7 @@ import { fmtDate, fmtTokens, fmtUsd, shortId } from './format';
 import { HonestyStateBadge } from './HonestyStateBadge';
 import type { DelegationRun, DelegationRunStatus } from './delegation-control-plane.types';
 import { useFrameStore } from '@/store/store';
+import './DelegationRunTable.static.css';
 
 const GRID = '1.1fr 1fr 1fr 0.85fr 0.8fr 0.8fr 0.9fr 24px';
 
@@ -59,6 +60,7 @@ export function DelegationRunTable({
         visible.map((run) => (
           <div
             key={run.id}
+            data-testid="delegation-run-row"
             style={{
               width: '100%',
               display: 'grid',
@@ -129,6 +131,11 @@ export function DelegationRunTable({
             >
               <GitCommitHorizontal size={12} />
             </button>
+            {run.status === 'failed' && (
+              <Text as="div" size="xs" color="bad" className="delegation-run-failure-reason">
+                {run.qualityGateDetail ?? 'Reason not recorded'}
+              </Text>
+            )}
           </div>
         ))
       )}

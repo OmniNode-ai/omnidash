@@ -161,4 +161,19 @@ describe('DelegationCorrelationTracePanel', () => {
       expect(screen.getByText(/Error:.*postgres data source not configured/i)).toBeTruthy();
     });
   });
+
+  it.each([
+    [0, 'Quality gate: failed'],
+    [1, 'Quality gate: passed'],
+  ])('reads a verdict served as %i, as the SQLite store sends it (OMN-21607)', async (served, text) => {
+    mockUseDelegationRunContext.mockReturnValue({ ...mockContextValue, pendingCorrelationId: 'corr-21607' });
+    vi.spyOn(delegationApi, 'fetchCorrelationTrace').mockResolvedValue({
+      correlation_id: 'corr-21607',
+      rows: [{ id: 1, correlation_id: 'corr-21607', quality_gate_passed: served } as unknown as delegationApi.CorrelationTraceEvent],
+    });
+
+    render(<DelegationCorrelationTracePanel />);
+
+    await waitFor(() => expect(screen.getByText(text)).toBeTruthy());
+  });
 });
