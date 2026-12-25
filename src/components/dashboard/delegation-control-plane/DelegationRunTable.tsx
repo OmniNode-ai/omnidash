@@ -59,6 +59,7 @@ export function DelegationRunTable({
         visible.map((run) => (
           <div
             key={run.id}
+            data-testid="delegation-run-row"
             style={{
               width: '100%',
               display: 'grid',
@@ -129,6 +130,11 @@ export function DelegationRunTable({
             >
               <GitCommitHorizontal size={12} />
             </button>
+            {run.status === 'failed' && (
+              <Text as="div" size="xs" color="bad" style={{ gridColumn: '1 / -1', overflowWrap: 'anywhere' }}>
+                {run.qualityGateDetail ?? 'Reason not recorded'}
+              </Text>
+            )}
           </div>
         ))
       )}

@@ -134,4 +134,14 @@ describe('DelegationRunTable', () => {
     );
     expect(screen.getByText(/no run rows found/i)).toBeTruthy();
   });
+
+  it('names why a failed run failed, and says so when no reason was recorded (OMN-21607)', () => {
+    const failed: DelegationRun[] = [
+      { ...runs[0], id: 'f1', correlationId: 'corr-f1', status: 'failed', qualityGateDetail: 'TASK_MISMATCH: no summary' },
+      { ...runs[0], id: 'f2', correlationId: 'corr-f2', status: 'failed' },
+    ];
+    render(<DelegationRunTable runs={failed} selectedRunId={null} maxRuns={10} onSelectRun={vi.fn()} />);
+    expect(screen.getByText('TASK_MISMATCH: no summary')).toBeTruthy();
+    expect(screen.getByText('Reason not recorded')).toBeTruthy();
+  });
 });

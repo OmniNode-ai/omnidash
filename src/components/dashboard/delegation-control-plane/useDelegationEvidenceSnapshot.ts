@@ -37,6 +37,8 @@ function normalizeDate(value: string | number | null | undefined): string | unde
 }
 
 function normalizeStatus(value: boolean | number | null | undefined): DelegationRun['status'] {
+  // OMN-21607: no served verdict is not a failed one (Number(null) is 0).
+  if (value == null) return 'projected';
   if (value === true || Number(value) === 1) return 'passed';
   if (value === false || Number(value) === 0) return 'failed';
   return 'projected';
@@ -47,19 +49,33 @@ function totalTokens(session: DelegationSavingsSession): number | undefined {
   return total > 0 ? total : undefined;
 }
 
+/**
+ * OMN-21607: whether the incoming row's verdict replaces the one held. The decision row is the run's verdict and a
+ * routing trace only stands in for it; of two decision rows the newer one wins, whatever order they are served in.
+ */
+function verdictReplaces(held: DelegationRun, incoming: DelegationRun): boolean {
+  if (incoming.status === 'projected') return false;
+  if (held.status === 'projected') return true;
+  if (incoming.source !== 'decision_projection') return false;
+  return held.source !== 'decision_projection' || parseDate(incoming.createdAt) > parseDate(held.createdAt);
+}
+
 function upsertRun(map: Map<string, DelegationRun>, run: DelegationRun): void {
   const existing = map.get(run.id);
   if (!existing) {
     map.set(run.id, run);
     return;
   }
+  // The status, its reason and the row they came from move together, never one without the others.
+  const verdict = verdictReplaces(existing, run) ? run : existing;
   map.set(run.id, {
     ...existing,
     ...Object.fromEntries(
       Object.entries(run).filter(([, value]) => value !== undefined && value !== null && value !== ''),
     ),
-    status: existing.status === 'projected' ? run.status : existing.status,
-    source: existing.source,
+    status: verdict.status,
+    qualityGateDetail: verdict.qualityGateDetail,
+    source: verdict.source,
   } as DelegationRun);
 }
 
