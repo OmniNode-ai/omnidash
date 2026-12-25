@@ -3,6 +3,8 @@ import { ConceptIcon } from '@/components/dashboard/FieldIcon';
 import { DestinationIcon } from '@/navigation/destination-icons';
 import { LocalDashboardPage, type LocalDashboardCache } from './LocalDashboardPage';
 import { HostedAccess, HostedSystemStatus } from './hosted-settings';
+import { AccountPageLinks } from '@/components/frame/AccountPageLinks';
+import type { AccountPage } from '@/components/frame/account-pages';
 import { useHostedDashboard } from '@/hooks/useHostedDashboard';
 
 // OMN-21970 AC10 (Lakshman 2026-11-02, "yes best way", after a review of how leading AI products lay out settings):
@@ -34,6 +36,12 @@ type SectionHash = (typeof SETTINGS_SECTIONS)[number]['hash'];
 const HOSTED_DESCRIPTIONS: Partial<Record<SectionHash, string>> = {
   access: 'Who is signed in and how this dashboard is protected.',
   system: 'Whether the OmniNode cloud services this dashboard reads are answering.',
+};
+
+/** OMN-28324 AC9: the web app page that owns what a hosted section shows; the section names it (hosted only). */
+const SECTION_ACCOUNT_PAGE: Partial<Record<SectionHash, { lead: string; page: AccountPage }>> = {
+  providers: { lead: 'Add or change keys on', page: 'provider-keys' },
+  access: { lead: 'Manage your account on', page: 'account' },
 };
 
 function SectionBody({ hash, page, hosted, navigationCache }: {
@@ -117,6 +125,7 @@ export function SettingsPage({ navigationCache }: { navigationCache: LocalDashbo
           <p className="local-settings-eyebrow mono" aria-hidden="true">{`Section ${String(index + 1).padStart(2, '0')} of ${String(sections.length).padStart(2, '0')}`}</p>
           <h2 id={`${section.id}-heading`}>{section.title}</h2>
           <p className="local-settings-description">{(hosted ? HOSTED_DESCRIPTIONS[section.hash] : undefined) ?? section.description}</p>
+          {SECTION_ACCOUNT_PAGE[section.hash] && <AccountPageLinks lead={SECTION_ACCOUNT_PAGE[section.hash]!.lead} pages={[SECTION_ACCOUNT_PAGE[section.hash]!.page]} />}
           <SectionBody hash={section.hash} page={section.page} hosted={hosted} navigationCache={navigationCache} />
         </section>)}
       </div>

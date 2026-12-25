@@ -329,3 +329,52 @@
 :root:not([data-theme="dark"]) .mvp-nav-item.active::before { display: none; }
 
 :root:not([data-theme="dark"]) .mvp-nav-item.active:hover { background: color-mix(in oklab, var(--ds-destination-accent) 88%, var(--ds-shadow-ink)); }
+
+/* OMN-28324 AC1: the account button pinned at the foot of the hosted menu, and its menu. The button is the web app's
+   own (an initial, the name, the email); it uses this rail's tokens, row height and focus ring. */
+/* The bottom block (developer tools, account) stays on screen when the rows above need to scroll: in a short window
+   or at 200% zoom the account button, and Log out with it, was below the edge. Only where there is an account button:
+   the local dashboard's menu scrolls as it always did. */
+.sidebar-settings.with-account { position: sticky; bottom: 0; z-index: 1; }
+.sidebar-account { margin-top: 8px; }
+.account-button {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  /* The height of the two-line button, so it does not grow when the name arrives. */
+  min-height: 50px;
+  padding: 6px 8px;
+  border: 1px solid var(--ds-line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ds-ink-3);
+  font-family: var(--ds-font-sans);
+  text-align: left;
+}
+.account-button:hover { background: var(--ds-surface-2); }
+.account-button:focus-visible { outline: 2px solid var(--ds-link); outline-offset: 2px; }
+.account-initial {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--ds-surface-2);
+  color: var(--ds-ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+.account-lines { display: grid; min-width: 0; }
+.account-name, .account-email { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-name { color: var(--ds-ink); font-size: var(--ds-text-md); font-weight: 500; }
+.account-email { color: var(--ds-ink-3); font-size: 12px; }
+/* The open menu is the one place the whole name and email can be read, so there they wrap instead of being cut, in a
+   menu that stays about as wide as the rail and never wider than the window. */
+.account-menu { max-width: min(280px, calc(100vw - 32px)); }
+.account-menu-head { display: grid; padding: 6px 10px 4px; min-width: 0; max-height: 40vh; overflow-y: auto; }
+.account-menu-head .account-name, .account-menu-head .account-email { overflow: visible; text-overflow: clip; white-space: normal; overflow-wrap: anywhere; }
+.account-log-out { margin: 0; }
+.account-log-out .menu-item, a.menu-item { width: 100%; text-decoration: none; }
+.sidebar.collapsed .account-button { grid-template-columns: 28px; justify-content: center; min-height: 44px; padding: 6px; border-color: transparent; }

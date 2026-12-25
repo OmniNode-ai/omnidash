@@ -1,0 +1,61 @@
+# SPDX-FileCopyrightText: 2026 OmniNode.ai Inc.
+# SPDX-License-Identifier: MIT
+schema_version: "1.0.0"
+ticket_id: "OMN-28324"
+title: "On cloud dev OmniDash is the one customer dashboard: it links to keys, account and sign-out"
+summary: >-
+  AC1, AC2 and AC9 of OMN-28324, the OmniDash part, bound to new vitest files that fail at the merge base. The other
+  criteria (the dev setting, the customer walks, the web app's shared menu and the /app redirect) belong to
+  omninode_infra and omniweb and are not claimed here.
+is_seam_ticket: false
+interface_change: false
+interfaces_touched: []
+requirements:
+  - id: "req-omn28324-hosted-menu-links"
+    statement: "The hosted OmniDash menu links to the web app's key and account pages and offers sign-out; the local dashboard shows none of it."
+    acceptance:
+      - id: "AC1"
+        statement: >-
+          AC1: on the hosted OmniDash the menu shows links to the web app's OmniNode API Keys, Provider API Keys and Account pages and a Sign out control on every page, sidebar open and collapsed; the local dashboard shows none of the three links -- falsifier: npm test -- --run src/components/frame/Sidebar.omn28324-account.test.tsx src/components/frame/Sidebar.omn28324-before-answer.test.tsx
+      - id: "AC2"
+        statement: >-
+          AC2: the web app address is one setting the dashboard server reads per request; unset or not plain https shows no web app link and no dead link, and Sign out still shows -- falsifier: npm test -- --run tests/server/account-site.omn28324.test.ts src/components/frame/Sidebar.omn28324-account.test.tsx
+      - id: "AC9"
+        statement: >-
+          AC9: on the hosted OmniDash, Settings' Model providers section links to the web app's Provider API Keys page, its Access section links to the Account page, and the empty Overview offers "Add a provider key" and "Manage OmniNode keys"; these links and the menu links come from one table, and the local dashboard shows none of them -- falsifier: npm test -- --run src/pages/OMN-28324.account-links.test.tsx
+evidence_requirements: []
+emergency_bypass:
+  enabled: false
+  justification: ""
+  follow_up_ticket_id: ""
+dod_evidence:
+  - id: "dod-omn28324-ac1"
+    description: >-
+      AC1: the Sidebar tests render the menu hosted with an address, hosted before and without the server's answer,
+      and local, and read the Keys rows and the account button's menu.
+    source: "manual"
+    binds_ac: ["AC1"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "bash -c 'npm ci --prefer-offline --no-audit --no-fund && npx vitest run src/components/frame/Sidebar.omn28324-account.test.tsx src/components/frame/Sidebar.omn28324-before-answer.test.tsx'"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn28324-ac2"
+    description: >-
+      AC2: the server test reads the address the settings answer serves for each kind of setting, the reader test reads
+      what the page takes from that answer, and the Sidebar test reads the menu with no address.
+    source: "manual"
+    binds_ac: ["AC2"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "bash -c 'npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/server/account-site.omn28324.test.ts src/hooks/useHostedDashboard.omn28324-readers.test.ts src/components/frame/Sidebar.omn28324-account.test.tsx'"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn28324-ac9"
+    description: >-
+      AC9: the account-links test reads the Settings links and the Overview offer hosted and local, then changes one
+      path in the table and reads the same change in the menu, Settings and the Overview offer.
+    source: "manual"
+    binds_ac: ["AC9"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "bash -c 'npm ci --prefer-offline --no-audit --no-fund && npx vitest run src/pages/OMN-28324.account-links.test.tsx'"
+        cwd: "${OMNI_HOME}/omnidash"

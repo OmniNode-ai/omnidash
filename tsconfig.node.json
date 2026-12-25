@@ -23,6 +23,7 @@
     "src/handlers/dashboard-settings.ts",
     "src/handlers/cloud-models.ts",
     "src/handlers/cloud-settings.ts",
+    "src/handlers/account-site.ts",
     "src/config/generated/server-defaults.json",
     "shared/types/command-topics.ts",
     "shared/types/web-renderer-capability.ts"

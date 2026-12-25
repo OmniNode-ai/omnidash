@@ -44,7 +44,7 @@ afterEach(() => {
 
 describe('OMN-27474 AC20: the deployed dashboard is hosted', () => {
   it('F1 + F5: the dev.dash server answers hosted true, with the work figures off by default', async () => {
-    expect(await answer('https://dev.dash.omninode.ai')).toEqual({ show_work_figures: false, hosted: true });
+    expect(await answer('https://dev.dash.omninode.ai')).toEqual({ show_work_figures: false, hosted: true, account_site: null });
   });
 
   it('F2: a public host the label table does not name is hosted too', async () => {
@@ -53,13 +53,13 @@ describe('OMN-27474 AC20: the deployed dashboard is hosted', () => {
 
   it('F3: a loopback base URL stays local', async () => {
     for (const base of ['http://localhost', 'http://127.0.0.1:5173/', 'http://[::1]:8080']) {
-      expect(await answer(base)).toEqual({ show_work_figures: true, hosted: false });
+      expect(await answer(base)).toEqual({ show_work_figures: true, hosted: false, account_site: null });
     }
   });
 
   it('F4: a malformed or empty base URL answers local and never fails', async () => {
     for (const base of ['not a url', '   ', '']) {
-      expect(await answer(base)).toEqual({ show_work_figures: true, hosted: false });
+      expect(await answer(base)).toEqual({ show_work_figures: true, hosted: false, account_site: null });
     }
   });
 });

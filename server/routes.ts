@@ -17,6 +17,7 @@ import { sanitizeForLog, describeError } from './projection-utils.js';
 import { getActiveTenantId } from './auth/tenant-context.js';
 import { accessTokenFromRequest, readCloudModelProviders } from '../src/handlers/cloud-models.js';
 import { cloudAccessFromRequest, readCloudSystemStatus } from '../src/handlers/cloud-settings.js';
+import { servedAccountSite } from '../src/handlers/account-site.js';
 import delegateSkillTaskTypeContract from '../shared/contracts/delegation-task-types.json';
 
 const router = Router();
@@ -680,7 +681,8 @@ router.get('/api/settings/dashboard', async (_req, res) => {
     return readPrimedStoreSecret(`store:${name}`);
   }, hosted);
   // OMN-27474 AC6: the pages hide what nothing writes in the cloud, from this one answer.
-  res.json({ ...settings, hosted });
+  // OMN-28324 AC2: the hosted menu's links to the web app (keys, account) are built from account_site; local has none.
+  res.json({ ...settings, hosted, account_site: servedAccountSite(hosted, process.env.OMNIWEB_BASE_URL) });
 });
 
 // OMN-27474 r6 AC24: the provider list Settings reads, in the shape `onex dashboard` serves locally. The hosted

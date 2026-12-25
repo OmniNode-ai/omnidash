@@ -28,6 +28,7 @@ async function buildApp() {
 afterEach(() => {
   delete process.env.OMNIDASH_TENANT_AUTH_MODE;
   delete process.env.OMNIDASH_OIDC_ISSUER_URL;
+  delete process.env.OMNIWEB_BASE_URL;
 });
 
 describe('OMN-27474 AC6: /api/settings/dashboard says whether the dashboard is hosted', () => {
@@ -36,13 +37,13 @@ describe('OMN-27474 AC6: /api/settings/dashboard says whether the dashboard is h
     process.env.OMNIDASH_OIDC_ISSUER_URL = 'http://127.0.0.1:9/realms/omninode';
     const res = await request(await buildApp()).get('/api/settings/dashboard');
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ show_work_figures: false, hosted: true });
+    expect(res.body).toEqual({ show_work_figures: false, hosted: true, account_site: null });
   });
 
   it('settings_local: the local dashboard answers hosted false, with the work figures on by default', async () => {
     process.env.OMNIDASH_TENANT_AUTH_MODE = 'disabled';
     const res = await request(await buildApp()).get('/api/settings/dashboard');
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ show_work_figures: true, hosted: false });
+    expect(res.body).toEqual({ show_work_figures: true, hosted: false, account_site: null });
   });
 });
