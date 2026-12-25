@@ -23,7 +23,7 @@
  *   B4  the keyboard opens the menu but cannot reach Account or Log out
  */
 import { describe, it, expect, beforeEach } from 'vitest';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { configure, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { Providers } from '@/providers/Providers';
 import { RegistryProvider } from '@/registry/RegistryProvider';
@@ -33,6 +33,13 @@ import { ACCOUNT_PAGES, accountPageHref } from '@/components/frame/account-pages
 import { Sidebar } from './Sidebar';
 import { useFrameStore } from '@/store/store';
 import type { RegistryManifest } from '@/registry/types';
+
+// On a heavily loaded host the menu's first draw has taken longer than the testing library's one-second default wait:
+// on 2026-12-25, at a load of 100 on 16 cores, the row a test waited for had not been drawn when the wait ended, and
+// the test failed with "Unable to find role" and nothing wrong on screen. Every findBy and waitFor in this file
+// therefore gets ten seconds. Such a wait still returns the moment its row is there, so a passing run is no slower.
+// The fixed sleeps before the "is absent" checks are unchanged.
+configure({ asyncUtilTimeout: 10_000 });
 
 const manifest: RegistryManifest = { manifestVersion: '1.0', generatedAt: '2026-12-25T00:00:00Z', components: {} };
 const SITE = 'https://app.example.test';

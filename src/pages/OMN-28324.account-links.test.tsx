@@ -16,7 +16,7 @@
  *   T2  a place spells a page's address itself: a path changed in the table does not reach the menu, Settings or the offer
  *   O4  while the runs are still being read, the Overview already says the account has none
  */
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, configure, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
 
@@ -55,6 +55,13 @@ import { SettingsPage } from './SettingsPage';
 import { Sidebar } from '@/components/frame/Sidebar';
 import { Providers } from '@/providers/Providers';
 import { RegistryProvider } from '@/registry/RegistryProvider';
+
+// On a heavily loaded host the menu's first draw has taken longer than the testing library's one-second default wait:
+// on 2026-12-25, at a load of 100 on 16 cores, the row a test waited for had not been drawn when the wait ended, and
+// the test failed with "Unable to find role" and nothing wrong on screen. Every findBy and waitFor in this file
+// therefore gets ten seconds. Such a wait still returns the moment its row is there, so a passing run is no slower.
+// The fixed sleeps before the "is absent" checks are unchanged.
+configure({ asyncUtilTimeout: 10_000 });
 
 const SITE = 'https://app.example.test';
 const place = (hosted: boolean, site: string | null) => function Place({ children }: { children: ReactNode }) {
