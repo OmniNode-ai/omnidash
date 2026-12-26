@@ -103,12 +103,9 @@ export function endedSessionGuard(issuer: string, isPageOpen: (req: Request) => 
     }
     if (signedIn.kauth) delete signedIn.kauth.grant;
     // The answer took a moment. A sign-in finished meanwhile in another tab is in the store, not in this request's
-    // copy: it is kept, and the page is asked for again with it.
-    const newer = (await reloadSession(req)) && sessionAccessToken(signedIn.session) !== accessToken;
-    if (newer && sessionAccessToken(signedIn.session)) {
-      if (openingPage) return res.redirect(303, req.originalUrl);
-      return next();
-    }
+    // copy, and is left alone: this page goes through the sign-in server, which knows the person and sends them back.
+    const stored = (await reloadSession(req)) ? sessionAccessToken(signedIn.session) : null;
+    if (stored && stored !== accessToken) return next();
     // Forget the session here. A page then starts a sign-in and a data read gets the usual 401.
     delete signedIn.session?.[GRANT];
     if (openingPage && isFresh(accessToken)) {

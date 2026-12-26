@@ -9,14 +9,15 @@
  *   D1  a page is served after the session ended at the sign-in server;
  *   D2  a data read is answered after the session ended, or its refusal carries something of the account;
  *   D3  a live session is refused or made to sign in again;
- *   D4  a sign-in server that refuses even a fresh session puts the browser in a sign-in loop;
+ *   D4  a sign-in server that refuses even a fresh or a just refreshed session puts the browser in a loop;
  *   D5  a sign-in server that is silent, failing or answering something else hangs the read or signs people out;
  *   D6  the token is put in an address or the log, or follows a redirect;
  *   D7  every read of a page asks the sign-in server, so one open dashboard floods it;
  *   D8  with no web app address set, or on a local dashboard, the sign-in server is asked at all;
  *   D9  after signing in again the earlier account is still shown, or one person's answer decides for another;
  *   D10 a live person whose access token has run out and been refreshed is signed out;
- *   D11 a slow refusal of an old token wipes a newer sign-in made meanwhile.
+ *   D11 a slow refusal of an old token wipes a newer sign-in made meanwhile, or answers with an address taken from
+ *       the request, which could name another site.
  */
 import { randomUUID } from 'node:crypto';
 import { createServer, type Server } from 'node:http';
@@ -255,6 +256,19 @@ describe('hosted, with the web app address set', () => {
     expect(page.body, 'with a way to try again').toContain('href="/"');
   });
 
+  it('does not loop when the sign-in server refuses a token it has just refreshed', async () => {
+    signIn.accessLife = 3;
+    const browser = await signedIn();
+    signIn.accessLife = 300;
+    await new Promise((done) => setTimeout(done, 3_500));
+    signIn.mode = 'refuseAll';
+    signIn.issuedAgo = 0;
+    const page = await browser.open(`${base}/overview`);
+    expect(signIn.refreshes, 'positive control: the token was refreshed').toBeGreaterThan(0);
+    expect(page.looped, 'the browser stopped (D4)').toBe(false);
+    expect(page.body, 'on the page that says so (D4)').toContain('You are signed out');
+  }, 15_000);
+
   it.each(['silent', 'serverError', 'forbidden', 'redirectAway'] as const)('keeps the session, promptly, when the sign-in server is %s', async (mode) => {
     const browser = await signedIn();
     signIn.mode = mode;
@@ -285,14 +299,14 @@ describe('hosted, with the web app address set', () => {
     const browser = await signedIn();
     signIn.end();
     signIn.nextRefusalDelay = 1_500;
-    const slow = browser.request(`${base}/runs`, { accept: 'text/html', 'sec-fetch-dest': 'document' });
+    const slow = browser.request(`${base}//other.example/runs`, { accept: 'text/html', 'sec-fetch-dest': 'document' });
     await expect.poll(() => signIn.nextRefusalDelay, { message: 'positive control: the slow refusal is under way' }).toBe(0);
     signIn.signInAs('user-1');
     await browser.open(`${base}/overview`);
     expect((await browser.read(`${base}${ACCESS}`)).status, 'positive control: signed in again').toBe(200);
     const late = await slow;
     expect((await browser.read(`${base}${ACCESS}`)).status, 'still signed in after the late refusal (D11)').toBe(200);
-    expect(late.location, 'and the slow page is asked for again (D11)').toBe('/runs');
+    expect(late.location, 'the slow page goes to the sign-in server and nowhere else (D11)').toContain(`${signIn.issuer}/protocol/openid-connect/auth`);
   }, 15_000);
 
   it('does not let one person\'s answer decide for another', async () => {
