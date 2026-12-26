@@ -4,10 +4,12 @@ import rateLimit from 'express-rate-limit';
 import http from 'http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import routes, { checkProjectionReachable, createLifecycle } from './routes.js';
+import routes, { checkProjectionReachable, createLifecycle, isHostedServer } from './routes.js';
 import { authMiddleware } from './auth-middleware.js';
 import { getSessionMiddleware, getStore } from './session.js';
 import { getKeycloak } from './keycloak.js';
+import { servedAccountSite } from '../src/handlers/account-site.js';
+import { endedSessionGuard } from '../src/handlers/sign-in-session.js';
 import {
   normalizeOidcIssuerQuery,
   shouldProtectBrowserNavigation,
@@ -139,6 +141,13 @@ app.use(sessionMiddleware);
 await primeContractStoreSecrets();
 const keycloak = getKeycloak(getStore());
 app.use(keycloak.middleware({ logout: '/logout' }));
+
+// OMN-28324 AC8: a session the sign-in server has ended (a log out on the web app this dashboard shares its menu
+// with) is refused here too. Only where that web app is named; local, and a cloud without the setting, never ask.
+if (servedAccountSite(isHostedServer(), process.env.OMNIWEB_BASE_URL) !== null) {
+  const refuseEndedSession = endedSessionGuard(process.env.KEYCLOAK_ISSUER ?? '', shouldProtectBrowserNavigation);
+  app.use((req, res, next) => (PUBLIC_PATHS.has(req.path) ? next() : refuseEndedSession(req, res, next)));
+}
 
 // Only top-level SPA document navigations may initiate Keycloak login. Protecting
 // projection reads, favicon requests, or static subresources creates competing

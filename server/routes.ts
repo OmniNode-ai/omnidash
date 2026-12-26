@@ -657,7 +657,7 @@ router.get('/api/settings/feature-flags', (_req, res) => {
 // The loopback names src/components/frame/environment-label.ts calls Local; the server project does not import src/.
 const LOOPBACK_HOSTS: ReadonlySet<string> = new Set(['localhost', '127.0.0.1', '[::1]', '::1']);
 
-function isHostedServer(): boolean {
+export function isHostedServer(): boolean {
   try {
     if (loadAuthConfig().tenantMode === 'required') return true;
   } catch {

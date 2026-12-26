@@ -21,6 +21,6 @@
     }
   },
   "include": ["src", "shared", "src/vite-env.d.ts", ".storybook"],
-  "exclude": ["shared/types/command-topics.ts", "shared/types/web-renderer-capability.ts", "src/handlers/secret-store.ts", "src/handlers/dashboard-settings.ts", "src/handlers/cloud-models.ts", "src/handlers/cloud-settings.ts", "src/handlers/account-site.ts"],
+  "exclude": ["shared/types/command-topics.ts", "shared/types/web-renderer-capability.ts", "src/handlers/secret-store.ts", "src/handlers/dashboard-settings.ts", "src/handlers/cloud-models.ts", "src/handlers/cloud-settings.ts", "src/handlers/account-site.ts", "src/handlers/sign-in-session.ts"],
   "references": [{ "path": "./tsconfig.node.json" }]
 }

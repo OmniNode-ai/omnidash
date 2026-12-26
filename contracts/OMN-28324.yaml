@@ -4,7 +4,7 @@ schema_version: "1.0.0"
 ticket_id: "OMN-28324"
 title: "On cloud dev OmniDash is the one customer dashboard: it links to keys, account and sign-out"
 summary: >-
-  AC1, AC2 and AC9 of OMN-28324, the OmniDash part, bound to new vitest files that fail at the merge base. The other
+  AC1, AC2, AC9 and the dashboard's half of AC8 of OMN-28324, bound to new vitest files that fail at the merge base. The other
   criteria (the dev setting, the customer walks, the web app's shared menu and the /app redirect) belong to
   omninode_infra and omniweb and are not claimed here. The slow-host item, added later, changes tests only: what
   fails at the merge base for it is the guard in front of its test run, not a test.
@@ -24,6 +24,9 @@ requirements:
       - id: "AC9"
         statement: >-
           AC9: on the hosted OmniDash, Settings' Model providers section links to the web app's Provider API Keys page, its Access section links to the Account page, and the empty Overview offers "Add a provider key" and "Manage OmniNode keys"; these links and the menu links come from one table, and the local dashboard shows none of them -- falsifier: npm test -- --run src/pages/OMN-28324.account-links.test.tsx
+      - id: "AC8"
+        statement: >-
+          AC8 (the dashboard's half, without a live plane): where the web app address is set, a session that a log out on the web app has ended at the sign-in server gets no page on the next request and no data within seconds; a live session and a sign-in server that does not answer are as before, and without that address nothing is asked -- falsifier: npm test -- --run tests/server/log-out-ends-session.omn28324.test.ts
 evidence_requirements: []
 emergency_bypass:
   enabled: false
@@ -71,4 +74,14 @@ dod_evidence:
     checks:
       - check_type: "test_passes"
         check_value: "bash -c 'grep -q W1: src/components/frame/Sidebar.omn28324-account.test.tsx && grep -q ^waitLongerOnSlowHosts src/components/frame/Sidebar.omn28324-account.test.tsx && grep -q ^waitLongerOnSlowHosts src/pages/OMN-28324.account-links.test.tsx && npm ci --prefer-offline --no-audit --no-fund && npx vitest run src/components/frame/Sidebar.omn28324-account.test.tsx src/pages/OMN-28324.account-links.test.tsx'"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn28324-ac8-log-out"
+    description: >-
+      AC8: the test runs the real server with a real authorization-code sign-in against a sign-in server in its own
+      process, ends the session there, and reads the next page and the next data answer.
+    source: "manual"
+    binds_ac: ["AC8"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "bash -c 'npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/server/log-out-ends-session.omn28324.test.ts'"
         cwd: "${OMNI_HOME}/omnidash"
