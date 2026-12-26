@@ -52,6 +52,8 @@ class SignInServer {
   private live = new Set<string>();
 
   end() { this.alive = false; this.live.clear(); }
+  /** End every session but the latest. */
+  endEarlier() { this.live = new Set([this.session]); }
   /** The next sign-in is this account's, in a session of its own; `alsoLive` leaves earlier sessions open. */
   signInAs(account: string, { alsoLive = false } = {}) {
     if (!alsoLive) this.live.clear();
@@ -293,18 +295,17 @@ describe('hosted, with the web app address set', () => {
     expect(late.location, 'and the slow page is asked for again (D11)').toBe('/runs');
   }, 15_000);
 
-  it('does not let one person\'s log out decide for another', async () => {
+  it('does not let one person\'s answer decide for another', async () => {
     const first = await signedIn();
     signIn.signInAs('user-2', { alsoLive: true });
     const second = new Browser();
     await second.open(`${base}/overview`);
-    expect((await second.read(`${base}${ACCESS}`)).body, 'positive control: two people signed in').toContain('user-2@example.test');
-    signIn.signInAs('user-2'); // both sessions end, and only the second person signs in again
-    await second.open(`${base}/overview`);
-    expect((await second.read(`${base}${ACCESS}`)).status, 'the second is served (D9)').toBe(200);
-    const page = await first.request(`${base}/overview`, { accept: 'text/html', 'sec-fetch-dest': 'document' });
-    expect(page.status, 'and the first is not (D9)').toBe(302);
-  });
+    signIn.endEarlier();
+    await new Promise((done) => setTimeout(done, 5_200)); // past the time one answer is shared
+    expect((await second.read(`${base}${ACCESS}`)).body, 'positive control: the second person is served').toContain('user-2@example.test');
+    expect((await first.read(`${base}${ACCESS}`)).status, 'and the first, whose session ended, is not (D9)').toBe(401);
+    expect((await second.read(`${base}${ACCESS}`)).status, 'nor does that sign the second out (D9)').toBe(200);
+  }, 15_000);
 
   it('asks once for a page full of reads, not once for each', async () => {
     const browser = await signedIn();
