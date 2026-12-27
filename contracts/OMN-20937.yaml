@@ -5,8 +5,6 @@ summary: >-
   contract.local.yaml.example held a lab broker address and a person's name in its comment.
   The example now carries a host:port placeholder; the operator's own contract.local.yaml
   (ignored by git) supplies the real broker.
-delivers:
-  - "AC1"
 is_seam_ticket: false
 interface_change: false
 interfaces_touched: []
