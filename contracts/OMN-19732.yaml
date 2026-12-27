@@ -23,7 +23,7 @@ requirements:
           AC3: An explicit absolute range chosen by the user is still honoured as fixed -- falsifier: vitest test asserting a non-preset range keeps its end and drops a later row
       - id: "AC4"
         statement: |-
-          AC4: On the lab, a delegation run made after the page opened appears in the table within one refetch interval -- falsifier: Playwright or manual readback on the Lab tab pointed at the .201 projection API: run onex delegate once, wait 70 s without reload, the run's correlation id is in the table
+          AC4: On the lab, a delegation run made after the page opened appears in the table within one refetch interval -- falsifier: Playwright or manual readback on the Lab tab pointed at the lab projection API: run onex delegate once, wait 70 s without reload, the run's correlation id is in the table
 evidence_requirements:
   - kind: "ci"
     description: "PR #330 CI checks green"

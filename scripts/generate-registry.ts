@@ -251,7 +251,7 @@ const MVP_COMPONENTS: Record<string, ComponentManifestDraft> = {
     name: 'lab-system-status',
     displayName: 'Lab System Status',
     description:
-      'Reachability census over every declared exposure. Classifies on backing, never on status: the .201 lane reports status "ok" on all 65 exposures while only 17 are bus-backed, so a census keyed on status would draw 48 healthy rows over surfaces that do not serve.',
+      'Reachability census over every declared exposure. Classifies on backing, never on status: the lab lane reports status "ok" on all 65 exposures while only 17 are bus-backed, so a census keyed on status would draw 48 healthy rows over surfaces that do not serve.',
     category: 'health',
     version: '1.0.0',
     implementationKey: 'lab-system-status/LabSystemStatus',

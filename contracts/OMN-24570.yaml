@@ -8,7 +8,7 @@ summary: >-
   refresh: every page sends the same number of projection requests over a 600-run store and a 120,896-run store, and
   older runs are read one page per press of a Load more runs control on the Runs page and the Delegation Evidence page.
   AC1 to AC3 are declared here, bound to vitest files under tests/ (the evidence gate lays only tests/ paths over the
-  merge base). AC4 (the integrated reading of the h053 dashboard service over 30 minutes in the dev runtime, against the
+  merge base). AC4 (the integrated reading of the lab dashboard service over 30 minutes in the dev runtime, against the
   10-minute reading with the dashboard off) is a runtime reading taken after the merged build is served and is not a
   test, so it is not declared here.
 is_seam_ticket: true

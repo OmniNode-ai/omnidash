@@ -8,7 +8,7 @@ summary: >-
   stopped at the newest page is shown as not measured or as a floor, never as the window's number; one failed timer
   poll keeps the Runs page's held history; a timer tick waits for an in-flight mount or Refresh walk. AC1 to AC3 are
   declared here, bound to three vitest files under tests/ (the evidence gate lays only tests/ paths over the merge
-  base). AC4 (the integrated reading on the h053 dashboard service, and the recorded duration of a full read on the
+  base). AC4 (the integrated reading on the lab dashboard service, and the recorded duration of a full read on the
   120,896-run store) is a runtime reading taken after install and is not a test, so it is not declared here.
 is_seam_ticket: false
 interface_change: false
