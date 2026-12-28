@@ -32,7 +32,8 @@ import { ConceptIcon, FieldIcon } from '@/components/dashboard/FieldIcon';
 import { fieldTone, isUnavailableField } from '@/components/dashboard/field-identity';
 import { useModelColor, useModelIdentityStyle } from '@/components/dashboard/model-tiers';
 import { fixed as fmtFixed, localeDate as fmtLocaleDate } from '@/theme/format';
-import { CellTime, COST_NOT_MEASURED, CopyButton, CostCell, FIRST_RUN_COMMAND, Readable, type Row, RunRef, type RunViewProps, age, asRecords, byRunTime, causeOf, causeTextOf, costOf, displayCauseOf, duration, failureDetailOf, indexBy, isMissing, measuredText, modelOrUnknown, newestFirst, recorded, recordedTokens, runModelledCell, statusOf, tierOf, timeOf, tokensTitle, utcDay } from '@/pages/local/page-shared';
+import { runPlacedAt, runPlacedStamp } from '@/pages/local/insights';
+import { CellTime, COST_NOT_MEASURED, CopyButton, CostCell, FIRST_RUN_COMMAND, Readable, type Row, RunRef, type RunViewProps, age, asRecords, byRunTime, causeOf, causeTextOf, costOf, displayCauseOf, duration, failureDetailOf, indexBy, isMissing, measuredText, modelOrUnknown, newestFirst, recorded, recordedTokens, runModelledCell, statusOf, tierOf, tokensTitle, utcDay } from '@/pages/local/page-shared';
 import { OutcomePill } from '@/pages/local/page-workflow';
 import { RunChartsSlot, RunRoutingSlot } from '@/pages/local/page-headline';
 
@@ -270,9 +271,9 @@ function RunTimeCell({ value }: { value: unknown }) {
   </time>;
 }
 
-/** The UTC (or served-offset) calendar day of a served timestamp, for grouping rows by day; null when it has none. */
-function runDayKey(value: unknown): string | null {
-  return isMissing(value) ? null : /^(\d{4}-\d{2}-\d{2})T/.exec(String(value))?.[1] ?? null;
+/** The time shown for a run: the one that places it, or what created_at holds when the run has no readable time. */
+function shownTimeOf(run: Row): unknown {
+  return runPlacedStamp(run) ?? run.created_at;
 }
 
 /**
@@ -347,7 +348,7 @@ export function RunsTable({ decisions, sessions, now = Date.now(), pageSize = 25
   const pageIndex = view.page - 1;
   const bySession = indexBy(sessions, 'session_id');
   // Lakshman 2026-11-07 (live lab: a Nov 5 15:32 run listed among Nov 7 05:47 runs): the table orders runs by the time
-  // its Time column shows, the run's created_at, newest first. The served page is still the newest by written_at; a run
+  // its Time column shows, the one that places the run (runPlacedAt), newest first. The served page is still the newest by written_at; a run
   // re-written later keeps its own place in the day it ran.
   const runs = byRunTime(decisions);
   // OMN-27474 spec r5 AC12: on the hosted dashboard, the columns the cloud records for no returned run.
@@ -367,7 +368,7 @@ export function RunsTable({ decisions, sessions, now = Date.now(), pageSize = 25
     return todayDate.toISOString().slice(0, 10);
   });
   const week = weekDays.map(weekDay => {
-    const dayRuns = runs.filter(run => utcDay(timeOf(run.created_at)) === weekDay);
+    const dayRuns = runs.filter(run => utcDay(runPlacedAt(run)) === weekDay);
     return { day: weekDay, runs: dayRuns.length, passed: dayRuns.filter(run => statusOf(run) === 'passed').length,
       failed: dayRuns.filter(run => statusOf(run) === 'failed').length, unrecorded: dayRuns.filter(run => statusOf(run) === 'Not recorded' || statusOf(run) === 'Not graded').length };
   });
@@ -378,8 +379,8 @@ export function RunsTable({ decisions, sessions, now = Date.now(), pageSize = 25
     && (model === 'all' || modelOrUnknown(run.model_name) === model)
     && (backend === 'all' || recorded(run.backend_id) === backend)
     && (tier === 'all' || servedTierOf(run) === tier)
-    && (span === 'all' || utcDay(timeOf(run.created_at)) === today)
-    && (day === '' || utcDay(timeOf(run.created_at)) === day)
+    && (span === 'all' || utcDay(runPlacedAt(run)) === today)
+    && (day === '' || utcDay(runPlacedAt(run)) === day)
     && (needle === '' || [run.correlation_id, run.model_name, run.backend_id, run.task_type, run.host, statusOf(run), causeOf(run), failureDetailOf(run)]
       .some(value => typeof value === 'string' && value.toLocaleLowerCase().includes(needle))));
   const tasks = [...new Set(taskFacetRuns.map(run => recorded(run.task_type)))].sort();
@@ -633,8 +634,8 @@ export function RunsTable({ decisions, sessions, now = Date.now(), pageSize = 25
               </thead>
               <tbody>{page.map((run, index) => {
                 const session = bySession.get(String(run.correlation_id));
-                const dayKey = runDayKey(run.created_at);
-                const dayStart = index === 0 || dayKey !== runDayKey(page[index - 1]!.created_at);
+                const dayKey = utcDay(runPlacedAt(run));
+                const dayStart = index === 0 || dayKey !== utcDay(runPlacedAt(page[index - 1]!));
                 const requested = isMissing(run.requested_model) ? null : String(run.requested_model);
                 const answered = modelOrUnknown(run.model_name);
                 const basis = session?.usage_source;
@@ -649,7 +650,7 @@ export function RunsTable({ decisions, sessions, now = Date.now(), pageSize = 25
                     <RunRef id={run.correlation_id} short />
                     {isExperimentRow(run) ? <Badge>Experiment</Badge> : isFixture(run) && <Badge>fixture</Badge>}
                   </td>
-                  <td data-label="Time" className="local-dashboard-cell-token local-dashboard-cell-time"><RunTimeCell value={run.created_at} /></td>
+                  <td data-label="Time" className="local-dashboard-cell-token local-dashboard-cell-time"><RunTimeCell value={shownTimeOf(run)} /></td>
                   <td data-label="Task type">{isMissing(run.task_type) ? recorded(run.task_type) : <span className="local-task-cell"><TaskIcon task={String(run.task_type)} />{taskLabel(run.task_type)}</span>}</td>
                   {/* Item 10: the status; on a run that failed, its cause and failure detail are the pill's tooltip. */}
                   <td data-label="Status" className="local-run-status-cell">{causeOf(run) !== 'none' ? <FailedStatus run={run} /> : <OutcomePill value={statusOf(run)} />}</td>
@@ -705,7 +706,7 @@ export function RunsTable({ decisions, sessions, now = Date.now(), pageSize = 25
             <p className="local-dashboard-caption local-run-selected-facts">
               <OutcomePill value={statusOf(selectedRun)} />
               {isExperimentRow(selectedRun) && <Badge>Experiment</Badge>}
-              <CellTime value={selectedRun.created_at} />
+              <CellTime value={shownTimeOf(selectedRun)} />
             </p>
             {/* Lakshman 2026-11-11: the dialog shows the fields the table shows, in its order: with both switches off the
                 default columns, and "Show all run fields" and "Routing columns" add theirs as they add columns. The status

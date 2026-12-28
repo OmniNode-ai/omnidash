@@ -14,9 +14,10 @@ import { escalationReason, failureCauseLabel } from './plain-text';
 import { Link, useLocation, useSearch } from 'wouter';
 import { DEFAULT_RUNS_VIEW, readRunsSearch, writeRunsSearch } from '@/navigation/runs-url-state';
 import {
-  NOT_RECORDED, causes, countBy, durationBuckets, summary, toInsightRuns, windowDays, windowRuns,
+  NOT_RECORDED, causes, countBy, durationBuckets, runPlacedAt, summary, toInsightRuns, windowDays, windowRuns,
   type InsightDay, type InsightRun, type ServedDay,
 } from './insights';
+import { asRecords } from './page-shared';
 import {
   aggregateMeteringRange, aggregateMeteringWindow, compareWindow, durationBucketLabel, durationEdges, meteringAllTimeTotals,
   NOT_MEASURED_FULL_WINDOW, windowCoverage,
@@ -747,7 +748,8 @@ export function InsightsSection({ decisions, now, view = 'all', onInspectFailure
   const hours = rowsUncovered ? notFullWindow : <ActivityHeatmap runs={runs} days={chartDaysList} window={window} />;
   // The exposure returns only its latest rows. A calendar axis is not proof
   // that earlier days contain no runs; disclose the actual received span.
-  const times = all.map(run => run.at);
+  // OMN-27474 AC52: the span is of the times that place the runs, as the charts beside it draw them.
+  const times = asRecords(decisions).map(runPlacedAt).filter(Number.isFinite);
   const utcTime = (time: number) => new Date(time).toISOString().slice(0, 19).replace('T', ' ');
   const servedSpan = times.length === 0 ? 'No dated runs served' : `${utcTime(Math.min(...times))}–${utcTime(Math.max(...times))} UTC`;
   const servedCount = decisions.length;

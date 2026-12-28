@@ -6,6 +6,7 @@
  * is not covered, never 0. Savings are not summed here: OMN-19980 AC2d keeps every savings figure on metering-summary.v1.
  */
 import { runDurationOf } from '@/contracts/run-duration';
+import { runPlacedStamp } from '@/pages/local/insights';
 import { requestedModelText } from '@/pages/local/plain-text';
 
 type Row = Record<string, unknown>;
@@ -46,17 +47,9 @@ function verdict(value: unknown): boolean | null {
   return null;
 }
 
-/** The row's time from a valid created_at, else a valid written_at; null when neither is a date. */
-function stampOf(row: Row): string | null {
-  for (const field of ['created_at', 'written_at']) {
-    if (typeof row[field] === 'string' && Number.isFinite(Date.parse(row[field] as string))) return row[field] as string;
-  }
-  return null;
-}
-
-/** The row's UTC day from the same stamp as its time (stampOf); null when it has none. */
+/** The row's UTC day from the time that places it (runPlacedStamp); null when it has none. */
 export function dayOf(row: Row): string | null {
-  const stamp = stampOf(row);
+  const stamp = runPlacedStamp(row);
   return stamp === null ? null : new Date(Date.parse(stamp)).toISOString().slice(0, 10);
 }
 
@@ -82,7 +75,7 @@ export function totalsOf(rows: readonly unknown[]): Totals {
   const verdicts = records.map(row => verdict(row.quality_gate_passed)).filter((value): value is boolean => value !== null);
   // OMN-24615 AC8: the run's served duration (execution_ms), as on Runs.
   const latencies = records.map(row => number(runDurationOf(row))).filter((value): value is number => value !== null && value >= 0);
-  const stamps = records.map(stampOf).filter((value): value is string => value !== null);
+  const stamps = records.map(runPlacedStamp).filter((value): value is string => value !== null);
   return {
     runs: records.length,
     spend: costs.length === 0 ? null : costs.reduce((sum, value) => sum + value, 0), spendMeasured: costs.length,

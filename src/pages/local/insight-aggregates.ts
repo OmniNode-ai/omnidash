@@ -38,12 +38,22 @@ export function windowCoverage(
   return { covered: rowsReachBefore(oldestRead, firstDay), firstDay, oldestRead, rows: runs.length };
 }
 
-/** The UTC day of the oldest run in a read, or null for an empty read. */
-export function oldestRunDay(runs: readonly InsightRun[]): string | null {
-  return runs.reduce<string | null>((oldest, run) => (oldest === null || run.day < oldest ? run.day : oldest), null);
+/** When the oldest-written run in a read was written; a run with no readable written time is no evidence (AC51). */
+function oldestWrite(runs: readonly InsightRun[]): number {
+  return runs.reduce((value, run) => (run.writtenUnknown ? value : Math.min(value, run.at)), Number.POSITIVE_INFINITY);
 }
 
-/** The one coverage test: a read reaches a window when it holds a run from a day before the window's first day. */
+/**
+ * The UTC day the oldest-written run in a read was written, or null when no run has a readable written time. The newest
+ * page is served newest written first, so only this says how far back it went: an old run rewritten today proves nothing
+ * (OMN-27474 AC49). A run is never placed later than it was written (runPlacedAt), so none of a later day is unread.
+ */
+export function oldestRunDay(runs: readonly InsightRun[]): string | null {
+  const oldest = oldestWrite(runs);
+  return Number.isFinite(oldest) ? new Date(oldest).toISOString().slice(0, 10) : null;
+}
+
+/** The one coverage test: a read reaches a window when it holds a run written on a day before the window's first day. */
 export function rowsReachBefore(oldestRead: string | null, firstDay: string): boolean {
   return oldestRead !== null && oldestRead < firstDay;
 }
@@ -75,7 +85,7 @@ export function compareWindow(rows: readonly unknown[], now: number, days: numbe
   const current = summary(windowRuns(runs, now, days));
   const previousSet = new Set(previousDays);
   const previousRuns = runs.filter(run => previousSet.has(run.day));
-  const oldest = runs.reduce((value, run) => Math.min(value, run.at), Number.POSITIVE_INFINITY);
+  const oldest = oldestWrite(runs);
   const previousComplete = Number.isFinite(oldest) && oldest <= Date.parse(`${previousDays[0]}T00:00:00Z`);
   const previous = summary(previousRuns);
   return {

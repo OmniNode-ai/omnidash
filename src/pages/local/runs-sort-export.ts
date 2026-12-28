@@ -2,6 +2,7 @@
 // and filters show. Both read the served rows only; nothing here adds, rounds or fills a value.
 
 import { runDurationOf } from '@/contracts/run-duration';
+import { runPlacedAt } from '@/pages/local/insights';
 import { csvCell } from '@/theme/format/csv-cell';
 
 type Row = Record<string, unknown>;
@@ -16,10 +17,10 @@ function recordedNumber(value: unknown): number | null {
   return Number.isFinite(parsed) ? parsed : null;
 }
 
-function recordedTime(value: unknown): number | null {
-  if (typeof value !== 'string' || value.trim() === '') return null;
-  const parsed = Date.parse(value);
-  return Number.isFinite(parsed) ? parsed : null;
+/** The time the Time column shows, or null when the run has none. */
+function shownTime(run: Row): number | null {
+  const time = runPlacedAt(run);
+  return Number.isFinite(time) ? time : null;
 }
 
 /**
@@ -30,7 +31,7 @@ function recordedTime(value: unknown): number | null {
 export function sortRuns<T extends Row>(rows: readonly T[], key: RunSortKey, direction: RunSortDirection,
   sessionFor: (runId: string) => Row | undefined): T[] {
   const valueOf = (run: T): number | null => {
-    if (key === 'created') return recordedTime(run.created_at);
+    if (key === 'created') return shownTime(run);
     if (key === 'duration') return recordedNumber(runDurationOf(run));
     const session = sessionFor(String(run.correlation_id));
     const sessionCost = recordedNumber(session?.local_cost_usd);

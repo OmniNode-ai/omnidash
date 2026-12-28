@@ -13,7 +13,7 @@ import { DEFAULT_RUNS_VIEW, writeRunsSearch } from '@/navigation/runs-url-state'
 import { type ActivityWindow } from '@/pages/local/insight-charts';
 import { EmptyState, Fact, FactList, Figure, Tooltip } from '@/theme/design-system/components';
 import { notAvailableYet } from '@/pages/local/plain-text';
-import { dailySeries, summary as runSummary, toInsightRuns } from '@/pages/local/insights';
+import { dailySeries, runPlacedAt, summary as runSummary, toInsightRuns } from '@/pages/local/insights';
 import { Meter, RankedBars } from '@/theme/design-system/charts';
 import { NO_RUNS_USD, sumDashboardUsd } from '@/lib/dashboard-money-total';
 import { KpiStrip, type KpiItem } from '@/components/dashboard/KpiStrip';
@@ -229,7 +229,7 @@ export function qualityChangeLine(decisions: readonly unknown[], window: Activit
   const today = Date.parse(`${utcDay(now)}T00:00:00Z`);
   const currentStart = utcDay(today - (window.days - 1) * DAY);
   const previousStart = utcDay(today - (2 * window.days - 1) * DAY);
-  const dated = asRecords(decisions).map(row => ({ row, day: utcDay(timeOf(row.created_at ?? row.written_at)) }))
+  const dated = asRecords(decisions).map(row => ({ row, day: utcDay(runPlacedAt(row)) }))
     .filter(entry => /^\d{4}-\d{2}-\d{2}$/.test(entry.day));
   // OMN-24473: one row older than previousStart proves the read covers both windows, so the rate stays valid; without
   // one, a newest-page read has not looked far enough back to say "no earlier data".

@@ -12,7 +12,7 @@ import { formatDashboardUsd as formatUsd } from '@/theme/format';
 import { useWorkflowHref } from '@/hooks/useWorkflowHref';
 import { failureCauseLabel, failureDetailText, tierLabel } from '@/pages/local/plain-text';
 import { causeLabelOf } from '@/pages/local/run-filter';
-import { neverReachedModel, typedFailureCauseOf } from '@/pages/local/insights';
+import { neverReachedModel, runPlacedAt, typedFailureCauseOf } from '@/pages/local/insights';
 import { shortId } from '@/components/dashboard/event-dash/primitives';
 import { type LocalPageDocument } from '@/layout/local-page-loader';
 import { localeString as fmtLocaleString } from '@/theme/format';
@@ -70,10 +70,12 @@ export function newestFirst(decisions: readonly unknown[]): Row[] {
   return [...asRecords(decisions)].sort((a, b) => timeOf(b.written_at) - timeOf(a.written_at));
 }
 
-/** Runs newest first by the time the run table shows (created_at, else written_at), ties by written_at. */
+/** Runs newest first by the time the run table shows (runPlacedAt), ties newest written first, runs with no time last. */
 export function byRunTime(decisions: readonly unknown[]): Row[] {
-  const shown = (row: Row) => timeOf(row.created_at ?? row.written_at);
-  return newestFirst(decisions).sort((a, b) => shown(b) - shown(a) || timeOf(b.written_at) - timeOf(a.written_at));
+  const undated = (time: number) => !Number.isFinite(time);
+  return newestFirst(decisions).map(row => ({ row, time: runPlacedAt(row) }))
+    .sort((a, b) => (undated(a.time) || undated(b.time) ? Number(undated(a.time)) - Number(undated(b.time)) : b.time - a.time))
+    .map(entry => entry.row);
 }
 
 /** A served id to its row. A savings session's session_id is the decision's correlation_id (OMN-19981, aac9032d). */
