@@ -32,7 +32,8 @@ import { ConceptIcon, FieldIcon } from '@/components/dashboard/FieldIcon';
 import { fieldTone, isUnavailableField } from '@/components/dashboard/field-identity';
 import { useModelColor, useModelIdentityStyle } from '@/components/dashboard/model-tiers';
 import { fixed as fmtFixed, localeDate as fmtLocaleDate } from '@/theme/format';
-import { CellTime, COST_NOT_MEASURED, CopyButton, CostCell, FIRST_RUN_COMMAND, Readable, type Row, RunRef, type RunViewProps, age, asRecords, byRunTime, causeOf, causeTextOf, costOf, displayCauseOf, duration, failureDetailOf, indexBy, isMissing, measuredText, modelOrUnknown, newestFirst, recorded, recordedTokens, runModelledCell, statusOf, tierOf, timeOf, tokensTitle, utcDay } from '@/pages/local/page-shared';
+import { runPlacedAt } from '@/pages/local/insights';
+import { CellTime, COST_NOT_MEASURED, CopyButton, CostCell, FIRST_RUN_COMMAND, Readable, type Row, RunRef, type RunViewProps, age, asRecords, byRunTime, causeOf, causeTextOf, costOf, displayCauseOf, duration, failureDetailOf, indexBy, isMissing, measuredText, modelOrUnknown, newestFirst, recorded, recordedTokens, runModelledCell, statusOf, tierOf, tokensTitle, utcDay } from '@/pages/local/page-shared';
 import { OutcomePill } from '@/pages/local/page-workflow';
 import { RunChartsSlot, RunRoutingSlot } from '@/pages/local/page-headline';
 
@@ -367,7 +368,7 @@ export function RunsTable({ decisions, sessions, now = Date.now(), pageSize = 25
     return todayDate.toISOString().slice(0, 10);
   });
   const week = weekDays.map(weekDay => {
-    const dayRuns = runs.filter(run => utcDay(timeOf(run.created_at)) === weekDay);
+    const dayRuns = runs.filter(run => utcDay(runPlacedAt(run)) === weekDay);
     return { day: weekDay, runs: dayRuns.length, passed: dayRuns.filter(run => statusOf(run) === 'passed').length,
       failed: dayRuns.filter(run => statusOf(run) === 'failed').length, unrecorded: dayRuns.filter(run => statusOf(run) === 'Not recorded' || statusOf(run) === 'Not graded').length };
   });
@@ -378,8 +379,8 @@ export function RunsTable({ decisions, sessions, now = Date.now(), pageSize = 25
     && (model === 'all' || modelOrUnknown(run.model_name) === model)
     && (backend === 'all' || recorded(run.backend_id) === backend)
     && (tier === 'all' || servedTierOf(run) === tier)
-    && (span === 'all' || utcDay(timeOf(run.created_at)) === today)
-    && (day === '' || utcDay(timeOf(run.created_at)) === day)
+    && (span === 'all' || utcDay(runPlacedAt(run)) === today)
+    && (day === '' || utcDay(runPlacedAt(run)) === day)
     && (needle === '' || [run.correlation_id, run.model_name, run.backend_id, run.task_type, run.host, statusOf(run), causeOf(run), failureDetailOf(run)]
       .some(value => typeof value === 'string' && value.toLocaleLowerCase().includes(needle))));
   const tasks = [...new Set(taskFacetRuns.map(run => recorded(run.task_type)))].sort();

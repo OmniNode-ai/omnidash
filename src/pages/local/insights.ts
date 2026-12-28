@@ -15,10 +15,12 @@ import { runDurationOf } from '@/contracts/run-duration';
 export type InsightStatus = 'passed' | 'failed' | null;
 
 export interface InsightRun {
+  /** When the run was last written, the order the rows are served in (when it was created, if that cannot be read): how
+   * recent it is, never the day it counts on. */
   at: number;
-  /** UTC calendar day, YYYY-MM-DD. */
+  /** UTC calendar day it counts on, YYYY-MM-DD (runPlacedAt). */
   day: string;
-  /** UTC hour, 0 to 23. */
+  /** UTC hour of the same time, 0 to 23. */
   hour: number;
   status: InsightStatus;
   cause: string | null;
@@ -110,19 +112,31 @@ function runVerdict(row: Readonly<Record<string, unknown>>): InsightStatus {
   return verdict(row.terminal_ok) === 'failed' ? 'failed' : gate;
 }
 
+const readTime = (value: unknown): number => (typeof value === 'string' ? Date.parse(value) : Number.NaN);
+
+/**
+ * OMN-27474 AC47: the time that decides a run's UTC day for the Runs filters and for toInsightRuns, so the Runs table and
+ * the Overview count cannot drift: created_at, or written_at when a row has no readable created_at. NaN when neither is.
+ */
+export function runPlacedAt(row: Readonly<Record<string, unknown>>): number {
+  const created = readTime(row.created_at);
+  return Number.isFinite(created) ? created : readTime(row.written_at);
+}
+
 /** Served rows → runs. A row with no readable time cannot be placed in a window or on a day, so it is left out. */
 export function toInsightRuns(rows: readonly unknown[]): InsightRun[] {
   const runs: InsightRun[] = [];
   for (const raw of rows) {
     if (raw === null || typeof raw !== 'object') continue;
     const row = raw as Record<string, unknown>;
-    const at = Date.parse(String(row.written_at ?? row.created_at ?? ''));
-    if (!Number.isFinite(at)) continue;
+    const placed = runPlacedAt(row);
+    if (!Number.isFinite(placed)) continue;
+    const written = readTime(row.written_at);
     const status = runVerdict(row);
     runs.push({
-      at,
-      day: utcDay(at),
-      hour: new Date(at).getUTCHours(),
+      at: Number.isFinite(written) ? written : placed,
+      day: utcDay(placed),
+      hour: new Date(placed).getUTCHours(),
       status,
       cause: status === 'failed' ? failureCauseOf(row) : null,
       // OMN-24615 AC8: the run's served duration (execution_ms), never the model call time.

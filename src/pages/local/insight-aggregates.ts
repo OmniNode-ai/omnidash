@@ -38,12 +38,17 @@ export function windowCoverage(
   return { covered: rowsReachBefore(oldestRead, firstDay), firstDay, oldestRead, rows: runs.length };
 }
 
-/** The UTC day of the oldest run in a read, or null for an empty read. */
+/**
+ * The UTC day the oldest-written run in a read was written, or null for an empty read. Rows are served newest written
+ * first, so only this says how far back a read went: an old run rewritten today proves nothing (OMN-27474 AC49). It
+ * takes for granted that no run is written before it is created.
+ */
 export function oldestRunDay(runs: readonly InsightRun[]): string | null {
-  return runs.reduce<string | null>((oldest, run) => (oldest === null || run.day < oldest ? run.day : oldest), null);
+  const oldest = runs.reduce((value, run) => Math.min(value, run.at), Number.POSITIVE_INFINITY);
+  return Number.isFinite(oldest) ? new Date(oldest).toISOString().slice(0, 10) : null;
 }
 
-/** The one coverage test: a read reaches a window when it holds a run from a day before the window's first day. */
+/** The one coverage test: a read reaches a window when it holds a run written on a day before the window's first day. */
 export function rowsReachBefore(oldestRead: string | null, firstDay: string): boolean {
   return oldestRead !== null && oldestRead < firstDay;
 }

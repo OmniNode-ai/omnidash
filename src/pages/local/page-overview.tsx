@@ -96,7 +96,9 @@ export function OverviewStatusStrip({ env, decisions, routing, now, window = 'al
   const inWindow = covered ? runs.filter(run => run.day >= from && run.day <= to) : [];
   // OMN-27474 AC1: the Runs table and its export list these very rows, so when the read covers the window the count
   // is theirs; where the metering summary counts differently the strip says so rather than leaving the gap silent.
-  const listed = covered && decisionsRead === 'served' && runs.length > 0 ? inWindow.length : null;
+  // AC48: all time counts every row, as the table lists them; a run with no readable time is only on no day.
+  const rowCount = asRecords(decisions).length;
+  const listed = covered && decisionsRead === 'served' && rowCount > 0 ? (window === 'all' ? rowCount : inWindow.length) : null;
   const total = listed === null ? meteringTotal : `${formatFullCount(String(listed))} runs`;
   const gap = listed !== null && Number.isFinite(served) && served !== listed
     ? `metering summary counts ${formatFullCount(String(served))}` : null;

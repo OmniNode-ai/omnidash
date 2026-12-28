@@ -375,3 +375,34 @@ dod_evidence:
       - check_type: "test_passes"
         check_value: "uv run --no-project --python 3.12 --with pytest python -m pytest tests/ci/test_release_version_omn21469.py -q --noconftest -p no:cacheprovider -c /dev/null"
         cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn27474-ac47-run-day"
+    description: >-
+      AC47: for Today and for a chosen day, Overview and Runs count a run on the UTC day of its created_at, or of its
+      written_at when created_at is absent or cannot be read as a time -- falsifier: a run created 23:59Z and written
+      00:01Z counts on different days on Overview and Runs.
+    source: "manual"
+    binds_ac: ["AC47"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run src/pages/local/omn27474.run-count.test.tsx"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn27474-ac48-undated-run"
+    description: >-
+      AC48: for All time, a run with no readable time is counted on Overview as it is listed on Runs, and is on no day
+      on either -- falsifier: it is listed on Runs and not counted on Overview for All time.
+    source: "manual"
+    binds_ac: ["AC48"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run src/pages/local/omn27474.run-count.test.tsx"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn27474-ac49-read-coverage"
+    description: >-
+      AC49: a read that stopped early is called complete for a window only when it holds a run written before that
+      window -- falsifier: an old run rewritten today makes a cut-short read count as complete for Today.
+    source: "manual"
+    binds_ac: ["AC49"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run src/pages/local/omn27474.run-count.test.tsx"
+        cwd: "${OMNI_HOME}/omnidash"
