@@ -47,7 +47,7 @@ type Run = Record<string, unknown> & { projection_cursor: number; written_at: st
 /** A run on a cloud route: no tier or backend of it is named Local, so any "Local" on a page is the page's own word. */
 const run = (cursor: number, at: number, extra: Record<string, unknown> = {}): Run => ({
   projection_cursor: cursor, correlation_id: `run-${cursor}`, tenant_id: TENANT, data_source: 'real',
-  created_at: new Date(at).toISOString(), written_at: new Date(at).toISOString(), model_name: 'deepseek/deepseek-v4-flash',
+  created_at: new Date(at).toISOString(), written_at: new Date(at).toISOString(), model_name: 'model-a',
   cost_tier_name: 'tenant_overlay', task_type: 'summarization', quality_gate_passed: true, terminal_ok: true,
   quality_gate_detail: 'completed', execution_ms: 4000, latency_ms: 900, tokens_input: 100, tokens_output: 50, cost_usd: 0, ...extra,
 });
@@ -69,7 +69,7 @@ function decisionsPage(params: URLSearchParams) {
   const truncated = left.length > limit;
   return { rows, row_count: rows.length, truncated, next_cursor: !truncated ? null : since === null ? '0' : String(rows[rows.length - 1]!.projection_cursor) };
 }
-const allTime = () => ({ window_kind: 'all', window_start: '', as_of: '2026-12-28T17:29:00Z', baseline_model: 'claude-opus-5-6',
+const allTime = () => ({ window_kind: 'all', window_start: '', as_of: '2026-12-28T17:29:00Z', baseline_model: 'baseline-model',
   baseline_state: 'resolved', pricing_manifest_version: '1', runs_total: String(store.length), runs_measured: String(store.length),
   runs_unknown_tokens: '0', runs_unknown_spend: '0', tokens_in: '36300', tokens_out: '18150', spend_usd: '2.00',
   counterfactual_usd: '10.00', savings_usd: '8.00', tenant_id: TENANT });
