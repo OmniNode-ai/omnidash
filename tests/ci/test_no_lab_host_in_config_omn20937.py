@@ -9,13 +9,15 @@ import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
-# Shapes, never a list of hosts: a private address, a lab host nickname, or a
-# bare last-octet nickname.
+# Shapes, never a list of hosts: a private address, a lab host nickname, a
+# bare last-octet nickname, or a tailnet name.
 LAB_HOST = re.compile(
     r"(?<![A-Za-z0-9_])(?:\.20[0-9]|h[0-9]{3}|192\.168\.[0-9]+\.[0-9]+)(?![A-Za-z0-9_])"
+    r"|\.ts\.net\b"
 )
 
 FILES = (
+    "contract.local.yaml.example",
     "contracts/OMN-24458.yaml",
     "contracts/OMN-24472.yaml",
     "contracts/OMN-24473.yaml",
