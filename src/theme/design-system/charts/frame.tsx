@@ -101,7 +101,7 @@ const FIELD_TIPS: Readonly<Record<string, string>> = {
   'tokens-in': 'Tokens sent to the model, as recorded for the runs.',
   'tokens-out': 'Tokens the model returned, as recorded for the runs.',
   tokens: 'Tokens processed, sent and returned, as recorded for the runs.',
-  cost: 'What the runs cost, in US dollars. A free local run costs $0.',
+  cost: 'What the runs cost, in US dollars. A free run costs $0.',
   savings: 'Modelled saving: what the runs\' tokens would cost at the baseline model\'s prices, less what they cost. The baseline never ran.',
   baseline: 'What the runs would have cost on the baseline model. The baseline never ran.',
   fail: 'Runs that failed their quality gate.',

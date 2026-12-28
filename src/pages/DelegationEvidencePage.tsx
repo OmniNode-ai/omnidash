@@ -1,5 +1,6 @@
 import { formatDashboardCount } from '@/theme/format';
 import { modelCallTimeOf } from '@/contracts/run-duration';
+import { useHostedDashboard } from '@/hooks/useHostedDashboard';
 import { NOT_MEASURED, NOT_RECORDED } from '@/theme/format';
 /**
  * OMN-12943 — Delegation Evidence (ported from prototype view-delegation.jsx).
@@ -578,6 +579,8 @@ interface HeadlineMoney {
 function SavingsPanel({ money, unavailable, headlineFailure = null }: {
   money: HeadlineMoney | null; unavailable: string; headlineFailure?: string | null;
 }) {
+  // OMN-27474 AC55: a hosted run is not served by this machine, so its cost is not called local there.
+  const hosted = useHostedDashboard();
   const { data, isLoading, error } = useDelegationSavings();
   const savingsFailure = data === undefined ? null : failedReadReason(data, null);
   // OMN-24616 AC5: the panel's figures come from the metering headline. When that read failed the panel still draws
@@ -614,10 +617,10 @@ function SavingsPanel({ money, unavailable, headlineFailure = null }: {
       </span>
       {/* The money source names the runs it leaves out where it serves them; the savings population cannot fill it. */}
       {headlineFailure === null && <p className="note">{money?.basis ?? 'Unpriced runs not measured'}</p>}
-      <RankedBars label="Cost against the cloud baseline" unit="USD · baseline and saving modelled, local cost measured" table={{ nameHeader: 'Measure', valueHeader: 'Amount (USD)', valueFrom: 'display' }} order="desc" layout="vertical"
+      <RankedBars label="Cost against the cloud baseline" unit={`USD · baseline and saving modelled, ${hosted ? 'run' : 'local'} cost measured`} table={{ nameHeader: 'Measure', valueHeader: 'Amount (USD)', valueFrom: 'display' }} order="desc" layout="vertical"
         items={[
           moneyBar('baseline', 'Cloud baseline cost', cloud, 'estimated', 'var(--ds-field-baseline)'),
-          moneyBar('cost', 'Local / delegated cost', money?.local, 'measured', 'var(--ds-field-cost)'),
+          moneyBar('cost', hosted ? 'Delegated cost' : 'Local / delegated cost', money?.local, 'measured', 'var(--ds-field-cost)'),
           moneyBar('savings', 'Saved', money?.saved, 'estimated', 'var(--ds-field-savings)'),
         ]} />
     </Panel>

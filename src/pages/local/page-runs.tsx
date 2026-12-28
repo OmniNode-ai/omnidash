@@ -1,7 +1,7 @@
 // OMN-23330 AC24: part of the local pages, split out of LocalDashboardPage.tsx (3,926 lines) with no change to what
 // any page draws. The Runs page: the run list, its table, filters and column widths.
 import { NOT_MEASURED } from '@/theme/format';
-import { durationText, runDurationOf } from '@/contracts/run-duration';
+import { MODEL_CALL_TIME_LABEL, durationText, modelCallTimeOf, runDurationOf } from '@/contracts/run-duration';
 import { useHostedDashboard } from '@/hooks/useHostedDashboard';
 import { formatDashboardCount } from '@/theme/format';
 import { readableTime } from '@/theme/format';
@@ -229,6 +229,8 @@ interface RunsTableProps {
   onLoadMore?: () => void;
   loadingMore?: boolean;
   loadMoreError?: string | null;
+  /** OMN-27474 AC53: runs from the oldest end are loaded too, so the loaded runs are not called the latest. */
+  olderLoaded?: boolean;
 }
 
 /**
@@ -317,7 +319,7 @@ function FailedStatus({ run }: { run: Row }) {
  * paged. The backend is the served backend_id; a run served without one is filtered as Not recorded. No
  * per-run saving or baseline price: savings are window totals from metering-summary.v1 only (OMN-19980 AC2).
  */
-export function RunsTable({ decisions, sessions, now = Date.now(), pageSize = 25, syncUrl = false, truncated = false, onLoadMore, loadingMore = false, loadMoreError = null }: RunsTableProps) {
+export function RunsTable({ decisions, sessions, now = Date.now(), pageSize = 25, syncUrl = false, truncated = false, onLoadMore, loadingMore = false, loadMoreError = null, olderLoaded = false }: RunsTableProps) {
   const hosted = useHostedDashboard();
   const chartsSlot = useContext(RunChartsSlot);
   const routingSlot = useContext(RunRoutingSlot);
@@ -487,7 +489,7 @@ export function RunsTable({ decisions, sessions, now = Date.now(), pageSize = 25
         <h3 className="local-dashboard-caption local-section-heading">This week</h3>
       <div className="local-runs-week-days" role="group" aria-label="This week">
         <p role={day ? 'status' : undefined}>{day ? selectedDay ? `${formatDashboardCount(selectedDay.runs)} runs · ${formatDashboardCount(selectedDay.passed)} passed · ${formatDashboardCount(selectedDay.failed)} failed${selectedDay.unrecorded ? ` · ${formatDashboardCount(selectedDay.unrecorded)} not graded or not recorded` : ''} for ${day}` : `No runs for ${day}`
-          : `${formatDashboardCount(week.reduce((sum, item) => sum + item.runs, 0))} ${truncated ? 'runs in the latest returned rows' : 'runs served this week'} · by created day (UTC)`}</p>
+          : `${formatDashboardCount(week.reduce((sum, item) => sum + item.runs, 0))} ${!truncated ? 'runs served this week' : olderLoaded ? 'loaded runs' : 'runs in the latest returned rows'} · by created day (UTC)`}</p>
         {week.map(item => <div key={item.day} role="group" data-selected={day === item.day ? 'true' : undefined}
           aria-label={`${weekLabel(item.day)} · ${formatDashboardCount(item.runs)} runs · ${formatDashboardCount(item.passed)} passed · ${formatDashboardCount(item.failed)} failed${item.unrecorded ? ` · ${formatDashboardCount(item.unrecorded)} not graded or not recorded` : ''}`}>
           <span>{weekLabel(item.day)}</span><span className="local-runs-week-bar" aria-hidden="true"><i data-outcome="passed" style={{ flex: item.passed }} /><i data-outcome="failed" style={{ flex: item.failed }} /><i data-outcome="unknown" style={{ flex: item.unrecorded }} /></span>
@@ -563,7 +565,7 @@ export function RunsTable({ decisions, sessions, now = Date.now(), pageSize = 25
       </div>
       {/* Lakshman 2026-11-04: the scope line ("N recent runs returned; earlier history is not included") and the totals
           line under it are removed from Runs; the pager below still counts the matching runs. */}
-      {routingSlot && createPortal(<RoutingAnalysis rows={runs} complete={!truncated} hosted={hosted} />, routingSlot)}
+      {routingSlot && createPortal(<RoutingAnalysis rows={runs} complete={!truncated} hosted={hosted} olderLoaded={olderLoaded} />, routingSlot)}
       {shown.length === 0 ? <EmptyState>No runs match these filters</EmptyState> : (
         <>
           <div className={`local-runs-list-detail${selectedRun ? ' local-runs-list-detail--selected' : ''}`}>
@@ -591,7 +593,7 @@ export function RunsTable({ decisions, sessions, now = Date.now(), pageSize = 25
             confirmLabel={`Download ${pendingExport === 'json' ? 'JSON' : 'CSV'}`}
             onCancel={() => setPendingExport(null)}
             onConfirm={() => { const format = pendingExport; setPendingExport(null); if (format) exportRuns(format); }}>
-            <p>The file holds the runs that match the current search and filters, every field of each.</p>
+            <p>{`The file holds the ${truncated ? 'loaded ' : ''}runs that match the current search and filters, every field of each.`}</p>
           </ConfirmDialog>
           {/* Lakshman 2026-11-05 ("do all 12"), reordered 2026-12-14 for Jonah (OMN-26623 AC8): the run list opens on nine
               columns (run, time, task type, status with its cause, model, duration, tokens, cost, saving); "Show all run
@@ -712,7 +714,7 @@ export function RunsTable({ decisions, sessions, now = Date.now(), pageSize = 25
                 default columns, and "Show all run fields" and "Routing columns" add theirs as they add columns. The status
                 and time head the dialog; a failed run's cause goes with its status. */}
             <FactList look="cards">
-              {[RUN_OUTCOME_FACT, ...shownNow].flatMap(concept => {
+              {runFactsOf(shownNow).flatMap(concept => {
                 const run = selectedRun;
                 switch (concept) {
                   case RUN_OUTCOME_FACT: return [<Fact key="Cause" term={<><ConceptIcon concept="failures" size={13} />Cause</>} data-field-tone="failures"><span className="local-runs-cause" data-failure-cause={causeOf(run)} title={causeTextOf(run)}>{causeTextOf(run)}</span></Fact>];
@@ -724,6 +726,7 @@ export function RunsTable({ decisions, sessions, now = Date.now(), pageSize = 25
                   case 'savings': return [<Fact key="Modelled saving" term={<><ConceptIcon concept="savings" size={13} />Modelled saving</>} data-field-tone="savings">{runModelledCell(run)}</Fact>];
                   // OMN-27474 AC4: on the hosted dashboard a run with no whole-run time says why.
                   case 'duration': return [<Fact key="Duration" term={<><ConceptIcon concept="duration" size={13} />Duration</>} data-field-tone="duration">{durationText(duration(runDurationOf(run)), runDurationOf(run), hosted, run.created_at)}</Fact>];
+                  case MODEL_CALL_FACT: return [<Fact key={MODEL_CALL_TIME_LABEL} term={<><ConceptIcon concept="duration" size={13} />{MODEL_CALL_TIME_LABEL}</>} data-field-tone="duration" data-field-unavailable={isMissing(modelCallTimeOf(run))}>{duration(modelCallTimeOf(run))}</Fact>];
                   case 'backend': return [<Fact key="Backend" term={<><ConceptIcon concept="backend" size={13} />Backend</>} data-field-tone="backend">{recorded(run.backend_id)}</Fact>];
                   case 'host': return [<Fact key="Host" term={<><ConceptIcon concept="host" size={13} />Host</>} data-field-tone="host">{recorded(run.host)}</Fact>];
                   case 'baseline': return [<Fact key="Baseline model" term={<><ConceptIcon concept="baseline" size={13} />Baseline model</>} data-field-tone="baseline">{recorded(isMissing(run.savings_baseline_model) ? selectedSession?.baseline_model : run.savings_baseline_model)}</Fact>];
@@ -791,7 +794,7 @@ export function RunsTable({ decisions, sessions, now = Date.now(), pageSize = 25
                     hint: of(listed.filter(run => served(run.score)).length),
                     panel: () => <div className="local-run-charts"><RunMetricChart runs={listed} onOpen={openRun} metric="score" /></div> },
                   { id: 'week', label: 'This week', tone: 'var(--ds-field-runs-daily)', icon: <CalendarDays size={18} />,
-                    hint: truncated ? `Latest ${formatDashboardCount(weekRuns)} runs` : `${formatDashboardCount(weekRuns)} runs`, panel: () => weekChart },
+                    hint: `${truncated && !olderLoaded ? 'Latest ' : ''}${formatDashboardCount(weekRuns)} ${truncated && olderLoaded ? 'loaded runs' : 'runs'}`, panel: () => weekChart },
                 ]} />;
               })()}
             </Panel>)}
@@ -912,6 +915,13 @@ export function runModelColumnWidth(runs: readonly Row[]): number {
 }
 /** The dialog's first fact, a failed run's cause, which goes with its status at the dialog's head. */
 const RUN_OUTCOME_FACT = 'outcome-cause';
+/** OMN-27474 AC54: the run's model call time. It has no column of its own, so it is a fact of the dialog only. */
+const MODEL_CALL_FACT = 'model-call-time';
+/** The dialog's facts: the shown columns in order, Model call time after Duration, or last where the hosted page has no Duration. */
+function runFactsOf(columns: readonly string[]): string[] {
+  const after = columns.indexOf('duration') + 1 || columns.length;
+  return [RUN_OUTCOME_FACT, ...columns.slice(0, after), MODEL_CALL_FACT, ...columns.slice(after)];
+}
 // OMN-26623 AC8 (Jonah, #standups 2026-12-06): the task type is a default column, not an all-fields extra.
 /** OMN-27474 spec r5 AC12: the Runs columns the cloud's run result has no field for yet (Jonah 2026-12-17: until after the beta). */
 type CloudColumn = 'backend' | 'host' | 'duration';
@@ -954,7 +964,7 @@ const RUN_COLUMN_TIPS: Readonly<Record<string, string>> = {
   escalated: 'How many times the run moved on to another model. A dash means none.',
   host: 'The address of the machine that served the run, as recorded.',
   tokens: 'Tokens sent to the model / tokens it returned, as recorded for the run.',
-  cost: 'What the run cost. A grey $0 is a free local run. Click to sort.',
+  cost: 'What the run cost. A grey $0 is a free run. Click to sort.',
   savings: 'Modelled saving: what the run\'s tokens would cost at the baseline model\'s prices, less what the run cost. The baseline never ran.',
   duration: 'How long the run took, end to end. Click to sort.',
   task: 'The kind of work the run did.',
