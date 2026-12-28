@@ -13,6 +13,11 @@
 //   F36 an old run rewritten today makes a read that stopped early look complete for today (AC49);
 //   F37 the time a run was last written, which "Last run" shows, moves to created_at with its day, or is lost with a
 //       created_at that cannot be read.
+//   F39 a run placed by its written time is ordered, grouped or shown by a created_at that cannot be read (AC50);
+//   F40 a run written before its created_at is unread and missing from a day whose read is called complete (AC51);
+//   F41 a run with no readable written time proves how far back a read went (AC51);
+//   F42 the Row timestamps caption names another span than the charts beside it draw (AC52);
+//   F43 an export changes a served time (AC50).
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -25,8 +30,13 @@ vi.mock('@/config/generated/data-source-defaults', async (importOriginal) => ({
 import { resetExposureMetadataCache } from '@/data-source/projection-tenant';
 import { LocalDashboardPage, RunsTable } from '@/pages/LocalDashboardPage';
 import { toInsightRuns } from '@/pages/local/insights';
+import { InsightsSection } from '@/pages/local/insight-charts';
 import { OverviewStatusStrip } from '@/pages/local/page-overview';
-import { runsToJson } from '@/pages/local/runs-sort-export';
+import { compareWindow } from '@/pages/local/insight-aggregates';
+import { dayOf } from '@/pages/local/decision-analysis';
+import { qualityChangeLine } from '@/pages/local/page-headline';
+import { LAST_VISIT_KEY, SinceLastVisit } from '@/pages/local/since-last-visit';
+import { runsToCsv, runsToJson, sortRuns } from '@/pages/local/runs-sort-export';
 
 const NOW = Date.parse('2026-12-11T12:00:00Z');
 const decisions = Array.from({ length: 17 }, (_, i) => ({
@@ -169,5 +179,111 @@ describe('OMN-27474 AC47 to AC49 a run is on one UTC day on both pages', () => {
     render(<OverviewStatusStrip env={null} decisions={[rewritten, ...sameDay.slice(0, 5)]} routing={null} now={NOW} window="today"
       metering={[{ ...meteringRows[0]!, window_kind: 'day', window_start: '2026-12-11', runs_total: '40' }]} complete={false} />);
     expect(screen.getByText('40 runs')).toBeInTheDocument();
+  });
+});
+
+describe('OMN-27474 AC50 the Runs table orders, shows and groups a run by the time that places it', () => {
+  const times = () => [...document.querySelectorAll('tbody td[data-label="Time"]')].map(cell => cell.querySelector('time')?.getAttribute('datetime') ?? cell.textContent);
+  const older = { ...decisions[1]!, created_at: '2026-12-11T09:00:00Z', written_at: '2026-12-11T09:00:05Z' };
+  const oldest = { ...decisions[2]!, created_at: '2026-12-10T09:00:00Z', written_at: '2026-12-10T09:00:05Z' };
+  const older2 = { ...decisions[3]!, created_at: '2026-12-11T08:00:00Z', written_at: '2026-12-11T08:00:05Z' };
+  // The run sits between two others of its day, so the day rule must read its time both for its own row and the next.
+  it.each([null, '', 'not a time'])('AC50: a run whose created_at is %j is listed and shown at its written time', (created) => {
+    const run = { ...decisions[0]!, created_at: created, written_at: '2026-12-11T08:30:00Z' };
+    window.history.replaceState(null, '', '/runs');
+    render(<RunsTable decisions={[oldest, run, older2, older]} sessions={[]} now={NOW} syncUrl />);
+    expect(listedIds()).toEqual(['corr-1', 'corr-0', 'corr-3', 'corr-2']);
+    expect(times()).toEqual(['2026-12-11T09:00:00Z', '2026-12-11T08:30:00Z', '2026-12-11T08:00:00Z', '2026-12-10T09:00:00Z']);
+    expect([...document.querySelectorAll('tbody tr')].map(row => row.hasAttribute('data-day-start'))).toEqual([true, false, false, true]);
+  });
+  it.each(['asc', 'desc'] as const)('AC50: sorting by time (%s) puts that run in its place', (dir) => {
+    const run = { ...decisions[0]!, created_at: 'not a time', written_at: '2026-12-11T08:00:00Z' };
+    const ids = sortRuns([older, oldest, run], 'created', dir, () => undefined).map(row => row.correlation_id);
+    expect(ids).toEqual(dir === 'asc' ? ['corr-2', 'corr-0', 'corr-1'] : ['corr-1', 'corr-0', 'corr-2']);
+  });
+});
+
+describe('OMN-27474 AC50 the rest of the rule', () => {
+  const at = (id: number, created: unknown, written: unknown) => ({ ...decisions[id]!, created_at: created, written_at: written });
+  const a = at(1, '2026-12-11T09:00:00Z', '2026-12-11T09:00:05Z'); const b = at(2, '2026-12-10T09:00:00Z', '2026-12-10T09:00:05Z');
+  it('AC50: a run created after it was written is ordered and shown at its written time', () => {
+    window.history.replaceState(null, '', '/runs');
+    render(<RunsTable decisions={[at(0, '2026-12-11T11:00:00Z', '2026-12-11T08:00:00Z'), a, b]} sessions={[]} now={NOW} syncUrl />);
+    expect(listedIds()).toEqual(['corr-1', 'corr-0', 'corr-2']);
+    expect(document.querySelectorAll('tbody td[data-label="Time"] time')[1]?.getAttribute('datetime')).toBe('2026-12-11T08:00:00Z');
+  });
+  it('AC50: the run details show the time that places the run', () => {
+    window.history.replaceState(null, '', '/runs');
+    render(<RunsTable decisions={[at(0, 'not a time', '2026-12-11T09:30:00Z')]} sessions={[]} now={NOW} syncUrl />);
+    fireEvent.click(document.querySelector('tbody tr')!);
+    expect(document.querySelector('.local-run-selected-facts')?.innerHTML).toContain('2026-12-11T09:30:00Z');
+  });
+  it('AC50 (guard): runs with neither time stay last, in the table and in both sort directions', () => {
+    const none = at(0, 'not a time', null); const none2 = at(3, null, null);
+    window.history.replaceState(null, '', '/runs');
+    render(<RunsTable decisions={[none, b, none2, a]} sessions={[]} now={NOW} syncUrl />);
+    expect(listedIds()).toEqual(['corr-1', 'corr-2', 'corr-0', 'corr-3']);
+    for (const dir of ['asc', 'desc'] as const) {
+      expect(sortRuns([none, b, none2, a], 'created', dir, () => undefined).slice(2).map(row => row.correlation_id)).toEqual(['corr-0', 'corr-3']);
+    }
+  });
+  it('AC50 (guard): the exports keep the served times', () => {
+    const run = at(0, 'not a time', '2026-12-11T09:30:00Z');
+    expect(JSON.parse(runsToJson([run]))).toEqual([run]);
+    expect(runsToCsv([run])).toContain('not a time');
+  });
+});
+
+describe('OMN-27474 AC51 a read called complete for a window misses no run of it', () => {
+  const early = { ...decisions[0]!, created_at: '2026-12-11T00:01:00Z', written_at: '2026-12-10T23:59:00Z' };
+  const today = { ...decisions[1]!, created_at: '2026-12-11T10:00:00Z', written_at: '2026-12-11T10:00:05Z' };
+  const before = { ...decisions[2]!, created_at: '2026-12-10T23:59:20Z', written_at: '2026-12-10T23:59:30Z' };
+  it('AC51: a run written before its created_at is on the day it was written, on both pages', () => {
+    expect(bothCounts([today, before, early], 'today')).toEqual({ overview: '1 runs', runs: '1 runs' });
+    expect(bothCounts([today, before, early], 'day:2026-12-10')).toEqual({ overview: '2 runs', runs: '2 runs' });
+  });
+  it('AC51: the count of a read that stopped early, where it is called complete, is the count of the whole read', () => {
+    const count = (rows: readonly unknown[], complete: boolean) => {
+      const view = render(<OverviewStatusStrip env={null} decisions={rows} routing={null} now={NOW} window="today" complete={complete} />);
+      const text = view.getByText(/^\d+ runs$/).textContent; view.unmount(); return text;
+    };
+    expect(count([today, before], false)).toBe(count([today, before, early], true));
+  });
+  it.each([null, 'not a time'])('AC51: an old run whose written_at is %j does not make a read that stopped early complete', (written) => {
+    const undated = { ...decisions[3]!, created_at: '2026-12-01T10:00:00Z', written_at: written };
+    render(<OverviewStatusStrip env={null} decisions={[undated, today]} routing={null} now={NOW} window="today"
+      metering={[{ ...meteringRows[0]!, window_kind: 'day', window_start: '2026-12-11', runs_total: '40' }]} complete={false} />);
+    expect(screen.getByText('40 runs')).toBeInTheDocument();
+  });
+});
+
+describe('OMN-27474 AC51 the other places that judge or place by the same rule', () => {
+  const undated = { ...decisions[0]!, created_at: '2026-11-01T10:00:00Z', written_at: null };
+  const today = { ...decisions[1]!, created_at: '2026-12-11T10:00:00Z', written_at: '2026-12-11T10:00:05Z' };
+  it('AC51: a run with no written time does not prove the previous window was read', () => {
+    expect(compareWindow([undated, today], NOW, 7).previousComplete).toBe(false);
+  });
+  it('AC51: a run with no written time does not prove the read spans the last visit', () => {
+    window.localStorage.setItem(LAST_VISIT_KEY, String(Date.parse('2026-12-11T09:00:00Z')));
+    const { container } = render(<SinceLastVisit decisions={[undated, today]} now={NOW} capped />);
+    window.localStorage.removeItem(LAST_VISIT_KEY);
+    expect(container.textContent).toContain('1+ new runs');
+  });
+  const graded = (id: number, created: string, written: string, passed: boolean) => ({ ...decisions[id]!, created_at: created, written_at: written, quality_gate_passed: passed });
+  const early = graded(2, '2026-12-05T00:01:00Z', '2026-12-04T23:59:00Z', false);
+  it('AC51: Usage places a run written before its created_at on the day it was written', () => {
+    expect(dayOf(early)).toBe('2026-12-04');
+  });
+  it('AC51: the quality change line places that run on the same day', () => {
+    const rows = [graded(3, '2026-11-28T10:00:00Z', '2026-11-28T10:00:05Z', true), early, graded(4, '2026-12-11T10:00:00Z', '2026-12-11T10:00:05Z', true)];
+    expect(qualityChangeLine(rows, { kind: 'days', days: 7 } as Parameters<typeof qualityChangeLine>[1], NOW)).toBe('Last 7 days: +50.0 pts vs previous 7 days');
+  });
+});
+
+describe('OMN-27474 AC52 the Row timestamps caption covers the times the charts beside it use', () => {
+  it('AC52: starts at the created time of a run that crosses midnight UTC', () => {
+    const crossing = { ...decisions[0]!, created_at: '2026-12-10T23:59:00Z', written_at: '2026-12-11T00:01:00Z' };
+    const { container } = render(<InsightsSection decisions={[...decisions.slice(1), crossing]} now={NOW} view="analysis" complete />);
+    expect(container.textContent).toContain('Row timestamps: 2026-12-10 23:59:00–2026-12-11 10:00:00 UTC');
   });
 });

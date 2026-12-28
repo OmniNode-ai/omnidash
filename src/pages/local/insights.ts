@@ -18,6 +18,9 @@ export interface InsightRun {
   /** When the run was last written, the order the rows are served in (when it was created, if that cannot be read): how
    * recent it is, never the day it counts on. */
   at: number;
+  /** True when the run has no readable written time, so `at` is its created time and says nothing about how far back a
+   * read, served newest written first, went (OMN-27474 AC51). */
+  writtenUnknown?: true;
   /** UTC calendar day it counts on, YYYY-MM-DD (runPlacedAt). */
   day: string;
   /** UTC hour of the same time, 0 to 23. */
@@ -115,12 +118,20 @@ function runVerdict(row: Readonly<Record<string, unknown>>): InsightStatus {
 const readTime = (value: unknown): number => (typeof value === 'string' ? Date.parse(value) : Number.NaN);
 
 /**
- * OMN-27474 AC47: the time that decides a run's UTC day for the Runs filters and for toInsightRuns, so the Runs table and
- * the Overview count cannot drift: created_at, or written_at when a row has no readable created_at. NaN when neither is.
+ * OMN-27474 AC47, AC50, AC51: the one time that places a run on a UTC day, orders it, groups it and is shown for it, as
+ * served: created_at, or written_at when created_at cannot be read or is later than it. Null when neither can be read.
+ * It is never later than a readable written_at, so a run written before a day is never placed on that day.
  */
-export function runPlacedAt(row: Readonly<Record<string, unknown>>): number {
+export function runPlacedStamp(row: Readonly<Record<string, unknown>>): string | null {
   const created = readTime(row.created_at);
-  return Number.isFinite(created) ? created : readTime(row.written_at);
+  const written = readTime(row.written_at);
+  if (Number.isFinite(created) && !(written < created)) return row.created_at as string;
+  return Number.isFinite(written) ? row.written_at as string : null;
+}
+
+/** runPlacedStamp as a time; NaN when a run has neither. */
+export function runPlacedAt(row: Readonly<Record<string, unknown>>): number {
+  return readTime(runPlacedStamp(row));
 }
 
 /** Served rows → runs. A row with no readable time cannot be placed in a window or on a day, so it is left out. */
@@ -135,6 +146,7 @@ export function toInsightRuns(rows: readonly unknown[]): InsightRun[] {
     const status = runVerdict(row);
     runs.push({
       at: Number.isFinite(written) ? written : placed,
+      ...(Number.isFinite(written) ? {} : { writtenUnknown: true as const }),
       day: utcDay(placed),
       hour: new Date(placed).getUTCHours(),
       status,

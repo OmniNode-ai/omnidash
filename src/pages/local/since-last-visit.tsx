@@ -47,7 +47,7 @@ export function SinceLastVisit({ decisions, now, onOpenFailures, capped = false 
   const failed = fresh.filter(run => run.status === 'failed').length;
   // OMN-24473: when the read stopped at the newest page and every served run is newer than the visit, older new runs
   // may sit unread, so the counts are a floor (a served run at or before the visit proves the read spans the visit).
-  const atLeast = capped && !served.some(run => run.at <= previous);
+  const atLeast = capped && !served.some(run => !run.writtenUnknown && run.at <= previous);
   return (
     <p className="local-since-visit" role="status" aria-label="Since your last visit"
       title={atLeast ? 'At least; only the newest runs were read' : undefined}>

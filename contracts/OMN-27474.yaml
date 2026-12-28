@@ -406,3 +406,35 @@ dod_evidence:
       - check_type: "test_passes"
         check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/pages/run-count.omn27474.test.tsx"
         cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn27474-ac50-one-run-time"
+    description: >-
+      AC50: on the Runs table a run is ordered, grouped by day and shown at the time that places it, and the exports keep
+      every value as served -- falsifier: a run with no readable created_at shows no time on the Runs table, or is not in
+      its place.
+    source: "manual"
+    binds_ac: ["AC50"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/pages/run-count.omn27474.test.tsx"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn27474-ac51-read-proof"
+    description: >-
+      AC51: a run written before its created_at counts on the day it was written, and a read that stopped early is called
+      complete only on the strength of a run whose written_at can be read -- falsifier: a read that stopped early is
+      called complete for Today while a run of Today is unread.
+    source: "manual"
+    binds_ac: ["AC51"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/pages/run-count.omn27474.test.tsx"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn27474-ac52-row-timestamps"
+    description: >-
+      AC52: the Row timestamps caption starts and ends at the first and last of the times that place the runs its charts
+      draw -- falsifier: the caption starts at the written time of a run its charts draw on the day before.
+    source: "manual"
+    binds_ac: ["AC52"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/pages/run-count.omn27474.test.tsx"
+        cwd: "${OMNI_HOME}/omnidash"
