@@ -887,7 +887,7 @@
     },
     {
       "id": "dod-omn21166-ac213-many-bars-sideways",
-      "description": "AC213 (amendment 31c): with 39 served models Usage's Savings by model runs sideways at 1440 and 390 with every name and value whole and the value right of its name; 11 items with one unserved also run sideways; 7 models stay upright. Fails at merge base c540e77a, where the 39-model and 11-item cases stay upright and clip names (3 of 4 failed on .201 2026-10-27 19:22Z).",
+      "description": "AC213 (amendment 31c): with 39 served models Usage's Savings by model runs sideways at 1440 and 390 with every name and value whole and the value right of its name; 11 items with one unserved also run sideways; 7 models stay upright. Fails at merge base c540e77a, where the 39-model and 11-item cases stay upright and clip names (3 of 4 failed on the lab host 2026-10-27 19:22Z).",
       "source": "manual",
       "binds_ac": [
         "AC213"

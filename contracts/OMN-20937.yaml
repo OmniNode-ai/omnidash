@@ -13,15 +13,7 @@ requirements:
     statement: "The shipped example describes the broker address without carrying deployment endpoints."
     acceptance:
       - id: "AC1"
-        statement: >-
-          AC1: event_bus.bootstrap_servers is the placeholder <broker-host>:<port>.
-          Falsifier: test_example_broker_is_the_placeholder fails when the example
-          carries a concrete broker address.
-      - id: "AC2"
-        statement: >-
-          AC2: the example contains no private LAN address or tailnet name.
-          Falsifier: test_example_holds_no_private_lan_address and
-          test_example_holds_no_tailnet_name reject those deployment endpoints.
+        statement: 'AC1: omniclaude and omnidash at dev carry no lab host in configuration or as a default value -- falsifier: pytest over the gate''s deployment-config class reports zero findings in both repos'
 emergency_bypass:
   enabled: false
   justification: ""
@@ -41,14 +33,11 @@ dod_evidence:
       - check_type: "test_passes"
         check_value: "uv run --no-project --with pytest --with pyyaml python -m pytest tests/ci/test_contract_local_example_omn20937.py -q --noconftest -p no:cacheprovider -c /dev/null -k broker"
         cwd: "${OMNI_HOME}/omnidash"
-  - id: "dod-omnidash-omn-20937-no-deployment-endpoints"
-    description: "The example file contains no private LAN address or tailnet name."
+  - id: "dod-omnidash-omn-20937-no-lab-host-in-config"
+    description: "The configuration files that named a lab host, and the shipped example, carry none."
     source: "manual"
-    binds_ac: ["AC2"]
+    binds_ac: ["AC1"]
     checks:
       - check_type: "test_passes"
-        check_value: "uv run --no-project --with pytest --with pyyaml python -m pytest tests/ci/test_contract_local_example_omn20937.py -q --noconftest -p no:cacheprovider -c /dev/null -k holds_no"
-        cwd: "${OMNI_HOME}/omnidash"
-      - check_type: "command"
-        check_value: "! grep -nE '192\\.168\\.|\\.ts\\.net' contract.local.yaml.example"
+        check_value: "uv run --no-project --with pytest python -m pytest tests/ci/test_no_lab_host_in_config_omn20937.py -q --noconftest -p no:cacheprovider -c /dev/null"
         cwd: "${OMNI_HOME}/omnidash"

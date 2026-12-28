@@ -7,7 +7,7 @@ summary: >-
   Acceptance for OMN-24472. The Delegation Evidence page's decisions read walks the exposure's since-pages once, on its
   first load, and every later fetch (a timer poll) reads the newest page only and folds it into the runs already held.
   AC1 to AC3 are declared here, bound to two vitest files under tests/ (the evidence gate lays only tests/ paths over
-  the merge base). AC4 (the integrated reading of the h053 dashboard service's requests in the dev runtime after the
+  the merge base). AC4 (the integrated reading of the lab dashboard service's requests in the dev runtime after the
   restart) is a runtime reading taken after install and is not a test, so it is not declared here.
 is_seam_ticket: false
 interface_change: false
