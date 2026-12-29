@@ -10,7 +10,6 @@ summary: >-
   declared here, bound to three vitest files under tests/ (the evidence gate lays only tests/ paths over the merge
   base). AC4 (the integrated reading on the lab dashboard service, and the recorded duration of a full read on the
   120,896-run store) is a runtime reading taken after install and is not a test, so it is not declared here.
-delivers: ["AC1", "AC2", "AC3"]
 is_seam_ticket: false
 interface_change: false
 interfaces_touched: []
