@@ -546,3 +546,17 @@ dod_evidence:
       - check_type: "test_passes"
         check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/pages/loaded-runs-wording.omn27474.test.tsx src/pages/OMN-27474.hosted.test.tsx src/components/frame/Sidebar.omn27474-hosted.test.tsx tests/pages/hosted-settings.omn27474-r7.test.tsx tests/pages/hosted-steps-usage.omn27474.test.tsx"
         cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn27474-ac61-hosted-pages"
+    description: >-
+      AC61, for the pages no test had read: once they have loaded their data, the hosted Overview, Workflow and Usage pages
+      and the Settings sections Model providers and Pricing and routing, each opened whole, do not say "Local" or "this
+      machine", except the model provider whose own name is "local", in the list of model providers. The local Overview and
+      Workflow keep their own words, and the local Usage and Pricing and routing say what the hosted ones say -- falsifier:
+      a hosted one says either outside that name, in its text, a label or a tip, or a local one loses its words. The other
+      pages of AC61 are read by other tests. AC61 replaced AC59 on 2026-12-29; the notes in the test file still say AC59.
+    source: "manual"
+    binds_ac: ["AC61"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/pages/hosted-words.omn27474.test.tsx"
+        cwd: "${OMNI_HOME}/omnidash"
