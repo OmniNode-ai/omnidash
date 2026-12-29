@@ -7,7 +7,8 @@
 //   A3-1, A3-2  the newest row is a fixture, an experiment or an unknown source, and Workflow opens it;
 //   A3-3        only fixture runs are served, and Workflow opens one, or drops the empty page or the note;
 //   A3-4        the runs list answers after the read deadline, and that answer still picks the fixture;
-//   A3-5        the page and the loader pick different runs, and the steps of the run shown are missing;
+//   A3-5        the page and the loader pick different runs: a refresh with a newer fixture and a failed read of the
+//               steps then takes the last good steps of the real run off the screen;
 //   A3-6        a fixture run opened by its own address no longer opens;
 //   A3-7        a row with no data_source, or a blank one, is passed over as if it were a fixture;
 //   A3-8        a refresh brings a newer fixture, and the page leaves the real run;
@@ -64,6 +65,8 @@ const lab = {
   /** When set, the runs list waits for it before it answers. */
   held: null as Promise<void> | null,
   listFails: false,
+  /** When true, a read of a run's steps answers 500. */
+  stepsFail: false,
   /** The run every run-trace.v1 read asked for, in order. */
   traced: [] as Array<string | null>,
 };
@@ -71,7 +74,7 @@ const lab = {
 beforeEach(() => {
   vi.stubEnv('VITE_DATA_SOURCE', 'http');
   resetExposureMetadataCache();
-  Object.assign(lab, { served: rows(3), also: [], held: null, listFails: false, traced: [] });
+  Object.assign(lab, { served: rows(3), also: [], held: null, listFails: false, stepsFail: false, traced: [] });
   vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
     const url = new URL(String(input), 'http://127.0.0.1:47695');
     const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
@@ -88,6 +91,7 @@ beforeEach(() => {
     }
     if (topic === RUN_TRACE && lab.also.includes(RUN_TRACE)) {
       lab.traced.push(asked);
+      if (lab.stepsFail) return json({ error: 'projection_database_unavailable', topic }, 500);
       return json({ rows: asked === null ? [] : [step(asked)], row_count: asked === null ? 0 : 1 });
     }
     if (topic === METERING && lab.also.includes(METERING)) {
@@ -131,7 +135,7 @@ describe('the run Workflow opens by itself (OMN-27629 Amendment 13 A3)', () => {
   const text = () => document.body.textContent ?? '';
   beforeEach(() => { lab.also = [RUN_TRACE]; });
 
-  it.each(['fixture', 'experiment', 'mystery'])('A3-1, A3-2, A3-5: a newer %s run is passed over for the newest real run and its steps', async (source) => {
+  it.each(['fixture', 'experiment', 'mystery'])('A3-1, A3-2: a newer %s run is passed over for the newest real run and its steps', async (source) => {
     lab.served = [...rows(0), row('newer-run', source, 30)];
     render(<LocalDashboardPage pageName="workflow" />);
     await waitFor(() => expect(lab.traced.length).toBeGreaterThan(0));
@@ -163,6 +167,18 @@ describe('the run Workflow opens by itself (OMN-27629 Amendment 13 A3)', () => {
     expect(lab.traced).toEqual(['real-run-4']);
     expect(text()).toContain('task of real-run-4');
     expect(text()).not.toContain('fixture-run-');
+  });
+
+  it('A3-5: a refresh with a newer fixture run and a failed read of the steps keeps the last good steps', async () => {
+    lab.served = rows(0);
+    render(<LocalDashboardPage pageName="workflow" />);
+    await waitFor(() => expect(text()).toContain('task of real-run-4'));
+    lab.served = rows(3);
+    lab.stepsFail = true;
+    act(() => { requestLocalPageRefresh(); });
+    await screen.findByTestId('fixtures-hidden');
+    await waitFor(() => expect(text()).toContain('HTTP 500'));
+    expect(text()).toContain('task of real-run-4');
   });
 
   it('A3-6: a fixture run opened by its own address still opens, with its steps and its result', async () => {
