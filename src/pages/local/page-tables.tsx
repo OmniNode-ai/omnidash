@@ -12,6 +12,7 @@ import { requestLocalPageRefresh } from '@/services/local-page-refresh';
 import { SpendByDayChart, UNRESOLVED_BASELINE } from '@/theme/design-system/charts';
 import { InsightsSection, MeteringActivityInsights, type ActivityWindow, servedFailureCategories } from '@/pages/local/insight-charts';
 import { UsageInsights } from '@/pages/local/usage-insights';
+import { decisionsRouteWindowFor } from '@/contracts/local-read-budget';
 import { DataTable, EmptyState } from '@/theme/design-system/components';
 import { plainFailureMessage } from '@/pages/local/plain-text';
 import { causeHref } from '@/pages/local/run-filter';
@@ -239,9 +240,10 @@ export function TableComponent({ component, snapshots, pageSize, syncUrl, column
     // in its hover how many runs passed the deterministic gate.
     if (component.component_id === 'overview-quality' && slice?.key === 'card') {
       const decisions = snapshots.find(snapshot => snapshot.topic === DELEGATION_DECISIONS_TOPIC);
-      // OMN-24473: a newest-page read cannot prove the rows reach back over the previous window.
+      // OMN-24473: a newest-page read cannot prove the rows reach back over the previous window. Nor can a read that
+      // asked the server for this window only: "not truncated" then means all of these days, not all history (OMN-28687).
       return <QualityCard row={row} change={qualityChangeLine(decisions?.rows ?? [], activityWindow, Date.now(),
-        !decisions?.failure && decisions?.truncated !== true, decisions?.readBackTo)} />;
+        !decisions?.failure && decisions?.truncated !== true && decisionsRouteWindowFor('overview', activityWindow) === undefined, decisions?.readBackTo)} />;
     }
     return component.component_id === 'overview-quality'
       ? <QualityPanel row={row} />

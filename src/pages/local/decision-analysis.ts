@@ -101,11 +101,18 @@ const WHOLE_READ: ReadReach = { complete: true };
  * run; one that stopped early covers only the days since the day it went back to, by written time, because an old run
  * rewritten today says nothing about the days between.
  */
-function firstCoveredDay(records: readonly Row[], first: string, read: ReadReach): string | null {
-  if (read.complete === true) return first;
+function firstCoveredDay(records: readonly Row[], first: string, read: ReadReach): { first: string | null; cut: string | null } {
+  if (read.complete === true) return { first, cut: null };
   const reach = oldestRunDay(toInsightRuns(records), read.readBackTo);
-  return reach === null || reach > first ? reach : first;
+  return { first: reach === null || reach > first ? reach : first, cut: reach };
 }
+
+/**
+ * Whether a day's runs may be unread: before the first covered day, or none found on the day the read stopped in (cut),
+ * whose earlier hours it did not read. Runs it did find that day are shown.
+ */
+const unread = (day: string, runs: number, covered: { first: string | null; cut: string | null }): boolean =>
+  covered.first === null || day < covered.first || (day === covered.cut && runs === 0);
 
 export interface Group extends Totals {
   name: string;
@@ -130,7 +137,10 @@ export function groupDecisions(rows: readonly unknown[], by: GroupBy, days = SPA
   }
   return [...groups.entries()].map(([name, members]) => ({
     name, ...totalsOf(members),
-    daily: window.map(day => ({ day, runs: covered === null || day < covered ? null : members.filter(row => dayOf(row) === day).length })),
+    daily: window.map(day => {
+      const runs = members.filter(row => dayOf(row) === day).length;
+      return { day, runs: covered === null || unread(day, runs, covered) ? null : runs };
+    }),
   })).sort((a, b) => (a.name === NOT_RECORDED ? 1 : b.name === NOT_RECORDED ? -1 : b.runs - a.runs || a.name.localeCompare(b.name)));
 }
 
@@ -200,8 +210,8 @@ export function qualityTrend(rows: readonly unknown[], by: TrendSeriesBy, days =
   const series = (name: string, members: Row[], filter?: TrendSeries['filter']): TrendSeries => ({
     name, ...(filter ? { filter } : {}),
     days: window.map(day => {
-      if (covered === null || day < covered) return { day, state: 'not-covered', runs: 0, passed: 0, verdicts: 0, p95: null };
       const totals = totalsOf(members.filter(row => dayOf(row) === day));
+      if (unread(day, totals.runs, covered)) return { day, state: 'not-covered', runs: 0, passed: 0, verdicts: 0, p95: null };
       return { day, state: totals.runs === 0 ? 'no-runs' : totals.verdicts === 0 ? 'no-verdicts' : 'value',
         runs: totals.runs, passed: totals.passed, verdicts: totals.verdicts, p95: totals.p95 };
     }),

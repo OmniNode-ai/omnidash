@@ -104,6 +104,8 @@ export interface BoundProjectionSnapshot extends ProjectionSnapshot {
    * Null when no run of that part has a readable written time; absent when every run was read.
    */
   readBackTo?: string | null;
+  /** The written time that part starts at, its newest; kept because a run read from the oldest end can be written later. */
+  readUpTo?: string | null;
 }
 
 /** A read with no answer in this long is a typed timeout (requirements: loading turns into an error after 5 s). */
@@ -183,9 +185,18 @@ function oldestWritten(rows: readonly unknown[]): string | null {
   return Number.isFinite(oldest) ? new Date(oldest).toISOString() : null;
 }
 
-/** How far back a held read that stopped early goes: what its load recorded, else its own rows (one newest page). */
-function readBackOf(snapshot: BoundProjectionSnapshot): string | null {
-  return snapshot.readBackTo === undefined ? oldestWritten(snapshot.rows) : snapshot.readBackTo;
+/** The newest written time among rows, or null when none is readable. */
+function newestWritten(rows: readonly unknown[]): string | null {
+  const newest = rows.reduce<number>((value, row) => { const at = writtenAt(row); return at > value ? at : value; }, Number.NEGATIVE_INFINITY);
+  return Number.isFinite(newest) ? new Date(newest).toISOString() : null;
+}
+
+/** The unbroken newest part of a held read that stopped early: what its load recorded, else its own rows (one newest page). */
+function newestPartOf(snapshot: BoundProjectionSnapshot): Required<Pick<BoundProjectionSnapshot, 'readBackTo' | 'readUpTo'>> {
+  return {
+    readBackTo: snapshot.readBackTo === undefined ? oldestWritten(snapshot.rows) : snapshot.readBackTo,
+    readUpTo: snapshot.readUpTo === undefined ? newestWritten(snapshot.rows) : snapshot.readUpTo,
+  };
 }
 
 /** Newest first by when the run was written, then by walk cursor, so the walked rows read like the ranked page. */
@@ -204,7 +215,7 @@ function newestFirst(a: unknown, b: unknown): number {
  * key, returns the newest page unchanged. The merge keeps the previous snapshot's completeness, except when the
  * newest page is truncated and does not meet it: runs may then sit unread between the two, so the merge stays truncated
  * at the newest page's own cursor and goes back only as far as that page. The two meet when they share a run and the
- * page goes back to the newest run held; an old run rewritten since is in both and proves nothing (OMN-28687).
+ * page goes back to where the held newest part starts; an old run rewritten since is in both and proves nothing (OMN-28687).
  */
 export function mergeNewestDecisions(
   previous: BoundProjectionSnapshot,
@@ -229,18 +240,17 @@ export function mergeNewestDecisions(
     return key !== null && previousKeys.has(key);
   });
   const rows = [...byRun.values()].sort(newestFirst);
-  const { truncated: _truncated, nextCursor: _nextCursor, readBackTo: _readBackTo, ...rest } = newest;
-  const pageBackTo = oldestWritten(newest.rows);
+  const { truncated: _truncated, nextCursor: _nextCursor, readBackTo: _readBackTo, readUpTo: _readUpTo, ...rest } = newest;
+  const page = { readBackTo: oldestWritten(newest.rows), readUpTo: newestWritten(newest.rows) };
+  const held = newestPartOf(previous);
   // With no readable written time on either side only the shared run can say, as before.
-  const heldTo = previous.rows.reduce<number>((value, row) => { const at = writtenAt(row); return at > value ? at : value; }, Number.NEGATIVE_INFINITY);
-  const apart = pageBackTo !== null && Number.isFinite(heldTo) && Date.parse(pageBackTo) > heldTo;
+  const apart = page.readBackTo !== null && held.readUpTo !== null && page.readBackTo > held.readUpTo;
   if ((!sharesRunKey || apart) && newest.truncated === true) {
-    return { ...rest, rows, rowCount: rows.length, truncated: true, nextCursor: newest.nextCursor, readBackTo: pageBackTo };
+    return { ...rest, rows, rowCount: rows.length, truncated: true, nextCursor: newest.nextCursor, ...page };
   }
-  const heldBackTo = readBackOf(previous);
   return previous.truncated === true
     ? { ...rest, rows, rowCount: rows.length, truncated: true, nextCursor: previous.nextCursor,
-      readBackTo: heldBackTo !== null && pageBackTo !== null && pageBackTo < heldBackTo ? pageBackTo : heldBackTo }
+      readBackTo: held.readBackTo, readUpTo: page.readUpTo ?? held.readUpTo }
     : { ...rest, rows, rowCount: rows.length };
 }
 
@@ -284,7 +294,7 @@ export async function loadMoreDecisions(
     return { snapshot: held, failure: { kind: 'error', message: `${DELEGATION_DECISIONS_TOPIC}: the next page repeats its cursor` } };
   }
   const rows = [...byRun.values()].sort(newestFirst);
-  const { truncated: _truncated, nextCursor: _nextCursor, readBackTo: _readBackTo, ...rest } = held;
+  const { truncated: _truncated, nextCursor: _nextCursor, readBackTo: _readBackTo, readUpTo: _readUpTo, ...rest } = held;
   return page.truncated === true
     ? {
       snapshot: {
@@ -292,7 +302,7 @@ export async function loadMoreDecisions(
         rows,
         rowCount: rows.length,
         truncated: true,
-        readBackTo: readBackOf(held),
+        ...newestPartOf(held),
         ...(typeof page.nextCursor === 'string' ? { nextCursor: page.nextCursor } : {}),
       },
     }
@@ -508,7 +518,7 @@ export async function loadLocalPageSnapshots(
     }
     const rows = [...byRun.values()].sort(newestFirst);
     const { truncated: _truncated, nextCursor: _next, ...rest } = first;
-    return complete ? { ...rest, rows, rowCount: rows.length } : { ...rest, rows, rowCount: rows.length, truncated: true, nextCursor: cursor, readBackTo: oldestWritten(first.rows) };
+    return complete ? { ...rest, rows, rowCount: rows.length } : { ...rest, rows, rowCount: rows.length, truncated: true, nextCursor: cursor, readBackTo: oldestWritten(first.rows), readUpTo: newestWritten(first.rows) };
   };
   /**
    * OMN-25104: done-items.v1 and floor-integration-rows.v1 answer one page and, when more exist, the origin of an

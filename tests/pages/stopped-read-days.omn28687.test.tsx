@@ -8,18 +8,25 @@
 //       more page of older runs, a page that never moves its cursor, a store that fits in one page
 //   R6  Runs' analysis takes runs loaded from the oldest end as proof that the read reaches the window's first day
 //   R7  (control) a complete read says exactly what it said before
+//   R8  Overview's 7-day read asks the server for 7 days only, and the page takes "not truncated" as the whole history
+//   R9  a page loses the loader's limit on its way to a figure (Overview's quality card, Usage's sparkline and trend)
+//   R10 the day the read stopped in, whose earlier hours may be unread, is called "no runs" for a model
+//   R11 an old run loaded from the oldest end, rewritten since, hides a gap between the held runs and a newer page
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ProjectionSnapshot, ProtocolSnapshotSource } from '@/data-source/protocol-snapshot-source';
 
 const DECISIONS = 'onex.snapshot.projection.delegation.decisions.v1';
 const METERING = 'onex.snapshot.projection.metering-summary.v1';
+const USAGE = 'onex.snapshot.projection.usage-by-model-day.v1';
+const ROUTING = 'onex.snapshot.projection.delegation.model-routing.v1';
+const QUALITY = 'onex.snapshot.projection.delegation.quality-gate.v1';
 const NOW = Date.parse('2026-12-28T12:00:00Z');
 const SEVEN = { kind: 'days', days: 7 } as const;
 
 type Page = { rows: unknown[]; next?: string } | 'fails';
 /** The first decisions page and the page behind each cursor, as the projection API serves them. */
-const harness = vi.hoisted(() => ({ pages: {} as Record<string, unknown>, metering: [] as unknown[], walk: false }));
+const harness = vi.hoisted(() => ({ pages: {} as Record<string, unknown>, metering: [] as unknown[], walk: false, windows: [] as unknown[] }));
 
 const answer = (rows: unknown[], next?: string): ProjectionSnapshot => ({
   rows, rowCount: rows.length, dataFreshness: 'fresh', latestEventAt: null, readAt: '2026-12-28T12:00:00Z',
@@ -27,7 +34,9 @@ const answer = (rows: unknown[], next?: string): ProjectionSnapshot => ({
 });
 const readPage = async (topic: string, params?: Readonly<Record<string, string>>): Promise<ProjectionSnapshot> => {
   if (topic === METERING) return answer(harness.metering);
+  if (topic === QUALITY) return answer([{ overall_pass_rate: 0.9, total_passed: 9, total_checks: 10, total_failed: 1 }]);
   if (topic !== DECISIONS) return answer([]);
+  harness.windows.push(params?.window);
   const page = harness.pages[params?.since ?? 'first'] as Page | undefined;
   if (page === undefined || page === 'fails') throw new Error(`Projection ${topic} failed: HTTP 503`);
   return answer(page.rows, page.next);
@@ -42,7 +51,7 @@ vi.mock('@/data-source/projection-tenant', async (importOriginal) => ({
   resolveConfiguredTenant: () => 'tenant-a',
 }));
 vi.mock('@/data-source/exposure-census', () => ({
-  fetchExposureCensus: async () => ({ rows: [DECISIONS, METERING].map(topic => ({ topic, reachability: 'reachable' })) }),
+  fetchExposureCensus: async () => ({ rows: [DECISIONS, METERING, QUALITY, USAGE, ROUTING].map(topic => ({ topic, reachability: 'reachable' })) }),
 }));
 // No page asks the loader to walk today (OMN-19998); R4 lets Overview's load walk, so the loader's own broken walk is drawn.
 vi.mock('@/contracts/local-read-budget', async (importOriginal) => {
@@ -80,7 +89,7 @@ const load = async (options: { previous?: BoundProjectionSnapshot; maxPages?: nu
   return snapshots.find(snapshot => snapshot.topic === DECISIONS)!;
 };
 
-beforeEach(() => { harness.pages = {}; harness.metering = []; harness.walk = false; });
+beforeEach(() => { harness.pages = {}; harness.metering = []; harness.walk = false; harness.windows = []; });
 
 describe('OMN-28687 AC1: the quality change line', () => {
   it('R1: an old run rewritten today does not prove the previous window was read', () => {
@@ -184,6 +193,72 @@ describe('OMN-28687 AC3: a read that broke off after its first page', () => {
       harness.pages = { first: { rows: todays(3), next: 'c1' }, c1: { rows: [older('ancient', '2026-10-01')] } };
       expect(await countOn()).toMatch(/(^|\D)3 runs/);
     });
+  });
+});
+
+describe('OMN-28687: the limit on the drawn pages', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'setTimeout', 'clearTimeout', 'Date'] });
+    vi.setSystemTime(new Date(NOW));
+  });
+  afterEach(() => { vi.useRealTimers(); });
+  const draw = async (pageName: 'overview' | 'usage', url: string) => {
+    window.history.replaceState(null, '', url);
+    const view = render(<LocalDashboardPage pageName={pageName} />);
+    await act(async () => { await vi.advanceTimersByTimeAsync(1_000); });
+    return view.container;
+  };
+  const failed = (created: string) => ({ ...run('old', '2026-12-28T11:00:00.000Z', created), quality_gate_passed: false });
+
+  it.each(['2026-12-15T10:00:00.000Z', '2026-11-01T10:00:00.000Z'])('R8: the 7-day page, not truncated, holds a run of %s rewritten today', async (created) => {
+    harness.pages = { first: { rows: [...todays(3), failed(created)] } };
+    const text = (await draw('overview', '/overview?window=7d')).textContent ?? '';
+    expect(harness.windows).toContain('7d');
+    expect(text).toContain('Not measured: only the newest 4 runs were read');
+    expect(text).not.toMatch(/pts vs previous 7 days|No earlier data/);
+  });
+  // As in R4, the load is let walk, so the rows hold an old run behind a gap and only the loader's limit tells.
+  const gap = () => { harness.walk = true; harness.pages = { first: { rows: todays(3), next: 'c1' }, c1: { rows: [older('ancient', '2026-12-01')], next: 'c2' }, c2: 'fails' }; };
+  it('R9: Overview\'s quality card and charts keep the limit', async () => {
+    gap();
+    const page = await draw('overview', '/overview?window=7d');
+    expect(page.textContent).toContain('Not measured: only the newest 4 runs were read');
+    expect(page.textContent).toContain(NOT_MEASURED_FULL_WINDOW);
+  });
+  it('R9: Usage\'s sparkline and trend keep the limit', async () => {
+    gap();
+    const page = await draw('usage', '/usage');
+    const spark = () => page.querySelector('[data-cell="spark"]')!;
+    expect(spark().innerHTML).toContain('13 days before the sample not covered');
+    await act(async () => { fireEvent.click(screen.getByRole('tab', { name: /Quality over time/ })); });
+    expect(page.querySelector('[data-quality-trend] [data-day="2026-12-20"]')?.getAttribute('data-state')).toBe('not-covered');
+    expect(page.querySelector('[data-quality-trend] [data-day="2026-12-28"]')?.getAttribute('data-state')).toBe('value');
+  });
+});
+
+describe('OMN-28687: the edges of the limit', () => {
+  it('R10: the day the read stopped in is not "no runs" for a model it read no run of', () => {
+    const rows = [...todays(2), { ...run('b', '2026-12-28T10:00:00.000Z'), model_name: 'model-b' }, run('a', '2026-12-27T23:30:00.000Z')];
+    const day = (complete: boolean, name: string) => ({
+      trend: qualityTrend(rows, 'model', 14, { complete }).find(series => series.name === name)!.days.find(entry => entry.day === '2026-12-27')!.state,
+      spark: groupDecisions(rows, 'model', 14, { complete }).find(group => group.name === name)!.daily.find(entry => entry.day === '2026-12-27')!.runs,
+    });
+    expect(day(false, 'model-b')).toEqual({ trend: 'not-covered', spark: null });
+    expect(day(false, 'model-a')).toEqual({ trend: 'value', spark: 1 });
+    expect(day(true, 'model-b')).toEqual({ trend: 'no-runs', spark: 0 });
+  });
+  it('R11: a rewritten old run from Load more does not stand for the runs between', async () => {
+    harness.pages = { first: { rows: todays(3), next: 'c1' }, c1: { rows: [run('x', '2026-12-28T13:00:00.000Z', '2026-10-01T10:00:00.000Z')], next: 'c2' } };
+    const more = await loadMoreDecisions(source, await load({ maxPages: 0 }));
+    const page = { ...answer([run('n1', '2026-12-28T13:30:00.000Z'), run('x', '2026-12-28T13:00:00.000Z', '2026-10-01T10:00:00.000Z'), run('n2', '2026-12-28T12:30:00.000Z')], 'c9'), topic: DECISIONS };
+    expect(mergeNewestDecisions(more.snapshot, page)).toMatchObject({ truncated: true, nextCursor: 'c9', readBackTo: '2026-12-28T12:30:00.000Z' });
+  });
+  it('R11: pages that do meet stay one unbroken part, refresh after refresh', async () => {
+    harness.pages = { first: { rows: todays(3), next: 'c1' } };
+    const page = (rows: unknown[]) => ({ ...answer(rows, 'c9'), topic: DECISIONS });
+    const one = mergeNewestDecisions(await load({ maxPages: 0 }), page([run('n1', '2026-12-28T12:10:00.000Z'), ...todays(1)]));
+    const two = mergeNewestDecisions(one, page([run('n2', '2026-12-28T12:20:00.000Z'), run('n1', '2026-12-28T12:10:00.000Z')]));
+    expect(two).toMatchObject({ truncated: true, nextCursor: 'c1', rowCount: 5, readBackTo: '2026-12-28T11:57:00.000Z' });
   });
 });
 
