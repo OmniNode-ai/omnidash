@@ -36,10 +36,12 @@ import { ModelTiersContext } from '@/components/dashboard/model-tiers';
 import { pageRefreshMs } from '@/theme/refresh';
 import { CARD_LINKS, MAPLE_WIDTHS, MeteringTotalCard, MetricCard, OUTSIDE_WINDOW_NOTE, OverviewDayPicker, type OverviewWindow, PendingState, RUNS_SECONDARY, RunChartsSlot, RunLocallyCard, RunRoutingSlot, RunsKpis, UsageKpis, captionRowFor, meteringRangeFor, meteringTokens, pickMeteringRow, readOverviewWindow, servedMeteringDays, windowRunCount, writeOverviewWindow } from '@/pages/local/page-headline';
 import { type DeclaredColumn, PAGE_TITLES, PANEL_CONCEPTS, type PanelSlice, ReadFailureNotice, TableComponent, WidgetReadState, bindingFailedEmpty, notServedTopic, rawRowsFor } from '@/pages/local/page-tables';
-import { type Row, asRecord, asRecords, isMissing, metricConfigFor, timeOf } from '@/pages/local/page-shared';
+import { type Row, asRecord, asRecords, isMissing, metricConfigFor, timeOf, utcDay } from '@/pages/local/page-shared';
+import { toInsightRuns } from '@/pages/local/insights';
 import { WorkflowRun } from '@/pages/local/page-workflow';
 import { NoRunsYet } from '@/pages/local/page-runs';
-import { meteringRunsTotal } from '@/pages/local/runs-count';
+import { readRunsSearch } from '@/navigation/runs-url-state';
+import { meteringRunsTotal, missingRunsLine, newestPageOf } from '@/pages/local/runs-count';
 import { hideFixtureRuns, readRunRecords, type RunRecords } from '@/pages/local/fixture-rows';
 import { NoProviderKeys } from '@/pages/local/page-settings';
 import { OverviewStatusStrip } from '@/pages/local/page-overview';
@@ -103,6 +105,8 @@ export function LocalDashboardPage({ pageName, syncUrl = false, navigationCache,
   // summary the loader reads for the Runs header. A failed or unusable read leaves it unknown ("Latest N runs").
   const meteringRead = pageName === 'runs' ? snapshots.find(snapshot => snapshot.topic === METERING_SUMMARY_TOPIC && !snapshot.failure) : undefined;
   const runsTotal = meteringRead ? meteringRunsTotal(meteringRead.rows) : null;
+  // OMN-27474 AC53: from the rows as read, before fixture runs leave them.
+  const newestPage = newestPageOf(rawSnapshots.find(snapshot => snapshot.topic === DELEGATION_DECISIONS_TOPIC)?.rows ?? []);
   // OMN-21166 AC77, OMN-24616 AC6: every page tells the top bar when its rows were last read from the runtime.
   const servedRead = latestServedRead(snapshots);
   // Each mounted part publishes under its own source, so Settings' four sections never overwrite each other's read.
@@ -427,6 +431,7 @@ export function LocalDashboardPage({ pageName, syncUrl = false, navigationCache,
               onLoadMore={pageName === 'runs' ? loadMore : undefined}
               loadingMore={pageName === 'runs' ? loadingMore : undefined}
               loadMoreError={pageName === 'runs' ? loadMoreError : undefined}
+              olderLoaded={pageName === 'runs' && newestPage.olderLoaded}
             />
           ) : component.component_id === 'overview-run-locally' ? (
             <RunLocallyCard row={asRecord(rows[0])} />
@@ -559,7 +564,19 @@ export function LocalDashboardPage({ pageName, syncUrl = false, navigationCache,
             read; a read that failed draws no strip (its panels say why). */}
         {!loading && !error && page && pageName === 'runs' && (() => {
           const read = snapshots.find(snapshot => snapshot.topic === DELEGATION_DECISIONS_TOPIC);
-          return read && !read.failure ? <RunsKpis rows={read.rows} now={now} complete={read.truncated !== true} total={experiments ? null : runsTotal} /> : null;
+          if (!read) return null;
+          // OMN-27474 AC53: what is loaded, and whether runs of the chosen day can be missing from it.
+          // The table keeps its rows when a refresh fails, so the sentence stays with them.
+          const total = experiments ? null : runsTotal;
+          const whole = read.truncated !== true || total === toInsightRuns(read.rows).length;
+          const view = readRunsSearch(pageSearch);
+          const today = utcDay(now);
+          const chosenDay = !syncUrl ? null : view.day ?? (view.span === 'today' ? today : null);
+          const missingLine = whole ? null : missingRunsLine(newestPage.rows, chosenDay, today);
+          return <>
+            {!read.failure && <RunsKpis rows={read.rows} now={now} complete={read.truncated !== true} total={total} olderLoaded={newestPage.olderLoaded} />}
+            {missingLine && <p className="local-dashboard-caption" role="status">{missingLine}</p>}
+          </>;
         })()}
         {!loading && !error && page && pageName === 'usage' && (() => {
           const read = snapshots.find(snapshot => snapshot.topic === METERING_SUMMARY_TOPIC);
