@@ -215,12 +215,41 @@ dod_evidence:
       counts as measured. The tests show a saving above zero, not its amount, and for a model priced at zero only that
       it does not count as unknown spend; the amount is read by hand on one live run. The first check runs in
       omnimarket, in the checkout beside omnidash at the newest commit of its default branch; the second runs here and
-      reads the sentence that gives the reason.
+      reads the sentence that gives the reason. Superseded by AC60; the words on a failed run with no tokens hold for
+      `timeout`, not for `returned_to_caller`.
     source: "manual"
     binds_ac: ["AC56"]
     checks:
       - check_type: "test_passes"
         check_value: "uv run --frozen pytest -q -p no:randomly tests/unit/nodes/node_projection_delegation/test_free_and_local_runs_measured_zero_omn27474.py tests/unit/projection/test_free_runs_three_counts_agree_omn27474.py tests/unit/projection/test_omn25862_one_unpriced_rule.py tests/unit/projection/test_free_and_local_run_savings_recompute_omn27474.py"
+        cwd: "${OMNI_HOME}/omnimarket"
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run src/pages/local/omn27474.tiles.test.tsx"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn27474-ac60-measured-and-saving"
+    description: >-
+      AC60: with a baseline price at hand, the metering summary counts a completed run with tokens, all its calls
+      measured, as one measured run with spend $0 that saves exactly its tokens at the baseline price, when it is on a
+      free_local route with a stored cost of zero or none, when its model id ends in :free and its stored cost is zero, or
+      when the pricing manifest prices its model at zero and its stored cost is zero. In the same cases a failed run with
+      tokens counts as measured and saves $0. A run that ended returned_to_caller always counts as measured and saves $0
+      -- falsifier: a completed local run saves another amount; a failed run with tokens is not measured or saves
+      something; a run that ended timeout with no tokens, or in the local store one with estimated or unknown usage or
+      with no call record, counts as measured; a returned_to_caller run with no tokens, no stored cost or estimated usage
+      does not; or a :free run with no stored cost, a positive cost on a :free model, on a model the manifest prices at
+      zero or, on a free_local route, on a model the manifest does not list, or an unpriced paid model counts as known
+      spend. The read of live runs is done by hand, on the local store of one tenant, whose runs were all on a free_local
+      route; so the tests alone show a :free run and a run that counts because the manifest prices its model at zero. The
+      tests show the exact amount for a local run only, a saving above zero for a :free run, and for a model priced at
+      zero only that it does not count as unknown spend; they show a failed run with tokens on the local route only. Of
+      the shared store's summary they show the mapping of a row and the count, which it shares with the local one, not its
+      own read. The first check runs in omnimarket, in the checkout beside omnidash at the newest commit of its default
+      branch; the second runs here and reads the sentence that gives the reason.
+    source: "manual"
+    binds_ac: ["AC60"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "uv run --frozen pytest -q -p no:randomly tests/unit/nodes/node_projection_delegation/test_free_and_local_runs_measured_zero_omn27474.py tests/unit/projection/test_free_runs_three_counts_agree_omn27474.py tests/unit/projection/test_omn25862_one_unpriced_rule.py tests/unit/projection/test_free_and_local_run_savings_recompute_omn27474.py tests/unit/delegation/test_omn21264_returned_to_caller.py tests/unit/delegation/test_omn24615_failed_run_saves_nothing.py tests/unit/projection/test_omn24615_metering_unknown_usage.py tests/unit/projection/test_omn26413_one_unpriced_population.py"
         cwd: "${OMNI_HOME}/omnimarket"
       - check_type: "test_passes"
         check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run src/pages/local/omn27474.tiles.test.tsx"
@@ -540,6 +569,7 @@ dod_evidence:
       AC59: on Overview, Runs, Workflow, Usage, Settings and Delegation Evidence the hosted dashboard does not say "Local"
       or "this machine", except where it names the route tier or the backend a run used; the local dashboard keeps its own
       -- falsifier: a hosted page says either outside a tier or backend name, or shows alerts or local access.
+      Superseded by AC61.
     source: "manual"
     binds_ac: ["AC59"]
     checks:
@@ -548,15 +578,33 @@ dod_evidence:
         cwd: "${OMNI_HOME}/omnidash"
   - id: "dod-omn27474-ac61-hosted-pages"
     description: >-
-      AC61, for the pages no test had read: once they have loaded their data, the hosted Overview, Workflow and Usage pages
-      and the Settings sections Model providers and Pricing and routing, each opened whole, do not say "Local" or "this
+      AC61, for the pages no test had read before this file: once they have loaded their data, the hosted Overview, Workflow
+      and Usage pages and the Settings sections Model providers and Pricing and routing, each opened whole, do not say "Local" or "this
       machine", except the model provider whose own name is "local", in the list of model providers. The local Overview and
       Workflow keep their own words, and the local Usage and Pricing and routing say what the hosted ones say -- falsifier:
-      a hosted one says either outside that name, in its text, a label or a tip, or a local one loses its words. The other
-      pages of AC61 are read by other tests. AC61 replaced AC59 on 2026-12-29; the notes in the test file still say AC59.
+      a hosted one says either outside that name, in its text, a label or a tip, or a local one loses its words. The rest of
+      AC61 is in the row dod-omn27474-ac61-hosted-words.
     source: "manual"
     binds_ac: ["AC61"]
     checks:
       - check_type: "test_passes"
         check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/pages/hosted-words.omn27474.test.tsx"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn27474-ac61-hosted-words"
+    description: >-
+      AC61: on Overview, Runs, Workflow, Usage, Settings and Delegation Evidence the hosted dashboard, once a page has
+      loaded its data from the server, does not say "Local" or "this machine", except where it names the route tier or the
+      backend a run used, or the model provider whose own name is "local", in the list of model providers in Settings. It
+      hides alerts and local identity and access; its System status and Access are those of the cloud, and it shows usage
+      by model and the steps of a run. The local dashboard keeps its own -- falsifier: a hosted page says either word
+      anywhere else, in its text, a label or a tip, on Runs and Delegation Evidence with every tab, the details of a run
+      and the box before a download open; it shows alerts or local access, or leaves out usage by model or the steps of a
+      run; or a local page loses its own words. Not read: words the chart library draws; the choices in menus that are
+      closed; the labels and tips of Access, System status and the side menu, apart from the menu's name; and hosted Runs
+      and Delegation Evidence with nothing served.
+    source: "manual"
+    binds_ac: ["AC61"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/pages/hosted-words.omn27474.test.tsx tests/pages/loaded-runs-wording.omn27474.test.tsx src/pages/OMN-27474.hosted.test.tsx src/components/frame/Sidebar.omn27474-hosted.test.tsx tests/pages/hosted-settings.omn27474-r7.test.tsx tests/pages/hosted-steps-usage.omn27474.test.tsx"
         cwd: "${OMNI_HOME}/omnidash"
