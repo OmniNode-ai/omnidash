@@ -438,3 +438,57 @@ dod_evidence:
       - check_type: "test_passes"
         check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/pages/run-count.omn27474.test.tsx"
         cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn27474-ac53-loaded-runs"
+    description: >-
+      AC53: until every run is loaded, Runs says which runs it holds and what is missing for the chosen window --
+      falsifier: after one more page Runs calls the loaded runs the latest, does not say that runs of Today can be
+      missing, or the export box says the file holds every matching run.
+    source: "manual"
+    binds_ac: ["AC53"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/pages/loaded-runs-wording.omn27474.test.tsx"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn27474-ac54-runs-model-call-time"
+    description: >-
+      AC54: the run details on Runs show Model call time -- falsifier: a run with only delegation_latency_ms = 15636
+      shows no Model call time of 15.6 s in its details on Runs, or shows it as Duration.
+    source: "manual"
+    binds_ac: ["AC54"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/pages/loaded-runs-wording.omn27474.test.tsx"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn27474-ac55-hosted-cost-words"
+    description: >-
+      AC55: on the hosted dashboard, Delegation Evidence does not speak of a local cost -- falsifier: the hosted page
+      says "local cost measured" or "Local / delegated cost", or the local page loses those words.
+    source: "manual"
+    binds_ac: ["AC55"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/pages/loaded-runs-wording.omn27474.test.tsx"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn27474-ac58-model-call-time"
+    description: >-
+      AC58: Duration, and its median and P95 on Runs, is the whole run time, and the time of the model call shows as Model
+      call time in the run details on Runs, on Workflow and on Delegation Evidence -- falsifier: a row with only
+      delegation_latency_ms = 15636 does not read 15.6 s as Model call time on one of the three pages, or reads it as
+      Duration on any.
+    source: "manual"
+    binds_ac: ["AC58"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/pages/loaded-runs-wording.omn27474.test.tsx src/pages/OMN-27474.model-call-time.test.tsx"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn27474-ac59-hosted-words"
+    description: >-
+      AC59: on Overview, Runs, Workflow, Usage, Settings and Delegation Evidence the hosted dashboard does not say "Local"
+      or "this machine", except where it names the route tier or the backend a run used; the local dashboard keeps its own
+      -- falsifier: a hosted page says either outside a tier or backend name, or shows alerts or local access.
+    source: "manual"
+    binds_ac: ["AC59"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/pages/loaded-runs-wording.omn27474.test.tsx src/pages/OMN-27474.hosted.test.tsx src/components/frame/Sidebar.omn27474-hosted.test.tsx tests/pages/hosted-settings.omn27474-r7.test.tsx tests/pages/hosted-steps-usage.omn27474.test.tsx"
+        cwd: "${OMNI_HOME}/omnidash"

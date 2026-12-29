@@ -832,7 +832,7 @@ const SPARK_DAYS = 14;
  * runs, pass rate with its coverage, median and p95 duration with what is unrecorded, failed runs and escalated runs.
  * The sparkline is runs per UTC day over the same rows; a day with no row is a gap, never zero.
  */
-export function RunsKpis({ rows, now, complete = false, total = null }: { rows: readonly unknown[]; now: number; complete?: boolean; total?: number | null }) {
+export function RunsKpis({ rows, now, complete = false, total = null, olderLoaded = false }: { rows: readonly unknown[]; now: number; complete?: boolean; total?: number | null; olderLoaded?: boolean }) {
   const runs = toInsightRuns(rows);
   if (runs.length === 0) return null;
   const totals = runSummary(runs);
@@ -848,7 +848,7 @@ export function RunsKpis({ rows, now, complete = false, total = null }: { rows: 
     // One concept, one colour: a count of runs is Overview's Agent calls concept and colour.
     { label: 'Runs', value: formatDashboardCount(totals.runs), accent: 'var(--ds-field-calls)', concept: 'calls',
       // OMN-21970 AC3: a read that walked every page holds every served run, so the caption does not call them the latest.
-      lines: [runsCountLine(totals.runs, complete, total)],
+      lines: [runsCountLine(totals.runs, complete, total, olderLoaded)],
       trend: { days: dayKeys, values: days.map(day => (day.runs > 0 ? day.runs : null)), format: value => formatDashboardCount(value) } },
     // OMN-24616 AC2: the rate and its trend are 0-1 shares, written by the one share formatter.
     { label: 'Pass rate', value: totals.passRate === null ? NOT_MEASURED : formatShare(totals.passRate), unavailable: totals.passRate === null,

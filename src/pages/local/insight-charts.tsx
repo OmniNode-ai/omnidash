@@ -713,12 +713,14 @@ export function chartLimitLine(undatedCount: number): string | null {
   return parts.length > 0 ? parts.join(' · ') : null;
 }
 
-export function InsightsSection({ decisions, now, view = 'all', onInspectFailure, more, servedDays = null, complete = false, servedFailures = null }: {
+export function InsightsSection({ decisions, now, view = 'all', onInspectFailure, more, servedDays = null, complete = false, olderLoaded = false, servedFailures = null }: {
   decisions: readonly unknown[]; now: number; view?: 'all' | 'summary' | 'analysis' | 'runs' | 'tokens' | 'failures'; onInspectFailure?: (cause: string) => void;
   /** OMN-21970 AC2: delegation.daily.v1's per-day totals; when served, the daily charts draw them instead of the rows. */
   servedDays?: readonly ServedDay[] | null;
   /** OMN-21970 AC3: true when the decisions read walked every page, so the rows are every served run. */
   complete?: boolean;
+  /** OMN-27474 AC53: runs from the oldest end are loaded too, so the rows are not the latest ones. */
+  olderLoaded?: boolean;
   /** OMN-24616 AC1: the quality gate's served failure categories; when served, the failure list shows them. */
   servedFailures?: readonly ServedFailureCategory[] | null;
   /** OMN-21166 part 13: on the summary view, further detail shown inside the section's closed "More activity". */
@@ -757,16 +759,15 @@ export function InsightsSection({ decisions, now, view = 'all', onInspectFailure
   const customIncomplete = window.kind === 'custom' && (window.start === '' || window.end === '');
   const customReversed = window.kind === 'custom' && window.start !== '' && window.end !== '' && window.end < window.start;
   // OMN-21970 AC3: a complete read is every served run, so the caption no longer calls them the latest ones.
-  const served = complete ? 'served runs' : 'latest';
-  const population = window.kind === 'all'
-    ? undatedCount === 0 ? `${complete ? '' : 'Latest '}${count(servedCount)} served runs · ${windowCaption(window)}`
-      : `${count(runs.length)} of the ${served === 'latest' ? `latest ${count(servedCount)} served runs` : `${count(servedCount)} served runs`} · ${windowCaption(window)}`
-    : window.kind === 'custom' && (customIncomplete || customReversed || runs.length === 0)
-      ? `${complete ? '' : 'Latest '}${count(servedCount)} served runs · ${windowCaption(window)}`
-      : `${count(runs.length)} of the ${served === 'latest' ? `latest ${count(servedCount)} served runs` : `${count(servedCount)} served runs`} · ${windowCaption(window)}`;
+  // OMN-27474 AC53: with runs from the oldest end loaded too, they are the loaded runs, neither the latest nor all.
+  const partial = !complete && olderLoaded;
+  const readRuns = `${count(servedCount)} ${partial ? 'loaded' : 'served'} runs`;
+  const wholeRead = window.kind === 'all' ? undatedCount === 0 : window.kind === 'custom' && (customIncomplete || customReversed || runs.length === 0);
+  const population = `${wholeRead ? `${complete || partial ? '' : 'Latest '}${readRuns}`
+    : `${count(runs.length)} of the ${complete || partial ? '' : 'latest '}${readRuns}`} · ${windowCaption(window)}`;
   const undated = undatedCount > 0 ? ` · ${count(undatedCount)} undated ${undatedCount === 1 ? 'row' : 'rows'} excluded` : '';
   const limitLine = chartLimitLine(undatedCount);
-  const earlier = complete ? '' : ' · Earlier activity is not included';
+  const earlier = complete ? '' : partial ? ' · Runs not loaded are not included' : ' · Earlier activity is not included';
   const emptyMessage = customIncomplete ? 'Choose both UTC dates for this range'
     : customReversed ? 'End date must be on or after the start date'
       : runs.length === 0 ? window.kind === 'custom' ? 'No runs in this date range'

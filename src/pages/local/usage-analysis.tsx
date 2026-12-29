@@ -361,7 +361,7 @@ const ROUTING_HEADERS: ReadonlyArray<readonly [string, string, string]> = [
  * backend, how it stopped and how often it escalated, with runs and pass rate per group. A field a run did not record is
  * Not recorded, which says nothing about whether the run was dispatched.
  */
-export function RoutingAnalysis({ rows, complete = false, hosted = false }: { rows: readonly unknown[]; complete?: boolean; hosted?: boolean }) {
+export function RoutingAnalysis({ rows, complete = false, hosted = false, olderLoaded = false }: { rows: readonly unknown[]; complete?: boolean; hosted?: boolean; olderLoaded?: boolean }) {
   const routes = useMemo(() => routesOf(rows, hosted), [rows, hosted]);
   if (routes.length === 0) return <EmptyState>No returned runs to group by route</EmptyState>;
   return <Panel className="local-run-routing" aria-label="Routing" aria-busy="false">
@@ -369,7 +369,8 @@ export function RoutingAnalysis({ rows, complete = false, hosted = false }: { ro
     {/* Lakshman 2026-11-05 ("remove From the latest 500 served runs ..."): the note is not shown; it stays in the page for
         assistive tech, since Not recorded must still read as not a dispatch failure (OMN-21166 AC206 D9). */}
     <p className="local-dashboard-caption local-visually-hidden" data-routing-note>
-      {`From ${complete ? 'all' : 'the latest'} ${totalsOf(rows).runs} served runs, grouped by requested and routed model, tier, backend, finish reason and escalations. `}
+      {/* OMN-27474 AC53: with runs from the oldest end loaded too, they are not the latest. */}
+      {`From ${complete ? 'all' : olderLoaded ? 'the' : 'the latest'} ${totalsOf(rows).runs} ${!complete && olderLoaded ? 'loaded' : 'served'} runs, grouped by requested and routed model, tier, backend, finish reason and escalations. `}
       Not recorded means the run did not record that field; it is not a dispatch failure.
     </p>
     <DataTable data-routing-table aria-label="Runs by route">

@@ -153,7 +153,7 @@ export function MeteringDayTable({ title, rows, columns }: {
  */
 export interface PanelSlice { key: string; title: string; concept: string }
 
-export function TableComponent({ component, snapshots, pageSize, syncUrl, columns, activityWindow, meteringView = 'all', slice, onLoadMore, loadingMore, loadMoreError }: {
+export function TableComponent({ component, snapshots, pageSize, syncUrl, columns, activityWindow, meteringView = 'all', slice, onLoadMore, loadingMore, loadMoreError, olderLoaded }: {
   slice?: PanelSlice;
   component: LocalPageDocument['components'][number];
   snapshots: readonly BoundProjectionSnapshot[];
@@ -166,6 +166,8 @@ export function TableComponent({ component, snapshots, pageSize, syncUrl, column
   onLoadMore?: () => void;
   loadingMore?: boolean;
   loadMoreError?: string | null;
+  /** OMN-27474 AC53: the run list holds runs from the oldest end too, so it is not called the latest. */
+  olderLoaded?: boolean;
 }) {
   const [, navigate] = useLocation();
   const rows = rowsForLocalComponent(component, snapshots);
@@ -214,7 +216,7 @@ export function TableComponent({ component, snapshots, pageSize, syncUrl, column
       : null} />
   </>;
   }
-  if (component.component_id === 'runs-insights') return <>{rows.length === 0 ? <NoRunsYet /> : <InsightsSection decisions={rows} now={Date.now()} view="analysis" complete={decisionsComplete} onInspectFailure={cause => {
+  if (component.component_id === 'runs-insights') return <>{rows.length === 0 ? <NoRunsYet /> : <InsightsSection decisions={rows} now={Date.now()} view="analysis" complete={decisionsComplete} olderLoaded={olderLoaded} onInspectFailure={cause => {
     navigate(causeHref(cause));
     document.querySelector('[data-component="recent-runs"]')?.scrollIntoView?.({ block: 'start' });
   }} />}</>;
@@ -310,7 +312,7 @@ export function TableComponent({ component, snapshots, pageSize, syncUrl, column
   if (component.component_id === 'status-alerts') return <AlertsTable rows={rows} columns={columns} />;
   return rows.length === 0 ? <NoRunsYet /> : <RunsTable decisions={rows} sessions={lookup} pageSize={pageSize} syncUrl={syncUrl}
     truncated={snapshots.find(snapshot => snapshot.topic === DELEGATION_DECISIONS_TOPIC)?.truncated}
-    onLoadMore={onLoadMore} loadingMore={loadingMore} loadMoreError={loadMoreError} />;
+    onLoadMore={onLoadMore} loadingMore={loadingMore} loadMoreError={loadMoreError} olderLoaded={olderLoaded} />;
 }
 
 /** Resolve a widget's bindings once per exposure; contracts can request several fields from one topic. */
