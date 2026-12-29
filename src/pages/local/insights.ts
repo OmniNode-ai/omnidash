@@ -79,7 +79,8 @@ function causeLabel(detail: unknown): string {
  * terminal_failure_cause until omnimarket adds it (OMN-19919 AC4); until then every run falls back to the label.
  */
 export function failureCauseOf(row: Readonly<Record<string, unknown>>): string {
-  return typedFailureCauseOf(row) ?? causeLabel(row.quality_gate_detail);
+  const typed = typedFailureCauseOf(row);
+  return typed === null ? causeLabel(row.quality_gate_detail) : failureCauseKey(typed);
 }
 
 /**

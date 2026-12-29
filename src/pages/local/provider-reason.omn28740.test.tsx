@@ -14,6 +14,9 @@
 //   F8  an empty detail reads as unavailable instead of Not recorded
 //   F9  the same reason with another model or status is another cause in the filter and in "Why runs failed"
 //   F10 a saved link that holds the long text (whole, or cut at a colon) opens an empty list
+//   F11 a key of a supported provider has a shape the page does not know (review 1, R1), or the rule for hex keys also
+//       hides a model name, a run id or a commit id
+//   F12 a typed cause in capitals is listed by one key and linked by another, so its own link lists no run (review 1, R2)
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { Router } from 'wouter';
@@ -21,6 +24,7 @@ import { memoryLocation } from 'wouter/memory-location';
 import { RunsTable } from '../LocalDashboardPage';
 import { InsightsSection } from './insight-charts';
 import { failureCauseLabel, failureDetailText } from './plain-text';
+import { causeHref, causeLabelOf } from './run-filter';
 import lists from './failure-codes.recorded.json';
 import { chooseDropdown, dropdownOptions, dropdownText } from '../../../tests/test-utils/dropdown';
 
@@ -151,6 +155,44 @@ describe('provider_reason_unknown_stays_hidden (AC4)', () => {
     expect(document.body.innerHTML).not.toContain(KEY);
   });
 
+  // Joined here, so that no scanner takes a made-up value in this file for a real key.
+  const HEX = '0123456789abcdef';
+  it.each([
+    ['Z.AI', [HEX + HEX, 'Planted0NotReal'].join('.')],
+    ['Fireworks', ['fw', 'Planted0NotReal0Key'].join('_')],
+    ['Hugging Face', ['hf', 'PlantedNotRealKeyPlanted'].join('_')],
+    ['NVIDIA, with an underscore', ['nvapi', 'planted_not-real_key-0000'].join('-')],
+    ['Hopscotch', ['ub', 'live', 'planted0not0real'].join('_')],
+    ['Replicate', ['r8', 'plantednotrealplantednotreal'].join('_')],
+    ['32 hex characters', HEX + HEX],
+    ['64 hex characters', HEX.repeat(4)],
+    ['AWS', ['AKIA', 'PLANTEDNOTREAL00'].join('')],
+    ['a short sk- value', ['sk', 'abc'].join('-')],
+    ['a masked sk- value', ['sk', 'proj', '****WxYz'].join('-')],
+    ['a value masked with dots', ['fw', 'Q7a...9Zk2'].join('_')],
+  ])('F11: a key of the shape %s is shown neither as a model nor in a sentence', (_, key) => {
+    const { unmount } = showRuns([failed('run-x', `PROVIDER_MODEL_NOT_FOUND (HTTP 404 for model '${key}')`)]);
+    expect(cell().title).toBe(`${NOT_OFFERED} (HTTP 404)`);
+    expect(document.body.innerHTML).not.toContain(key);
+    unmount();
+    showRuns([failed('run-y', `The provider refused ${key} today`)]);
+    expect(cell()).toHaveTextContent(UNAVAILABLE);
+    expect(document.body.innerHTML).not.toContain(key);
+  });
+
+  it('F11: 40 hex characters in the place of the model name are left out: no model is named so', () => {
+    expect(failureDetailText(`PROVIDER_BILLING (HTTP 402 for model '${HEX}${HEX}01234567')`)).toBe(`${BILLING} (HTTP 402)`);
+  });
+
+  it.each([
+    ['a model name', 'The model Qwen3-235B-A22B-Instruct-2507-FP8-Throughput gave no answer'],
+    ['a run id', 'Run 7c631056-6e82-46ca-9629-e4697f0ce061 was cut off'],
+    ['a commit id', 'The build 5ed14b91939878c65f1493b30ff26b0208feaec2 gave no answer'],
+  ])('F11: %s in a sentence stays readable (control)', (_, sentence) => {
+    showRuns([failed('run-x', sentence)]);
+    expect(cell().title).toBe(sentence);
+  });
+
   it('F8: an empty detail reads Not recorded, and a readable one keeps its words (control)', () => {
     const { unmount } = showRuns([failed('run-x', '')]);
     expect(cell()).toHaveTextContent('Not recorded');
@@ -198,6 +240,13 @@ describe('provider_reason_filter_groups (AC5)', () => {
     const { hook, searchHook } = memoryLocation({ path: href });
     render(<Router hook={hook} searchHook={searchHook}><RunsTable now={NOW} decisions={ROWS} sessions={[]} syncUrl /></Router>);
     expect(listed().sort()).toEqual(['bill-1', 'bill-2', 'bill-3']);
+  });
+
+  it.each(['PROVIDER_BILLING', 'KEY_REJECTED', 'provider_error'])('F12: the link of the typed cause %s lists its run', cause => {
+    const run = failed('typed-1', null, cause);
+    const { hook, searchHook } = memoryLocation({ path: causeHref(causeLabelOf(run)) });
+    render(<Router hook={hook} searchHook={searchHook}><RunsTable now={NOW} decisions={[run, ...ROWS.slice(3, 5)]} sessions={[]} syncUrl /></Router>);
+    expect(listed()).toEqual(['typed-1']);
   });
 
   it.each([

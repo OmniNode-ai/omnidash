@@ -40,11 +40,21 @@ const DETAILS_UNAVAILABLE = 'Failure details unavailable';
 // a sentence after it (omnimarket's describe_provider_refusal). The page writes its own line from the class, status and model.
 const REFUSAL = /^([A-Z][A-Z0-9_]*) \((?:HTTP (\d{3})|provider error|no status)\b/;
 const REFUSED_MODEL = /^ for model (['"])(.*?)\1\)/;
-const MODEL_NAME = /^[A-Za-z0-9][\w.:/@+-]{0,99}$/;
+/** The form of a model name; a long run of hex characters alone is an id or a key, never a model. */
+const MODEL_NAME = /^(?![0-9a-fA-F]{32,}$)[A-Za-z0-9][\w.:/@+-]{0,99}$/;
 /** A topic, a table or field name, or a typed code. */
 const INTERNAL_NAME = /\b[A-Z]{2,}(?:_[A-Z0-9]+)*:|^[A-Z][A-Z0-9_]*$|[a-z0-9-]+(?:\.[a-z0-9-]+)*\.v\d+|\b[a-z]+(?:_[a-z0-9]+)+\b|\b[A-Z]{2,}(?:_[A-Z0-9]+)+\b/;
-/** The shape of a provider key: a known prefix, or a long run of small letters, capitals and digits. */
-const KEY_TEXT = /\b(?:sk|pk|rk|gsk|xai|pplx|csk|ghp|gho|cred)[-_][\w-]{6,}|\bAIza[\w-]{10,}|\bAQ\.[\w-]{10,}|\b(?=[A-Za-z]*\d)(?=[A-Z0-9]*[a-z])(?=[a-z0-9]*[A-Z])[A-Za-z0-9]{24,}\b/;
+/** The shapes of a provider key, with those of omnimarket's key_shapes.py for the model providers. */
+const KEY_TEXT = new RegExp([
+  /\b(?:sk|pk|rk|gsk|xai|pplx|csk|ghp|gho|cred)[-_][\w-]{6,}/, /\bsk-[\w-]{3,}/, /\bAIza[\w-]{10,}/, /\bAQ\.[\w-]{10,}/,
+  /\bfw_[A-Za-z0-9]{12,}/, /\bhf_[A-Za-z0-9]{16,}/, /\br8_[A-Za-z0-9]{20,}/, /\bnvapi-[\w-]{16,}/, /\bub_live_[\w-]{8,}/, /\bA[KS]IA[A-Z0-9]{12,}/,
+  // A key that the provider masked: a known prefix, then stars or dots.
+  /\b(?:sk-|fw_|hf_|AQ\.|AIza|nvapi-|ub_live_)[\w-]*(?:\*|\.{2}|…)/,
+  // 32 or more hex characters (Z.AI's key starts with 32). Exactly 40 is a commit id and stays readable.
+  /\b(?![0-9a-fA-F]{40}\b)[0-9a-fA-F]{32,}\b/,
+  // A long run of small letters, capitals and digits.
+  /\b(?=[A-Za-z]*\d)(?=[A-Z0-9]*[a-z])(?=[a-z0-9]*[A-Z])[A-Za-z0-9]{24,}\b/,
+].map(shape => shape.source).join('|'));
 
 /**
  * OMN-28740: the one key of a failure cause, for the filter, the Overview list and the links. A refusal is its class alone,
