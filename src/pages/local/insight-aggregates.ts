@@ -25,31 +25,37 @@ export const NOT_MEASURED_FULL_WINDOW = 'Not measured for the full window';
  * complete (every page walked), or when a run older than the window's first day was read: the first day itself may be
  * cut part-way through, so only an older day proves nothing of the window is missing. All time has no start to reach.
  * It also reports how many rows it judged (rows) and the UTC day of the oldest (oldestRead), so a reading of the read is
- * those two numbers and not a guess. Every windowed figure drawn from rows asks this one function; the status strip's median (page-overview) is the same rule.
+ * those two numbers and not a guess. OMN-28687: when the read recorded how far back it goes (readBackTo), that is the reach,
+ * because runs loaded from the oldest end can leave unread runs behind the newest page. Every windowed figure drawn from rows asks this one function; the status strip's median (page-overview) is the same rule.
  */
 export function windowCoverage(
-  runs: readonly InsightRun[], window: CoverageWindow, now: number, complete: boolean,
+  runs: readonly InsightRun[], window: CoverageWindow, now: number, complete: boolean, readBackTo?: string | null,
 ): { covered: boolean; firstDay: string | null; oldestRead: string | null; rows: number } {
   const firstDay = window.kind === 'all' ? null
     : window.kind === 'days' ? windowDays(now, window.days)[0] ?? null
       : window.start === '' ? null : window.start;
-  const oldestRead = oldestRunDay(runs);
+  const oldestRead = oldestRunDay(runs, readBackTo);
   if (firstDay === null || complete) return { covered: true, firstDay, oldestRead, rows: runs.length };
   return { covered: rowsReachBefore(oldestRead, firstDay), firstDay, oldestRead, rows: runs.length };
 }
 
-/** When the oldest-written run in a read was written; a run with no readable written time is no evidence (AC51). */
-function oldestWrite(runs: readonly InsightRun[]): number {
+/**
+ * How far back a read goes, as a written time: what the read recorded (readBackTo; null is no evidence), else when its
+ * oldest-written run was written. A run with no readable written time is no evidence (AC51).
+ */
+function oldestWrite(runs: readonly InsightRun[], readBackTo?: string | null): number {
+  if (readBackTo !== undefined) return readBackTo === null ? Number.POSITIVE_INFINITY : Date.parse(readBackTo);
   return runs.reduce((value, run) => (run.writtenUnknown ? value : Math.min(value, run.at)), Number.POSITIVE_INFINITY);
 }
 
 /**
- * The UTC day the oldest-written run in a read was written, or null when no run has a readable written time. The newest
+ * The UTC day a read goes back to: the day its oldest-written run was written unless the read recorded its own reach
+ * (readBackTo), or null when nothing says. The newest
  * page is served newest written first, so only this says how far back it went: an old run rewritten today proves nothing
  * (OMN-27474 AC49). A run is never placed later than it was written (runPlacedAt), so none of a later day is unread.
  */
-export function oldestRunDay(runs: readonly InsightRun[]): string | null {
-  const oldest = oldestWrite(runs);
+export function oldestRunDay(runs: readonly InsightRun[], readBackTo?: string | null): string | null {
+  const oldest = oldestWrite(runs, readBackTo);
   return Number.isFinite(oldest) ? new Date(oldest).toISOString().slice(0, 10) : null;
 }
 
@@ -78,14 +84,14 @@ export interface WindowComparison {
 }
 
 /** Compare equal UTC windows. A 500-row result cannot prove a previous window it no longer covers. */
-export function compareWindow(rows: readonly unknown[], now: number, days: number): WindowComparison {
+export function compareWindow(rows: readonly unknown[], now: number, days: number, readBackTo?: string | null): WindowComparison {
   const runs = toInsightRuns(rows);
   const currentDays = windowDays(now, days);
   const previousDays = Array.from({ length: days }, (_, i) => dayBefore(currentDays[0]!, days - i));
   const current = summary(windowRuns(runs, now, days));
   const previousSet = new Set(previousDays);
   const previousRuns = runs.filter(run => previousSet.has(run.day));
-  const oldest = oldestWrite(runs);
+  const oldest = oldestWrite(runs, readBackTo);
   const previousComplete = Number.isFinite(oldest) && oldest <= Date.parse(`${previousDays[0]}T00:00:00Z`);
   const previous = summary(previousRuns);
   return {

@@ -42,7 +42,11 @@ describe('Delegation Quality change line against a newest-page read', () => {
   });
 
   it('Q3: a newest-page read keeps the rate line when a row reaches back over the previous window', () => {
-    const decisions = runs(offset => (offset < 7 ? 1 : offset % 2 === 0 ? 1 : 0));
+    // OMN-28687: a read that stopped early reaches a day by written time, and only a run written before the previous
+    // window's first day proves that day was read whole; the 14 days alone end on it.
+    const written = runs(offset => (offset < 7 ? 1 : offset % 2 === 0 ? 1 : 0)).map(row => ({ ...row, written_at: row.created_at }));
+    const before = new Date(NOW - 14 * DAY).toISOString();
+    const decisions = [...written, { created_at: before, written_at: before, quality_gate_passed: 1 }];
     expect(qualityChangeLine(decisions, { kind: 'days', days: 7 }, NOW, false))
       .toMatch(/^Last 7 days: \+[\d.]+ pts vs previous 7 days$/);
   });

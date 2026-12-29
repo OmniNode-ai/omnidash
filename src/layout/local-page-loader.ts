@@ -98,6 +98,12 @@ export interface BoundProjectionSnapshot extends ProjectionSnapshot {
   lastGoodAt?: string | null;
   /** On a per-run snapshot only (PER_RUN_TOPICS): the run its rows were asked for, or null when no run could be named. */
   runId?: string | null;
+  /**
+   * OMN-28687: on a decisions read that stopped early, the written time its unbroken newest part goes back to. Older runs
+   * read from the oldest end can be among the rows, with unread runs between, so the oldest row says nothing about it.
+   * Null when no run of that part has a readable written time; absent when every run was read.
+   */
+  readBackTo?: string | null;
 }
 
 /** A read with no answer in this long is a typed timeout (requirements: loading turns into an error after 5 s). */
@@ -165,11 +171,27 @@ function runKey(row: unknown): string | null {
   return null;
 }
 
+/** When a run was written, in milliseconds; NaN when the row does not say. */
+function writtenAt(row: unknown): number {
+  const value = isRecord(row) ? row.written_at : undefined;
+  return typeof value === 'string' ? Date.parse(value) : Number.NaN;
+}
+
+/** The oldest written time among rows, or null when none is readable. */
+function oldestWritten(rows: readonly unknown[]): string | null {
+  const oldest = rows.reduce<number>((value, row) => { const at = writtenAt(row); return at < value ? at : value; }, Number.POSITIVE_INFINITY);
+  return Number.isFinite(oldest) ? new Date(oldest).toISOString() : null;
+}
+
+/** How far back a held read that stopped early goes: what its load recorded, else its own rows (one newest page). */
+function readBackOf(snapshot: BoundProjectionSnapshot): string | null {
+  return snapshot.readBackTo === undefined ? oldestWritten(snapshot.rows) : snapshot.readBackTo;
+}
+
 /** Newest first by when the run was written, then by walk cursor, so the walked rows read like the ranked page. */
 function newestFirst(a: unknown, b: unknown): number {
   const at = (row: unknown) => {
-    const value = isRecord(row) ? row.written_at : undefined;
-    const parsed = typeof value === 'string' ? Date.parse(value) : Number.NaN;
+    const parsed = writtenAt(row);
     return Number.isFinite(parsed) ? parsed : Number.NEGATIVE_INFINITY;
   };
   const cursor = (row: unknown) => (isRecord(row) && typeof row.projection_cursor === 'number' ? row.projection_cursor : 0);
@@ -180,8 +202,9 @@ function newestFirst(a: unknown, b: unknown): number {
  * The newest decisions page folded into the snapshot a page already holds from its last full walk: every run of either
  * side once, the newest page's row winning a key clash, sorted newest first. A failed read, or a row without a run
  * key, returns the newest page unchanged. The merge keeps the previous snapshot's completeness, except when the
- * newest page shares no run with it and is itself truncated: runs may then sit unread between the two, so the merge
- * stays truncated at the newest page's own cursor.
+ * newest page is truncated and does not meet it: runs may then sit unread between the two, so the merge stays truncated
+ * at the newest page's own cursor and goes back only as far as that page. The two meet when they share a run and the
+ * page goes back to the newest run held; an old run rewritten since is in both and proves nothing (OMN-28687).
  */
 export function mergeNewestDecisions(
   previous: BoundProjectionSnapshot,
@@ -206,12 +229,18 @@ export function mergeNewestDecisions(
     return key !== null && previousKeys.has(key);
   });
   const rows = [...byRun.values()].sort(newestFirst);
-  const { truncated: _truncated, nextCursor: _nextCursor, ...rest } = newest;
-  if (!sharesRunKey && newest.truncated === true) {
-    return { ...rest, rows, rowCount: rows.length, truncated: true, nextCursor: newest.nextCursor };
+  const { truncated: _truncated, nextCursor: _nextCursor, readBackTo: _readBackTo, ...rest } = newest;
+  const pageBackTo = oldestWritten(newest.rows);
+  // With no readable written time on either side only the shared run can say, as before.
+  const heldTo = previous.rows.reduce<number>((value, row) => { const at = writtenAt(row); return at > value ? at : value; }, Number.NEGATIVE_INFINITY);
+  const apart = pageBackTo !== null && Number.isFinite(heldTo) && Date.parse(pageBackTo) > heldTo;
+  if ((!sharesRunKey || apart) && newest.truncated === true) {
+    return { ...rest, rows, rowCount: rows.length, truncated: true, nextCursor: newest.nextCursor, readBackTo: pageBackTo };
   }
+  const heldBackTo = readBackOf(previous);
   return previous.truncated === true
-    ? { ...rest, rows, rowCount: rows.length, truncated: true, nextCursor: previous.nextCursor }
+    ? { ...rest, rows, rowCount: rows.length, truncated: true, nextCursor: previous.nextCursor,
+      readBackTo: heldBackTo !== null && pageBackTo !== null && pageBackTo < heldBackTo ? pageBackTo : heldBackTo }
     : { ...rest, rows, rowCount: rows.length };
 }
 
@@ -255,7 +284,7 @@ export async function loadMoreDecisions(
     return { snapshot: held, failure: { kind: 'error', message: `${DELEGATION_DECISIONS_TOPIC}: the next page repeats its cursor` } };
   }
   const rows = [...byRun.values()].sort(newestFirst);
-  const { truncated: _truncated, nextCursor: _nextCursor, ...rest } = held;
+  const { truncated: _truncated, nextCursor: _nextCursor, readBackTo: _readBackTo, ...rest } = held;
   return page.truncated === true
     ? {
       snapshot: {
@@ -263,6 +292,7 @@ export async function loadMoreDecisions(
         rows,
         rowCount: rows.length,
         truncated: true,
+        readBackTo: readBackOf(held),
         ...(typeof page.nextCursor === 'string' ? { nextCursor: page.nextCursor } : {}),
       },
     }
@@ -448,7 +478,8 @@ export async function loadLocalPageSnapshots(
    * OMN-21970 AC3: decisions.v1's first page is its newest 500 runs. When more exist it names the start of an ascending
    * walk; every page of that walk is read and merged by run, so each served run appears once. A page that fails, a
    * cursor that does not move, or a row with no key stops the walk, and the read stays marked incomplete (truncated)
-   * with the runs read so far, never presented as the whole store. options.decisionsWalk.maxPages bounds the
+   * with the runs read so far, never presented as the whole store, and says how far back its first page went
+   * (readBackTo): the walk reads on from the oldest end, so what it adds does not extend the newest part. options.decisionsWalk.maxPages bounds the
    * since-page requests; with maxPages 0 and a previous snapshot, the newest page is merged into it.
    */
   const walkDecisions = async (first: BoundProjectionSnapshot): Promise<BoundProjectionSnapshot> => {
@@ -477,7 +508,7 @@ export async function loadLocalPageSnapshots(
     }
     const rows = [...byRun.values()].sort(newestFirst);
     const { truncated: _truncated, nextCursor: _next, ...rest } = first;
-    return complete ? { ...rest, rows, rowCount: rows.length } : { ...rest, rows, rowCount: rows.length, truncated: true, nextCursor: cursor };
+    return complete ? { ...rest, rows, rowCount: rows.length } : { ...rest, rows, rowCount: rows.length, truncated: true, nextCursor: cursor, readBackTo: oldestWritten(first.rows) };
   };
   /**
    * OMN-25104: done-items.v1 and floor-integration-rows.v1 answer one page and, when more exist, the origin of an

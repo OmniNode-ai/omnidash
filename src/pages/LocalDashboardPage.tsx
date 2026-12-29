@@ -594,7 +594,7 @@ export function LocalDashboardPage({ pageName, syncUrl = false, navigationCache,
           return <div className="local-overview-statusline">
           <OverviewStatusStrip hosted={hosted} env={record(rawRowsFor(status, snapshots, 0)[0])} now={now} window={overviewWindow}
             metering={meteringRead && !meteringRead.failure ? meteringRead.rows : null}
-            complete={walk !== undefined && !walk.failure && walk.truncated !== true} decisions={walk?.rows ?? []}
+            complete={walk !== undefined && !walk.failure && walk.truncated !== true} readBackTo={walk?.readBackTo} decisions={walk?.rows ?? []}
             statusFailed={bindingFailedEmpty(status, snapshots)}
             decisionsRead={walk === undefined ? 'loading' : walk.failure ? 'failed' : 'served'}
             routing={usage ? record(rawRowsFor(usage, snapshots, 0)[0]) : null}

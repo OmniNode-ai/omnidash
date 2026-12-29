@@ -1,0 +1,57 @@
+# SPDX-FileCopyrightText: 2026 OmniNode.ai Inc.
+# SPDX-License-Identifier: MIT
+schema_version: "1.0.0"
+ticket_id: "OMN-28687"
+title: "A dashboard read that stopped early is never shown as covering days it did not reach"
+summary: >-
+  AC1, AC2 and AC3 of OMN-28687, each bound to its own cases of one vitest file that fail at the merge base. The change is
+  in the dashboard only: no stored data and no projection changes.
+is_seam_ticket: false
+interface_change: false
+interfaces_touched: []
+requirements:
+  - id: "req-omn28687-stopped-read"
+    statement: "A decisions read that stopped early is judged by how far back its unbroken newest part goes, never by an old run it holds."
+    acceptance:
+      - id: "AC1"
+        statement: >-
+          AC1: a read that stopped early gives no quality change on the strength of an old run rewritten today -- falsifier: npm test -- --run tests/pages/stopped-read-days.omn28687.test.tsx -t AC1
+      - id: "AC2"
+        statement: >-
+          AC2: on Usage's daily analysis, a day that a read which stopped early did not reach is marked as not covered -- falsifier: npm test -- --run tests/pages/stopped-read-days.omn28687.test.tsx -t AC2
+      - id: "AC3"
+        statement: >-
+          AC3: a read that broke off after its first page is never called complete for a day because of an old run it holds -- falsifier: npm test -- --run tests/pages/stopped-read-days.omn28687.test.tsx -t AC3
+evidence_requirements: []
+emergency_bypass:
+  enabled: false
+  justification: ""
+  follow_up_ticket_id: ""
+dod_evidence:
+  - id: "dod-omn28687-ac1"
+    description: >-
+      AC1: the test gives the quality change line four runs written today, one of them created weeks ago or with no readable written time, and reads the not measured line.
+    source: "manual"
+    binds_ac: ["AC1"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "bash -c 'npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/pages/stopped-read-days.omn28687.test.tsx -t AC1'"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn28687-ac2"
+    description: >-
+      AC2: the test reads the daily trend, the group sparklines and the drawn Usage page for a day that the read did not reach.
+    source: "manual"
+    binds_ac: ["AC2"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "bash -c 'npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/pages/stopped-read-days.omn28687.test.tsx -t AC2'"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn28687-ac3"
+    description: >-
+      AC3: the test serves a newest page, a page with an old run and a failed page to the real loader, and reads the Overview count for Today.
+    source: "manual"
+    binds_ac: ["AC3"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "bash -c 'npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/pages/stopped-read-days.omn28687.test.tsx -t AC3'"
+        cwd: "${OMNI_HOME}/omnidash"

@@ -56,8 +56,10 @@ export function ModelUsagePanel({ row }: { row: Row | null }) {
  * reason. The last run is the newest served decision's time, the run total delegation.model-routing.v1's served
  * total_delegations, and the median run time the served decisions' durations, as the Runs page reads them.
  */
-export function OverviewStatusStrip({ env, decisions, routing, now, window = 'all', metering = null, routingFailed = false, complete = false, decisionsRead = 'served', statusFailed = false, hosted = false }: {
+export function OverviewStatusStrip({ env, decisions, routing, now, window = 'all', metering = null, routingFailed = false, complete = false, decisionsRead = 'served', statusFailed = false, hosted = false, readBackTo }: {
   env: Row | null; decisions: readonly unknown[]; routing: Row | null; now: number; complete?: boolean;
+  /** OMN-28687: how far back a decisions read that stopped early goes (the snapshot's readBackTo). */
+  readBackTo?: string | null;
   /** OMN-26665 AC4: how the decisions read stands. An empty list means an empty store only when it was served; a read
    * still out is loading, and one that failed or timed out was not read. */
   decisionsRead?: 'served' | 'loading' | 'failed';
@@ -92,7 +94,7 @@ export function OverviewStatusStrip({ env, decisions, routing, now, window = 'al
   const [from, to] = window === 'all' ? ['', '9999-12-31'] : window === 'today' ? [today, today]
     : window.startsWith('day:') ? [window.slice(4), window.slice(4)] : (window.slice(6).split('..') as [string, string]);
   // OMN-26665 AC5: the same coverage test as the Insights figures (insight-aggregates), all time covered only when complete.
-  const covered = complete || (from !== '' && rowsReachBefore(oldestRunDay(runs), from));
+  const covered = complete || (from !== '' && rowsReachBefore(oldestRunDay(runs, readBackTo), from));
   const inWindow = covered ? runs.filter(run => run.day >= from && run.day <= to) : [];
   // OMN-27474 AC1: the Runs table and its export list these very rows, so when the read covers the window the count
   // is theirs; where the metering summary counts differently the strip says so rather than leaving the gap silent.
