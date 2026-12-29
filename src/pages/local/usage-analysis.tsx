@@ -93,11 +93,14 @@ function QualityChart({ groups }: { groups: Group[] }) {
     legend={<TierLegend label="Cost versus quality tier colours" models={plotted.map(group => group.name)} />} />;
 }
 
-function GroupsView({ decisionRows }: { decisionRows: readonly unknown[] }) {
+/** The runs a view analyses and how much of the store they are (OMN-28687): every run, or back to readBackTo. */
+interface AnalysedRead { decisionRows: readonly unknown[]; complete: boolean; readBackTo?: string | null }
+
+function GroupsView({ decisionRows, complete, readBackTo }: AnalysedRead) {
   const modelColor = useModelColor();
   const [by, setBy] = useState<GroupBy>('model');
   const [sort, setSort] = useState<{ key: SortKey; dir: 'asc' | 'desc' }>({ key: 'runs', dir: 'desc' });
-  const groups = useMemo(() => groupDecisions(decisionRows, by), [decisionRows, by]);
+  const groups = useMemo(() => groupDecisions(decisionRows, by, undefined, { complete, readBackTo }), [decisionRows, by, complete, readBackTo]);
   const sorted = [...groups].sort((a, b) => {
     const left = sortValue(a, sort.key), right = sortValue(b, sort.key);
     const order = typeof left === 'string' ? String(left).localeCompare(String(right)) : Number(left) - Number(right);
@@ -242,11 +245,11 @@ function trendLabel(day: TrendDay, metric: TrendMetric): string {
  * the 14 UTC days ending on the sample's last day. A day before the sample is not covered and a day with runs but no verdict
  * says so; neither is drawn as 0. Each day with runs opens Runs for that day (and that series).
  */
-function QualityTrend({ decisionRows }: { decisionRows: readonly unknown[] }) {
+function QualityTrend({ decisionRows, complete, readBackTo }: AnalysedRead) {
   const modelColor = useModelColor();
   const [metric, setMetric] = useState<TrendMetric>('pass');
   const [by, setBy] = useState<TrendSeriesBy>('all');
-  const series = useMemo(() => qualityTrend(decisionRows, by), [decisionRows, by]);
+  const series = useMemo(() => qualityTrend(decisionRows, by, undefined, { complete, readBackTo }), [decisionRows, by, complete, readBackTo]);
   const peak = Math.max(1, ...series.flatMap(line => line.days.flatMap(day => (day.p95 === null ? [] : [day.p95]))));
   const height = (day: TrendDay): number | null => (metric === 'pass'
     ? (day.state === 'value' ? day.passed / day.verdicts : null) : (day.state === 'not-covered' || day.p95 === null ? null : day.p95 / peak));
@@ -297,7 +300,7 @@ function QualityTrend({ decisionRows }: { decisionRows: readonly unknown[] }) {
   </figure>;
 }
 
-export function UsageAnalysis({ decisionRows, complete = false }: { decisionRows: readonly unknown[]; complete?: boolean }) {
+export function UsageAnalysis({ decisionRows, complete = false, readBackTo }: Omit<AnalysedRead, 'complete'> & { complete?: boolean }) {
   const models = useMemo(() => groupDecisions(decisionRows, 'model'), [decisionRows]);
   const coverage = coverageOf(decisionRows);
   const sample = totalsOf(decisionRows).runs;
@@ -313,11 +316,11 @@ export function UsageAnalysis({ decisionRows, complete = false }: { decisionRows
         says what the view shows, and the one count is the served sample's model groups. */}
     <DashboardTabs label="Usage analysis views" param="analysis" tabs={[
       { id: 'groups', label: 'Groups', tone: 'var(--ds-field-usage-analysis)', icon: <Layers size={18} />, hint: 'Spend, pass rate, duration',
-        panel: () => <GroupsView decisionRows={decisionRows} /> },
+        panel: () => <GroupsView decisionRows={decisionRows} complete={complete} readBackTo={readBackTo} /> },
       { id: 'matrix', label: 'Model by task', tone: 'var(--ds-field-routing-model)', icon: <LayoutGrid size={18} />,
         hint: `${models.length} ${models.length === 1 ? 'model' : 'models'} by task`, panel: () => <DecisionMatrix decisionRows={decisionRows} /> },
       { id: 'trend', label: 'Quality over time', tone: 'var(--ds-field-pass-rate-daily)', icon: <ChartLine size={18} />, hint: 'Pass rate per day',
-        panel: () => <QualityTrend decisionRows={decisionRows} /> },
+        panel: () => <QualityTrend decisionRows={decisionRows} complete={complete} readBackTo={readBackTo} /> },
       { id: 'quality', label: 'Cost versus quality', tone: 'var(--ds-field-quality-comparison)', icon: <Gauge size={18} />, hint: 'Spend against pass rate',
         panel: () => <QualityChart groups={models} /> },
     ]} />

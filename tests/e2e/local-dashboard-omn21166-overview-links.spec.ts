@@ -38,7 +38,8 @@ const decisions = Array.from({ length: 20 }, (_, index) => {
   const ago = index < 10 ? index % 7 : 7 + (index % 7);
   const at = new Date(Date.parse(`${day(ago)}T12:00:00Z`)).toISOString();
   const passed = index < 10 ? index < 8 : index < 16;
-  return { ...decision, correlation_id: `links-${index}`, created_at: at, written_at: at, quality_gate_passed: passed,
+  // A run marked 'fixture' is hidden as sample data (OMN-27629), so these say real.
+  return { ...decision, data_source: 'real', correlation_id: `links-${index}`, created_at: at, written_at: at, quality_gate_passed: passed,
     model_name: index % 2 === 0 ? 'qwen/qwen3.8-coder-480b-a35b-instruct' : 'model-b', cost_tier_name: index % 3 === 0 ? 'cheap_cloud' : index % 5 === 0 ? null : 'local' };
 });
 const routing = [{ total_delegations: 20,

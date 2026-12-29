@@ -77,6 +77,13 @@ interface ProjectionEnvelope {
   latest_event_at?: unknown;
   truncated?: unknown;
   next_cursor?: unknown;
+  window?: unknown;
+}
+
+/** The window the projection API says it applied (its `window.requested`), or undefined when it names none. */
+function appliedWindow(value: unknown): string | undefined {
+  const requested = typeof value === 'object' && value !== null ? (value as { requested?: unknown }).requested : undefined;
+  return typeof requested === 'string' ? requested : undefined;
 }
 
 function isProjectionEnvelope(v: unknown): v is ProjectionEnvelope {
@@ -104,6 +111,7 @@ export class HttpSnapshotSource implements ProtocolSnapshotSource {
       };
     }
     const body = read.envelope;
+    const window = appliedWindow(body.window);
     const freshness = body.data_freshness;
     const dataFreshness: ProjectionDataFreshness =
       freshness === 'fresh' || freshness === 'idle' || freshness === 'stale' || freshness === 'degraded'
@@ -117,6 +125,7 @@ export class HttpSnapshotSource implements ProtocolSnapshotSource {
       readAt,
       ...(body.truncated === true ? { truncated: true } : {}),
       ...(typeof body.next_cursor === 'string' ? { nextCursor: body.next_cursor } : {}),
+      ...(window === undefined ? {} : { window }),
     };
   }
 

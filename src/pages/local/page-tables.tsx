@@ -12,6 +12,7 @@ import { requestLocalPageRefresh } from '@/services/local-page-refresh';
 import { SpendByDayChart, UNRESOLVED_BASELINE } from '@/theme/design-system/charts';
 import { InsightsSection, MeteringActivityInsights, type ActivityWindow, servedFailureCategories } from '@/pages/local/insight-charts';
 import { UsageInsights } from '@/pages/local/usage-insights';
+import { decisionsRouteWindowFor } from '@/contracts/local-read-budget';
 import { DataTable, EmptyState } from '@/theme/design-system/components';
 import { plainFailureMessage } from '@/pages/local/plain-text';
 import { causeHref } from '@/pages/local/run-filter';
@@ -209,14 +210,14 @@ export function TableComponent({ component, snapshots, pageSize, syncUrl, column
     // OMN-21166 part 13: Overview keeps the activity summary; the window's spend line sits in "More activity" with the
     // run counts, and the detailed analysis lives on Runs (its "Explore run analysis" link stays).
     if (slice) return rows.length === 0 ? <NoRunsYet /> : <InsightsSection decisions={rows} now={Date.now()} view={slice.key as 'runs' | 'tokens' | 'failures'} servedFailures={servedFailures} onInspectFailure={cause => navigate(causeHref(cause))}
-      servedDays={slice.key === 'tokens' ? tokenDays : runDays} complete={decisionsComplete} />;
+      servedDays={slice.key === 'tokens' ? tokenDays : runDays} complete={decisionsComplete} readBackTo={decisionsWalk?.readBackTo} />;
     return rows.length === 0 ? <NoRunsYet /> : <>
-    <InsightsSection decisions={rows} now={Date.now()} view="summary" servedDays={servedDays} complete={decisionsComplete} servedFailures={servedFailures} more={meteringRows.length > 0
+    <InsightsSection decisions={rows} now={Date.now()} view="summary" servedDays={servedDays} complete={decisionsComplete} readBackTo={decisionsWalk?.readBackTo} servedFailures={servedFailures} more={meteringRows.length > 0
       ? <MeteringActivityInsights rows={meteringRows} now={Date.now()} window={activityWindow} unavailable={meteringUnavailable} display="kpis" />
       : null} />
   </>;
   }
-  if (component.component_id === 'runs-insights') return <>{rows.length === 0 ? <NoRunsYet /> : <InsightsSection decisions={rows} now={Date.now()} view="analysis" complete={decisionsComplete} olderLoaded={olderLoaded} onInspectFailure={cause => {
+  if (component.component_id === 'runs-insights') return <>{rows.length === 0 ? <NoRunsYet /> : <InsightsSection decisions={rows} now={Date.now()} view="analysis" complete={decisionsComplete} readBackTo={decisionsWalk?.readBackTo} olderLoaded={olderLoaded} onInspectFailure={cause => {
     navigate(causeHref(cause));
     document.querySelector('[data-component="recent-runs"]')?.scrollIntoView?.({ block: 'start' });
   }} />}</>;
@@ -239,9 +240,14 @@ export function TableComponent({ component, snapshots, pageSize, syncUrl, column
     // in its hover how many runs passed the deterministic gate.
     if (component.component_id === 'overview-quality' && slice?.key === 'card') {
       const decisions = snapshots.find(snapshot => snapshot.topic === DELEGATION_DECISIONS_TOPIC);
-      // OMN-24473: a newest-page read cannot prove the rows reach back over the previous window.
-      return <QualityCard row={row} change={qualityChangeLine(decisions?.rows ?? [], activityWindow, Date.now(),
-        !decisions?.failure && decisions?.truncated !== true)} />;
+      // OMN-24473, OMN-28687: a server that applied the window read its runs only, which never proves the window before;
+      // one that ignored it read the newest runs, or every run. The line says what was read, and nothing until the read of
+      // the chosen window has answered.
+      const answered = decisions !== undefined && decisions.askedWindow === decisionsRouteWindowFor('overview', activityWindow);
+      const whole = decisions?.truncated !== true;
+      const applied = decisions?.window !== undefined && decisions.window === decisions.askedWindow;
+      return <QualityCard row={row} change={answered
+        ? qualityChangeLine(decisions.rows, activityWindow, Date.now(), whole && decisions.window === undefined, decisions.readBackTo, whole && applied) : null} />;
     }
     return component.component_id === 'overview-quality'
       ? <QualityPanel row={row} />
@@ -251,7 +257,7 @@ export function TableComponent({ component, snapshots, pageSize, syncUrl, column
   // Usage analysis and the raw row table are separate declared components so the analysis does not duplicate rows.
   if (component.component_id === 'usage-insights') return <UsageInsights usageRows={rows}
     part={slice && ['spend', 'cost-per-run', 'tokens-by-model', 'cost-by-route', 'analysis'].includes(slice.key) ? slice.key as 'spend' | 'cost-per-run' | 'tokens-by-model' | 'cost-by-route' | 'analysis' : 'all'}
-    decisionRows={rawRowsFor(component, snapshots, 1)} routingRows={rawRowsFor(component, snapshots, 2)} complete={decisionsComplete} />;
+    decisionRows={rawRowsFor(component, snapshots, 1)} routingRows={rawRowsFor(component, snapshots, 2)} complete={decisionsComplete} readBackTo={decisionsWalk?.readBackTo} />;
   // US-1, US-2, US-4: served rows as served. The exposure is tenant-scoped, so the server filters, not the browser.
   if (component.component_id === 'usage-by-model-day') return <UsageByModelDayTable rows={rows} interactive />;
   // US-1 (OMN-21015 AC4): the same served rows as a stacked series, tokens in and out apart, split by model.
