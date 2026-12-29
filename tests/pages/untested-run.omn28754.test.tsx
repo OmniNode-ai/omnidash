@@ -13,10 +13,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('echarts-for-react/lib/core', () => ({ default: () => <div data-testid="served-chart" /> }));
 
-import { RecentRunsTable, RunsTable } from './LocalDashboardPage';
+import { RecentRunsTable, RunsTable } from '@/pages/LocalDashboardPage';
 import { causeOf, causeTextOf, displayCauseOf, failureDetailOf, statusOf } from '@/pages/local/page-shared';
 import { readRunsSearch, writeRunsSearch } from '@/navigation/runs-url-state';
-import { chooseDropdown, dropdownValue } from '../../tests/test-utils/dropdown';
+import { chooseDropdown, dropdownValue } from '../test-utils/dropdown';
 
 // Spelled here on its own, as the feed declares it, so a changed constant in the page turns these red.
 const REASON = 'UNTESTED: passes_existing_tests: the request named no tests, so the code answer was decided by its contract '
