@@ -5,11 +5,31 @@ ticket_id: "OMN-28754"
 title: "The runs page says Not tested, with the reason, for a coding run nobody tested"
 summary: >-
   AC1, AC2 and AC3 of OMN-28754, each bound to its own cases of one vitest file that fail at the merge base. The change is
-  in the dashboard only: it reads the served quality gate detail and changes no stored data. No second worker has checked
-  the criteria yet.
+  in the dashboard only: it reads the served quality gate detail and changes no stored data. A second reader, who wrote none
+  of the change, accepted AC1, AC2 and AC3; AC4 stays open.
 is_seam_ticket: false
 interface_change: false
 interfaces_touched: []
+context:
+  ac_binding_provenance:
+    dod-omn28754-ac1:
+      - label: "AC1"
+        criterion_hash: "d0dd04327ef5f140a42191e0fb88f41c2aea4862698cdf3807b3d0e3690eae11"
+        proposed_by: "author-of-the-change"
+        accepted_by: "independent-reader-31b4572b-7781-4558-a932-3d95406d3f80"
+        accepted_at: "2026-12-29T22:48:36Z"
+    dod-omn28754-ac2:
+      - label: "AC2"
+        criterion_hash: "27f9e54f53a463071fbcc10189a9a14547e633365fd383d787aef8ba4de2d5bf"
+        proposed_by: "author-of-the-change"
+        accepted_by: "independent-reader-31b4572b-7781-4558-a932-3d95406d3f80"
+        accepted_at: "2026-12-29T22:48:36Z"
+    dod-omn28754-ac3:
+      - label: "AC3"
+        criterion_hash: "5fe95e607bcf8479983df0083c024815da858e5ce96acd25cc9e3610f87cda9f"
+        proposed_by: "author-of-the-change"
+        accepted_by: "independent-reader-31b4572b-7781-4558-a932-3d95406d3f80"
+        accepted_at: "2026-12-29T22:48:36Z"
 delivers: ["AC1", "AC2", "AC3"]
 requirements:
   - id: "req-omn28754-not-tested"
