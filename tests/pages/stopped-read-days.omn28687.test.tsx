@@ -16,6 +16,8 @@
 //   R13 the page takes the window it asked for as the window it got: onex's local server and this repo's hosted bridge
 //       both ignore `window` and answer with the newest runs of the whole history, so only the answer can say
 //   R14 a refresh that fails turns the line of the last good rows, still shown, into a cut-off read
+//   R16 a refresh that fails shows the hidden sample runs again, and the line compares them with real runs
+//   R17 the rows held from the period before are taken for the new period when its read fails
 //   R11 an old run loaded from the oldest end, rewritten since, hides a gap between the held runs and a newer page
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -267,6 +269,27 @@ describe('OMN-28687: the limit on the drawn pages', () => {
       expect(harness.windows.length).toBeGreaterThan(reads);
       expect(changeLine(page)).toBe(line);
     });
+  it('R16: a refresh that fails does not bring back the sample runs the page hides', async () => {
+    const samples = ['2026-12-10', '2026-12-18'].map((day) => ({ ...older(`sample-${day}`, day), data_source: 'fixture', quality_gate_passed: false }));
+    harness.pages = { first: { rows: [...todays(3), ...samples], ignoresWindow: true } };
+    const page = await draw('overview', '/overview?window=7d');
+    expect(changeLine(page)).toBe('No earlier data');
+    harness.pages = { first: 'fails' };
+    await act(async () => { requestLocalPageRefresh(); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(1_000); });
+    expect(changeLine(page)).toBe('No earlier data');
+  });
+  it('R17: a read that fails after the period was changed leaves no line of the period before', async () => {
+    harness.pages = { first: { rows: todays(3) } };
+    const page = await draw('overview', '/overview?window=7d');
+    expect(changeLine(page)).toBe('Not measured: only the last 7 days were read');
+    harness.pages = { first: 'fails' };
+    await act(async () => { fireEvent.click(page.querySelector('.local-window-menu button')!); });
+    await act(async () => { fireEvent.click(screen.getByRole('radio', { name: 'Last 15 days (UTC)' })); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(6_000); });
+    expect(harness.windows).toContain('15d');
+    expect(changeLine(page)).toBeNull();
+  });
   it('R15: a first read that fails has nothing to compare, and claims nothing about earlier runs', async () => {
     harness.pages = { first: 'fails' };
     expect(changeLine(await draw('overview', '/overview?window=7d'))).toBeNull();

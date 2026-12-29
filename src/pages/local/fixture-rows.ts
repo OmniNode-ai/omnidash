@@ -25,7 +25,8 @@ export function readRunRecords(search: string): RunRecords {
  * The one place fixture runs leave the page. Every page reads the decisions list from these snapshots, so Overview, Runs,
  * Usage and the charts count the same real rows, and `hidden` is how many fixture runs the page can say it left out
  * (experiments are not fixtures and are never counted there). `records` picks real traffic or experiments (OMN-27817).
- * Only the named topics are filtered; a failed read and every other topic come back as they were.
+ * Only the named topics are filtered; every other topic comes back as it was. After a failed read the last good rows are
+ * still on the page, so they are filtered too (OMN-28687).
  */
 export function hideFixtureRuns(snapshots: readonly BoundProjectionSnapshot[], records: RunRecords = 'real'): { snapshots: BoundProjectionSnapshot[]; hidden: number } {
   let hidden = 0;
@@ -33,7 +34,7 @@ export function hideFixtureRuns(snapshots: readonly BoundProjectionSnapshot[], r
   const visible = snapshots.map((snapshot) => {
     // The one-run decision read (Workflow) is narrowed for experiments only, so no other source can be opted in there.
     const filtered = snapshot.topic === DELEGATION_DECISIONS_TOPIC || (records === 'experiments' && snapshot.topic === RUN_DECISION_SNAPSHOT);
-    if (!filtered || snapshot.failure || !snapshot.rows?.some((row) => !wanted(row))) return snapshot;
+    if (!filtered || !snapshot.rows?.some((row) => !wanted(row))) return snapshot;
     const rows = snapshot.rows.filter(wanted);
     if (snapshot.topic === DELEGATION_DECISIONS_TOPIC) {
       hidden += snapshot.rows.filter((row) => isFixtureRow(row) && !isExperimentRow(row)).length;
