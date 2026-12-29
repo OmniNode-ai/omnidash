@@ -545,12 +545,13 @@ function delta(value: number | null, format: (value: number) => string): string 
   return `${value > 0 ? '+' : ''}${format(value)} vs previous window`;
 }
 
-function RunWindowKpis({ runs, decisions, label, comparisonEnabled, now, days, uncovered = false }: {
+function RunWindowKpis({ runs, decisions, label, comparisonEnabled, now, days, uncovered = false, readBackTo }: {
   runs: InsightRun[]; decisions: readonly unknown[]; label: string; comparisonEnabled: boolean; now: number; days: number;
   /** OMN-26665 AC5: the rows read do not reach the window's first day, so neither figure is the window's. */
   uncovered?: boolean;
+  readBackTo?: string | null;
 }) {
-  const comparison = comparisonEnabled ? compareWindow(decisions, now, days) : null;
+  const comparison = comparisonEnabled ? compareWindow(decisions, now, days, readBackTo) : null;
   const selectedLabel = label;
   const durationMissing = runs.filter(run => run.durationMs === null).length;
   const summaryNow = summary(runs);
@@ -713,12 +714,14 @@ export function chartLimitLine(undatedCount: number): string | null {
   return parts.length > 0 ? parts.join(' · ') : null;
 }
 
-export function InsightsSection({ decisions, now, view = 'all', onInspectFailure, more, servedDays = null, complete = false, olderLoaded = false, servedFailures = null }: {
+export function InsightsSection({ decisions, now, view = 'all', onInspectFailure, more, servedDays = null, complete = false, readBackTo, olderLoaded = false, servedFailures = null }: {
   decisions: readonly unknown[]; now: number; view?: 'all' | 'summary' | 'analysis' | 'runs' | 'tokens' | 'failures'; onInspectFailure?: (cause: string) => void;
   /** OMN-21970 AC2: delegation.daily.v1's per-day totals; when served, the daily charts draw them instead of the rows. */
   servedDays?: readonly ServedDay[] | null;
   /** OMN-21970 AC3: true when the decisions read walked every page, so the rows are every served run. */
   complete?: boolean;
+  /** OMN-28687: how far back a read that stopped early goes, whatever older runs were loaded from the oldest end. */
+  readBackTo?: string | null;
   /** OMN-27474 AC53: runs from the oldest end are loaded too, so the rows are not the latest ones. */
   olderLoaded?: boolean;
   /** OMN-24616 AC1: the quality gate's served failure categories; when served, the failure list shows them. */
@@ -735,7 +738,7 @@ export function InsightsSection({ decisions, now, view = 'all', onInspectFailure
   const chartDaysList = plottedDays(all, now, window, servedDays);
   // OMN-26665 AC5: a figure drawn from the rows is the window's only when the rows reach its first day; served per-day
   // totals and served failure categories do not depend on the rows, so they are drawn whatever the rows reach.
-  const rowsUncovered = !windowCoverage(all, window, now, complete).covered;
+  const rowsUncovered = !windowCoverage(all, window, now, complete, readBackTo).covered;
   const rowChartsUncovered = rowsUncovered && servedDays === null;
   const rowFailuresUncovered = rowsUncovered && servedFailures === null;
   const notFullWindow = <EmptyState className="ins-empty">{NOT_MEASURED_FULL_WINDOW}</EmptyState>;
@@ -811,7 +814,7 @@ export function InsightsSection({ decisions, now, view = 'all', onInspectFailure
       <p className="local-dashboard-caption ins-sub" data-testid="insights-total">{population}{undated}{view === 'summary' ? null : <> · Row timestamps: {servedSpan}{earlier}{window.kind === 'days' || view !== 'all' ? '' : ' · Comparisons with the previous window appear for 1, 7, 15 and 30 days'}</>}</p>
       {emptyMessage !== null ? <EmptyState className="ins-empty" aria-label="Insights">{emptyMessage}</EmptyState> : (
         <div className="overview-chart-sections">
-          {view === 'all' && <RunWindowKpis runs={runs} decisions={decisions} now={now} days={window.kind === 'days' ? window.days : chartDaysList.length} label={windowCaption(window)} comparisonEnabled={window.kind === 'days'} uncovered={rowsUncovered} />}
+          {view === 'all' && <RunWindowKpis readBackTo={readBackTo} runs={runs} decisions={decisions} now={now} days={window.kind === 'days' ? window.days : chartDaysList.length} label={windowCaption(window)} comparisonEnabled={window.kind === 'days'} uncovered={rowsUncovered} />}
           {view !== 'analysis' && <ChartSection concept="activity" title="Activity over time">{rowChartsUncovered ? notFullWindow : <><RunsPerDay days={chartDays} /><TokensPerDay days={chartDays} /></>}</ChartSection>}
           {view === 'summary' && <ChartSection concept="quality-outcomes" title={servedFailures !== null ? 'Failed checks by category' : 'Why runs failed'}>{servedFailures !== null
             ? <ServedFailureCategories categories={servedFailures} limit={3} /> : rowFailuresUncovered ? notFullWindow : <FailureCauses runs={runs} limit={3} />}</ChartSection>}
@@ -849,7 +852,7 @@ export function InsightsSection({ decisions, now, view = 'all', onInspectFailure
       {view === 'summary' && emptyMessage === null && (
         <div className="local-more local-more--open" data-section="More activity">
           <p className="local-dashboard-caption ins-sub">{population}{undated} · Row timestamps: {servedSpan}{earlier}{window.kind === 'days' ? '' : ' · Comparisons with the previous window appear for 1, 7, 15 and 30 days'}</p>
-          <RunWindowKpis runs={runs} decisions={decisions} now={now} days={window.kind === 'days' ? window.days : chartDaysList.length} label={windowCaption(window)} comparisonEnabled={window.kind === 'days'} uncovered={rowsUncovered} />
+          <RunWindowKpis readBackTo={readBackTo} runs={runs} decisions={decisions} now={now} days={window.kind === 'days' ? window.days : chartDaysList.length} label={windowCaption(window)} comparisonEnabled={window.kind === 'days'} uncovered={rowsUncovered} />
           {more}
         </div>
       )}

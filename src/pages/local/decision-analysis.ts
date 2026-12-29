@@ -6,7 +6,8 @@
  * is not covered, never 0. Savings are not summed here: OMN-19980 AC2d keeps every savings figure on metering-summary.v1.
  */
 import { runDurationOf } from '@/contracts/run-duration';
-import { runPlacedStamp } from '@/pages/local/insights';
+import { oldestRunDay } from '@/pages/local/insight-aggregates';
+import { runPlacedStamp, toInsightRuns } from '@/pages/local/insights';
 import { requestedModelText } from '@/pages/local/plain-text';
 
 type Row = Record<string, unknown>;
@@ -91,15 +92,38 @@ export function coverageOf(rows: readonly unknown[]): { first: string; last: str
   return days.length === 0 ? null : { first: days[0]!, last: days[days.length - 1]! };
 }
 
+/** How much of the store the rows are: every run (complete), or the newest back to readBackTo (the snapshot's field). */
+export interface ReadReach { complete?: boolean; readBackTo?: string | null }
+const WHOLE_READ: ReadReach = { complete: true };
+
+/**
+ * OMN-28687: the first UTC day the rows can speak for, or null when none. A complete read covers every day from its first
+ * run; one that stopped early covers only the days since the day it went back to, by written time, because an old run
+ * rewritten today says nothing about the days between.
+ */
+function firstCoveredDay(records: readonly Row[], first: string, read: ReadReach): { first: string | null; cut: string | null } {
+  if (read.complete === true) return { first, cut: null };
+  const reach = oldestRunDay(toInsightRuns(records), read.readBackTo);
+  return { first: reach === null || reach > first ? reach : first, cut: reach };
+}
+
+/**
+ * Whether a day's runs may be unread: before the first covered day, or none found on the day the read stopped in (cut),
+ * whose earlier hours it did not read. Runs it did find that day are shown.
+ */
+const unread = (day: string, runs: number, covered: { first: string | null; cut: string | null }): boolean =>
+  covered.first === null || day < covered.first || (day === covered.cut && runs === 0);
+
 export interface Group extends Totals {
   name: string;
-  /** Runs per UTC day for the 14 days ending on the sample's last day; null for a day before the sample's coverage. */
+  /** Runs per UTC day for the 14 days ending on the sample's last day; null for a day the read does not cover. */
   daily: Array<{ day: string; runs: number | null }>;
 }
 
-export function groupDecisions(rows: readonly unknown[], by: GroupBy, days = SPARK_DAYS): Group[] {
+export function groupDecisions(rows: readonly unknown[], by: GroupBy, days = SPARK_DAYS, read: ReadReach = WHOLE_READ): Group[] {
   const records = asRecords(rows);
   const coverage = coverageOf(records);
+  const covered = coverage && firstCoveredDay(records, coverage.first, read);
   const field = GROUP_FIELDS[by];
   const groups = new Map<string, Row[]>();
   for (const row of records) {
@@ -113,7 +137,10 @@ export function groupDecisions(rows: readonly unknown[], by: GroupBy, days = SPA
   }
   return [...groups.entries()].map(([name, members]) => ({
     name, ...totalsOf(members),
-    daily: window.map(day => ({ day, runs: coverage && day < coverage.first ? null : members.filter(row => dayOf(row) === day).length })),
+    daily: window.map(day => {
+      const runs = members.filter(row => dayOf(row) === day).length;
+      return { day, runs: covered === null || unread(day, runs, covered) ? null : runs };
+    }),
   })).sort((a, b) => (a.name === NOT_RECORDED ? 1 : b.name === NOT_RECORDED ? -1 : b.runs - a.runs || a.name.localeCompare(b.name)));
 }
 
@@ -158,7 +185,7 @@ export function matrixOf(rows: readonly unknown[], rowBy: GroupBy, columnBy: Gro
 export type TrendSeriesBy = 'all' | 'model' | 'task';
 export interface TrendDay {
   day: string;
-  /** not-covered: before the sample's first day (never 0); no-runs: covered, no run; no-verdicts: runs, none judged. */
+  /** not-covered: a day the read did not reach (never 0); no-runs: covered, no run; no-verdicts: runs, none judged. */
   state: 'not-covered' | 'no-runs' | 'no-verdicts' | 'value';
   runs: number; passed: number; verdicts: number; p95: number | null;
 }
@@ -173,17 +200,18 @@ export interface TrendSeries {
  * AC204: per UTC day of the 14 ending on the sample's last day, the pass rate and p95 of one series of runs: every run, or
  * one row per model or task (the five with most runs by name, the rest as Other).
  */
-export function qualityTrend(rows: readonly unknown[], by: TrendSeriesBy, days = SPARK_DAYS): TrendSeries[] {
+export function qualityTrend(rows: readonly unknown[], by: TrendSeriesBy, days = SPARK_DAYS, read: ReadReach = WHOLE_READ): TrendSeries[] {
   const records = asRecords(rows);
   const coverage = coverageOf(records);
   if (!coverage) return [];
+  const covered = firstCoveredDay(records, coverage.first, read);
   const end = Date.parse(`${coverage.last}T00:00:00Z`);
   const window = Array.from({ length: days }, (_, index) => new Date(end - (days - 1 - index) * 86_400_000).toISOString().slice(0, 10));
   const series = (name: string, members: Row[], filter?: TrendSeries['filter']): TrendSeries => ({
     name, ...(filter ? { filter } : {}),
     days: window.map(day => {
-      if (day < coverage.first) return { day, state: 'not-covered', runs: 0, passed: 0, verdicts: 0, p95: null };
       const totals = totalsOf(members.filter(row => dayOf(row) === day));
+      if (unread(day, totals.runs, covered)) return { day, state: 'not-covered', runs: 0, passed: 0, verdicts: 0, p95: null };
       return { day, state: totals.runs === 0 ? 'no-runs' : totals.verdicts === 0 ? 'no-verdicts' : 'value',
         runs: totals.runs, passed: totals.passed, verdicts: totals.verdicts, p95: totals.p95 };
     }),

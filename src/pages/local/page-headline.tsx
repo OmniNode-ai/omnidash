@@ -27,6 +27,7 @@ import { fixed as fmtFixed, localeDate as fmtLocaleDate, localeString as fmtLoca
 import { type Row, asRecord, asRecords, countOf, isMissing, recordedCount, servedBoolean, timeOf, utcDay } from '@/pages/local/page-shared';
 import { NoRunsYet } from '@/pages/local/page-runs';
 import { tileReason } from '@/pages/local/tile-reason';
+import { oldestRunDay, rowsReachBefore } from '@/pages/local/insight-aggregates';
 import { runsCountLine } from '@/pages/local/runs-count';
 // OMN-23330 AC25: this file's fixed inline styles are classes in page-headline.static.css.
 import './page-headline.static.css';
@@ -221,21 +222,22 @@ const OVERVIEW_HEADLINE_CARDS: ReadonlySet<string> = new Set(['overview-spend', 
  * verdict in the last N UTC days against the N days before, in percentage points. Rows that do not reach back over the
  * whole previous window, or a previous window with no verdict, read "No earlier data" (written by claude-920f62a6 after
  * onex delegate run a450aca8 failed). A read that stopped at the newest page (`complete` false, OMN-24473) cannot
- * prove the rows reach back: older runs were never read, so the same gap reads not measured with the count actually read.
+ * prove the rows reach back: older runs were never read, so the same gap reads not measured with the count actually read,
+ * or, when the read was of all the window's runs and no others (`wholeWindow`), with its days. No runs read, no line.
  */
-export function qualityChangeLine(decisions: readonly unknown[], window: ActivityWindow, now: number = Date.now(), complete: boolean = true): string | null {
-  if (window.kind !== 'days' || !ROLLING_WINDOW_DAYS.includes(window.days)) return null;
+export function qualityChangeLine(decisions: readonly unknown[], window: ActivityWindow, now: number = Date.now(), complete: boolean = true, readBackTo?: string | null, wholeWindow = false): string | null {
+  if (window.kind !== 'days' || !ROLLING_WINDOW_DAYS.includes(window.days) || decisions.length === 0) return null;
   const DAY = 86_400_000;
   const today = Date.parse(`${utcDay(now)}T00:00:00Z`);
   const currentStart = utcDay(today - (window.days - 1) * DAY);
   const previousStart = utcDay(today - (2 * window.days - 1) * DAY);
   const dated = asRecords(decisions).map(row => ({ row, day: utcDay(runPlacedAt(row)) }))
     .filter(entry => /^\d{4}-\d{2}-\d{2}$/.test(entry.day));
-  // OMN-24473: one row older than previousStart proves the read covers both windows, so the rate stays valid; without
-  // one, a newest-page read has not looked far enough back to say "no earlier data".
-  if (!dated.some(entry => entry.day <= previousStart)) {
+  // OMN-24473, OMN-28687: a read that stopped early covers both windows only when it goes back past previousStart by
+  // written time (the one coverage test); an old run rewritten today proves nothing about the runs it never read.
+  if (!(complete ? dated.some(entry => entry.day <= previousStart) : rowsReachBefore(oldestRunDay(toInsightRuns(decisions), readBackTo), previousStart))) {
     return complete ? 'No earlier data'
-      : `Not measured: only the newest ${formatDashboardCount(decisions.length)} runs were read`;
+      : `Not measured: only the ${wholeWindow ? `last ${window.days} days` : `newest ${formatDashboardCount(decisions.length)} runs`} were read`;
   }
   const rate = (from: string, to: string) => {
     // Found 2026-11-02: the local store serves the verdict as 1 or 0, the Postgres path as true or false; both count,
