@@ -109,7 +109,8 @@ export function servedBoolean(value: unknown): boolean | null {
 
 /** A run with no verdict is untested only when it finished ok, is a coding run and serves the declared reason. */
 function isUntested(decision: Row | undefined): boolean {
-  return servedBoolean(decision?.terminal_ok) === true && decision?.task_type === 'code_generation'
+  // The gate is served as an explicit null: a missing or malformed one is not known to be undetermined.
+  return decision?.quality_gate_passed === null && servedBoolean(decision.terminal_ok) === true && decision.task_type === 'code_generation'
     && decision.quality_gate_detail === NO_NAMED_TESTS_UNTESTED_REASON;
 }
 

@@ -69,6 +69,8 @@ describe('untested run status', () => {
     ['only the start of the reason', { quality_gate_detail: REASON.slice(0, -1) }],
     ['outside text marked as reported', { quality_gate_detail: `reported: ${REASON}` }],
     ['the end of the run is not served', { terminal_ok: null }],
+    ['a gate that is not served', { quality_gate_passed: undefined }],
+    ['a malformed gate', { quality_gate_passed: 'null' }],
     ['a document run', { task_type: 'document' }],
     ['a missing task type', { task_type: undefined }],
     ['an unknown task type', { task_type: 'unknown' }],
