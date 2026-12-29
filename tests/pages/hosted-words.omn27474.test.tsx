@@ -1,19 +1,28 @@
 // @vitest-environment jsdom
-// OMN-27474 AC59: on the hosted dashboard no page says "Local" or "this machine".
+// OMN-27474 AC61 (it replaced AC59 on 2026-12-29): on the hosted dashboard no page says "Local" or "this machine".
 //
 // A review on 2026-12-29 found that no test read these words on hosted Overview, Workflow and Usage, nor in the
 // Settings sections Model providers and Pricing and routing. Each is opened whole here: with served data and, except for
 // Model providers, whose ten rows the cloud always serves, with none. Charts are mocked, so words inside one are not read.
 //
+// Runs and Delegation Evidence are read in loaded-runs-wording.omn27474.test.tsx too, but only their text and some tips.
+// Words planted in a label of Runs, and in a chart tab that is closed at the start, went by there. Here both pages are read
+// with their labels and tips, with every tab opened, each chart as drawn and as its table, and with the box that asks before
+// a download and the details of a run open.
+//
 // Failure modes, each with a case below:
 //   W1  a hosted page says one of the words, in its text, in a label or in a tip;
 //   W2  the test reads a page that has not loaded, or the local page, so it proves nothing;
-//   W3  the local page loses its own words (Overview, Workflow) or stops matching the hosted one (Usage, Pricing);
-//   W4  hosted Model providers uses the word for anything but the provider whose own name is "local". AC59 as approved
-//       on 2026-12-28 does not name that exception, so W4 does not show AC59 met there: revision 14 asks for a decision.
+//   W3  the local page loses its own words (Overview, Workflow, Runs) or stops matching the hosted one (Usage, Pricing);
+//   W4  hosted Model providers uses the word for anything but the provider whose own name is "local", which AC61 allows;
+//   W5  a label of a page says one of the words, or a part does that is closed at the start: a chart tab, the details of a
+//       run or the box before a download.
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
+import { Router } from 'wouter';
+import { memoryLocation } from 'wouter/memory-location';
 
 vi.mock('echarts-for-react/lib/core', () => ({ default: () => <div data-testid="served-chart" /> }));
 vi.mock('@/config/generated/data-source-defaults', async (importOriginal) => ({
@@ -25,6 +34,7 @@ vi.mock('@/config/generated/data-source-defaults', async (importOriginal) => ({
 import { resetExposureMetadataCache } from '@/data-source/projection-tenant';
 import { CLOUD_PROVIDER_ORDER, LOCAL_ONLY_NOTE, LOCAL_ONLY_PROVIDERS } from '@/handlers/cloud-models';
 import { HostedReaderContext, useHostedDashboard } from '@/hooks/useHostedDashboard';
+import { DelegationEvidencePage } from '@/pages/DelegationEvidencePage';
 import { LocalDashboardPage } from '@/pages/LocalDashboardPage';
 import { SettingsPage } from '@/pages/SettingsPage';
 import { ThemeProvider } from '@/theme';
@@ -48,6 +58,8 @@ const metering = (kind: 'all' | 'day', start: string) => ({
   baseline_state: 'resolved', pricing_manifest_version: '1', runs_total: 2, runs_measured: 2, runs_unknown_tokens: 0,
   runs_unknown_spend: 0, tokens_in: 200, tokens_out: 100, spend_usd: '0.5', counterfactual_usd: '2.5', savings_usd: '2.0',
 });
+/** What the cloud holds of the first run's steps: its prompt, and no answer. */
+const STEPS = [{ correlation_id: RUN, tenant_id: TENANT, prompt_text: 'Say hello', response_text: null, created_at: AT }];
 const SERVED: Record<string, unknown[]> = {
   'delegation.decisions.v1': [run(1, RUN), run(2, '275e6ba3-0000-4000-8000-0000ae7baedf')],
   'metering-summary.v1': [metering('all', ''), metering('day', '2026-12-27'), metering('day', '2026-12-28')],
@@ -63,8 +75,12 @@ const SERVED: Record<string, unknown[]> = {
     tenant_id: TENANT, correlation_id: RUN, step_sequence: index + 1, step_kind: kind, started_at: AT, duration_ms: 3,
     outcome: 'succeeded', failure_cause: null, backend_id: 'cloud-backend', model_id: 'model-a', attempt_number: 1,
     reason: 'summarization', candidates: null })),
+  'delegation.correlation-trace.v1': STEPS,
   'tenant-credentials.v1': [{ api_key_ref: 'ref-1', tenant_id: TENANT, name: 'key-one', provider: 'openrouter', created_at: AT, revoked_at: null }],
 };
+/** For Runs and Delegation Evidence: one run passed, and one failed with nothing measured, which fills the failure charts. */
+const ONE_FAILED = [run(1, RUN), { ...run(2, '275e6ba3-0000-4000-8000-0000ae7baedf'), quality_gate_passed: false, terminal_ok: false,
+  quality_gate_detail: 'provider_timeout', failure_cause: 'timeout', execution_ms: null, tokens_input: null, tokens_output: null, cost_usd: null }];
 /** GET /models as the cloud answers it: always the ten providers, two of them used from onex only. */
 const PROVIDERS = CLOUD_PROVIDER_ORDER.map(provider => ({
   provider, set_up: provider === 'openrouter', models: provider === 'openrouter' ? ['model-a'] : [], last_test: null,
@@ -72,10 +88,12 @@ const PROVIDERS = CLOUD_PROVIDER_ORDER.map(provider => ({
 }));
 
 let served = true;
+let decisions: unknown[] | null = null;
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
 beforeEach(() => {
   served = true;
+  decisions = null;
   vi.stubEnv('VITE_DATA_SOURCE', 'http');
   resetExposureMetadataCache();
   vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
@@ -83,7 +101,8 @@ beforeEach(() => {
     if (pathname === '/projections') return json({ topics: Object.keys(SERVED).map(topic => ({
       topic: TOPIC + topic, status: 'ok', bus_backed: true, backing: 'bus', tenant_column: 'tenant_id', tenant_scoped: true })) });
     if (pathname.endsWith('/models')) return json({ providers: PROVIDERS });
-    const rows = SERVED[decodeURIComponent(pathname.replace(/^\/projection\//, '')).replace(TOPIC, '')];
+    const topic = decodeURIComponent(pathname.replace(/^\/projection\//, '')).replace(TOPIC, '');
+    const rows = topic === 'delegation.decisions.v1' && decisions !== null ? decisions : SERVED[topic];
     if (rows === undefined) return json({ error: 'unknown_topic' }, 404);
     return json(served ? { rows, row_count: rows.length } : { rows: [], row_count: 0 });
   }));
@@ -125,6 +144,41 @@ async function open(page: 'overview' | 'workflow' | 'usage', hosted: boolean, lo
   await settledOn(hosted);
   await waitFor(() => expect(text(document.body)).toContain(loaded), SETTLE);
 }
+async function openRuns(hosted: boolean) {
+  decisions = ONE_FAILED;
+  window.history.replaceState(null, '', '/runs');
+  const Place = as(hosted);
+  render(<Place><LocalDashboardPage pageName="runs" syncUrl /></Place>);
+  await settledOn(hosted);
+  await waitFor(() => expect(text(document.body)).toMatch(/Runs 1–2 of 2/), SETTLE);
+}
+/** The details of the run in this row of the Runs table, opened. */
+async function detailsOf(row: number) {
+  fireEvent.click(document.querySelectorAll('.local-runs-wrap tbody tr')[row]!.querySelector('td[data-label="Task type"]')!);
+  return screen.findByRole('dialog', { name: 'Selected run' });
+}
+/** Opens every tab on the page and reads the page after each, with its charts as drawn and as tables. Returns the tabs' names. */
+async function readEveryTab(found: string[]): Promise<string[]> {
+  const names = screen.getAllByRole('tab').map(text);
+  for (const index of names.keys()) {
+    fireEvent.click(screen.getAllByRole('tab')[index]!);
+    await waitFor(() => expect(screen.getAllByRole('tab')[index]).toHaveAttribute('aria-selected', 'true'));
+    found.push(...said(document.body));
+    for (const button of screen.queryAllByRole('button', { name: /^Show as table/ })) fireEvent.click(button);
+    found.push(...said(document.body));
+  }
+  return names;
+}
+/** Opens the box that asks before each of the two downloads, reads it and leaves it without a download. */
+async function readExports(found: string[]) {
+  for (const kind of ['CSV', 'JSON']) {
+    fireEvent.click(screen.getByRole('button', { name: `Export ${kind}` }));
+    const box = await screen.findByRole('dialog', { name: new RegExp(`^Download 2 .* as ${kind}\\?$`) });
+    found.push(...said(box));
+    fireEvent.click(within(box).getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  }
+}
 async function openSettings(hash: 'providers' | 'pricing', id: string, loaded: string, hosted = true) {
   window.history.replaceState(null, '', `/settings#${hash}`);
   const Place = as(hosted);
@@ -135,7 +189,7 @@ async function openSettings(hash: 'providers' | 'pricing', id: string, loaded: s
   return section;
 }
 
-describe('AC59: hosted Overview, Workflow and Usage use no words of one machine', () => {
+describe('AC61: hosted Overview, Workflow and Usage use no words of one machine', () => {
   it('W1, W2: hosted Overview', async () => {
     await open('overview', true, '$0.50');
     await waitFor(() => expect(text(document.body)).not.toContain('Runtime status'), SETTLE);
@@ -179,7 +233,7 @@ describe('AC59: hosted Overview, Workflow and Usage use no words of one machine'
     });
 });
 
-describe('AC59: the two Settings sections no test had read', () => {
+describe('AC61: the two Settings sections no test had read', () => {
   it.each([[true, 'baseline-model'], [false, 'No pricing recorded yet']])('W1, W2: hosted Pricing and routing (served: %s)', async (rows, loaded) => {
     served = rows;
     expect(said(await openSettings('pricing', 'settings-pricing', loaded))).toEqual([]);
@@ -199,5 +253,62 @@ describe('AC59: the two Settings sections no test had read', () => {
     expect(said(named).sort()).toEqual(['local', 'local', 'local', 'local key list', 'local model list']);
     named.remove();
     expect(said(section)).toEqual([]);
+  });
+});
+
+describe('AC61: Runs and Delegation Evidence, with their labels, their tips and every tab', () => {
+  it('W1, W2, W5: hosted Runs, every column and the details of both runs', async () => {
+    await openRuns(true);
+    // Only the hosted Runs says this.
+    expect(text(document.body)).toContain('Host is not recorded for cloud runs yet.');
+    const found = said(document.body);
+    const tabs = (await readEveryTab(found)).join(' ');
+    // The tabs of all three groups of charts were there to open.
+    for (const name of ['Cost per run', 'This week', 'Why runs failed', 'Routing groups']) expect(tabs).toContain(name);
+    for (const name of ['Show all run fields', 'Routing columns']) fireEvent.click(screen.getByRole('checkbox', { name }));
+    expect(screen.getByRole('columnheader', { name: /Requested model/ })).toBeInTheDocument();
+    found.push(...said(document.body));
+    await readExports(found);
+    for (const row of [0, 1]) {
+      const details = await detailsOf(row);
+      found.push(...said(details));
+      fireEvent.keyDown(details, { key: 'Escape' });
+    }
+    expect(found).toEqual([]);
+  });
+
+  it('W3: the local Runs keeps its own words', async () => {
+    await openRuns(false);
+    for (const name of ['Show all run fields', 'Routing columns']) fireEvent.click(screen.getByRole('checkbox', { name }));
+    // It keeps the column Host with no host served, so it has no sentence on what cloud runs do not record.
+    expect(screen.getByRole('columnheader', { name: /Host/ })).toBeInTheDocument();
+    expect(text(document.body)).not.toContain('not recorded for cloud runs yet');
+    fireEvent.click(screen.getByRole('tab', { name: /^Routing groups/ }));
+    const routes = await screen.findByRole('columnheader', { name: /Routed model/ });
+    expect(text(routes.closest('table')!)).toContain('Not recorded');
+    const details = text(await detailsOf(1));
+    expect(details).toContain('DurationNot measuredModel call time');
+    expect(details).toContain('Requested modelNot recorded');
+    expect(text(document.body)).not.toContain('None chosen');
+  });
+
+  it('W1, W2, W5: hosted Delegation Evidence', async () => {
+    decisions = ONE_FAILED;
+    const Place = as(true);
+    const { hook, searchHook } = memoryLocation({ path: '/delegation-evidence' });
+    render(<Place><QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <Router hook={hook} searchHook={searchHook}><DelegationEvidencePage /></Router></QueryClientProvider></Place>);
+    await settledOn(true);
+    // The money comes from the summary, the failed run from the runs.
+    await waitFor(() => expect(text(document.body)).toContain('$0.50'), SETTLE);
+    await waitFor(() => expect(text(document.body)).toContain('1 failed run'), SETTLE);
+    const found = said(document.body);
+    expect((await readEveryTab(found)).join(' ')).toContain('By model');
+    await readExports(found);
+    fireEvent.click(screen.getByRole('button', { name: `Open run ${RUN}` }));
+    const details = await screen.findByRole('dialog', { name: 'Selected run' });
+    await waitFor(() => expect(text(details)).toContain('Answer not recorded'), SETTLE);
+    found.push(...said(details));
+    expect(found).toEqual([]);
   });
 });

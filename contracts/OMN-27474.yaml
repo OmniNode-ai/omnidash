@@ -540,6 +540,7 @@ dod_evidence:
       AC59: on Overview, Runs, Workflow, Usage, Settings and Delegation Evidence the hosted dashboard does not say "Local"
       or "this machine", except where it names the route tier or the backend a run used; the local dashboard keeps its own
       -- falsifier: a hosted page says either outside a tier or backend name, or shows alerts or local access.
+      Superseded by AC61.
     source: "manual"
     binds_ac: ["AC59"]
     checks:
@@ -548,15 +549,32 @@ dod_evidence:
         cwd: "${OMNI_HOME}/omnidash"
   - id: "dod-omn27474-ac61-hosted-pages"
     description: >-
-      AC61, for the pages no test had read: once they have loaded their data, the hosted Overview, Workflow and Usage pages
-      and the Settings sections Model providers and Pricing and routing, each opened whole, do not say "Local" or "this
+      AC61, for the pages no test had read before this file: once they have loaded their data, the hosted Overview, Workflow
+      and Usage pages and the Settings sections Model providers and Pricing and routing, each opened whole, do not say "Local" or "this
       machine", except the model provider whose own name is "local", in the list of model providers. The local Overview and
       Workflow keep their own words, and the local Usage and Pricing and routing say what the hosted ones say -- falsifier:
-      a hosted one says either outside that name, in its text, a label or a tip, or a local one loses its words. The other
-      pages of AC61 are read by other tests. AC61 replaced AC59 on 2026-12-29; the notes in the test file still say AC59.
+      a hosted one says either outside that name, in its text, a label or a tip, or a local one loses its words. The rest of
+      AC61 is in the row dod-omn27474-ac61-hosted-words.
     source: "manual"
     binds_ac: ["AC61"]
     checks:
       - check_type: "test_passes"
         check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/pages/hosted-words.omn27474.test.tsx"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn27474-ac61-hosted-words"
+    description: >-
+      AC61: on Overview, Runs, Workflow, Usage, Settings and Delegation Evidence the hosted dashboard, once a page has loaded
+      its data from the server, does not say "Local" or "this machine", except where it names the route tier or the backend a
+      run used, or the model provider whose own name is "local", in the list of model providers in Settings. It hides alerts
+      and local identity and access; its System status and Access are those of the cloud, and it shows usage by model and the
+      steps of a run. The local dashboard keeps its own -- falsifier: a hosted page says either word anywhere else, in its
+      text, a label or a tip, on Runs and Delegation Evidence with every tab, the details of a run and the box before a
+      download open; it shows alerts or local access, or leaves out usage by model or the steps of a run; or a local page
+      loses its own words. Not read: words the chart library draws; the labels and tips of Access, System status and the side
+      menu, apart from the menu's name; and hosted Runs and Delegation Evidence with nothing served.
+    source: "manual"
+    binds_ac: ["AC61"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/pages/hosted-words.omn27474.test.tsx tests/pages/loaded-runs-wording.omn27474.test.tsx src/pages/OMN-27474.hosted.test.tsx src/components/frame/Sidebar.omn27474-hosted.test.tsx tests/pages/hosted-settings.omn27474-r7.test.tsx tests/pages/hosted-steps-usage.omn27474.test.tsx"
         cwd: "${OMNI_HOME}/omnidash"
