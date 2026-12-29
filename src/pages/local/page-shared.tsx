@@ -88,7 +88,14 @@ export function indexBy(rows: readonly unknown[], key: string): Map<string, Row>
   return index;
 }
 
-type RunStatus = 'passed' | 'failed' | 'Not graded' | 'Not recorded';
+type RunStatus = 'passed' | 'failed' | 'Not tested' | 'Not graded' | 'Not recorded';
+
+/**
+ * OMN-28754: the whole quality_gate_detail the feed serves for a finished coding run whose request named no tests
+ * (omnimarket NO_NAMED_TESTS_UNTESTED_REASON). Compared whole, never by its start.
+ */
+export const NO_NAMED_TESTS_UNTESTED_REASON = 'UNTESTED: passes_existing_tests: the request named no tests, so the code '
+  + 'answer was decided by its contract checks alone and was not run; name tests to have it graded on them';
 
 /**
  * A served boolean, read as Postgres sends it (true/false) or as the local SQLite store does (1/0), which has no
@@ -100,6 +107,12 @@ export function servedBoolean(value: unknown): boolean | null {
   return null;
 }
 
+/** A run with no verdict is untested only when it finished ok, is a coding run and serves the declared reason. */
+function isUntested(decision: Row | undefined): boolean {
+  return servedBoolean(decision?.terminal_ok) === true && decision?.task_type === 'code_generation'
+    && decision.quality_gate_detail === NO_NAMED_TESTS_UNTESTED_REASON;
+}
+
 /**
  * A run's status is its served quality-gate verdict; a run with no served decision has none recorded. OMN-19919 AC5:
  * a run whose terminal was served not ok failed even when no verdict was served (it ended before the gate ran).
@@ -109,7 +122,7 @@ export function statusOf(decision: Row | undefined): RunStatus {
   if (decision !== undefined && neverReachedModel(decision)) return 'Not graded';
   if (servedBoolean(decision?.terminal_ok) === false) return 'failed';
   const passed = servedBoolean(decision?.quality_gate_passed);
-  if (passed === null) return 'Not recorded';
+  if (passed === null) return isUntested(decision) ? 'Not tested' : 'Not recorded';
   return passed ? 'passed' : 'failed';
 }
 
@@ -119,12 +132,14 @@ export function statusOf(decision: Row | undefined): RunStatus {
  */
 export function causeOf(decision: Row | undefined): string {
   const status = statusOf(decision);
-  if (status === 'passed') return 'none';
+  if (status === 'passed' || status === 'Not tested') return 'none';
   if (status === 'Not recorded' || decision === undefined) return 'Not recorded';
   return causeLabelOf(decision);
 }
 
 export function displayCauseOf(decision: Row | undefined): string {
+  // OMN-28754: an untested run has no cause, a served structured one included.
+  if (statusOf(decision) === 'Not tested') return 'none';
   const raw = decision?.terminal_failure_cause;
   const cause = causeOf(decision);
   if (raw !== null && raw !== undefined && typeof raw !== 'string') return failureCauseLabel(raw);
@@ -145,6 +160,7 @@ export function failureDetailOf(decision: Row | undefined): string | null {
  * card preserves readable detail while opaque diagnostic codes use a plain unavailable state.
  */
 export function causeTextOf(decision: Row | undefined): string {
+  if (statusOf(decision) === 'Not tested') return 'none';
   if (decision?.terminal_failure_cause !== null && decision?.terminal_failure_cause !== undefined
     && typeof decision.terminal_failure_cause !== 'string') return failureCauseLabel(decision.terminal_failure_cause);
   return decision === undefined || typedFailureCauseOf(decision) === null

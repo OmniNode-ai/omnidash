@@ -8,7 +8,7 @@ import { failureCauseOf } from './insights';
  * rows only; nothing is fetched or computed beyond which rows to list.
  */
 export interface RunFilter {
-  result: 'all' | 'passed' | 'failed';
+  result: 'all' | 'passed' | 'failed' | 'Not tested';
   /** A failure cause as failureCauseOf gives it (the served typed cause, else the detail's label), or none. */
   cause: string | null;
 }

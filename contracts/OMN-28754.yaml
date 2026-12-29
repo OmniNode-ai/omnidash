@@ -1,0 +1,59 @@
+# SPDX-FileCopyrightText: 2026 OmniNode.ai Inc.
+# SPDX-License-Identifier: MIT
+schema_version: "1.0.0"
+ticket_id: "OMN-28754"
+title: "The runs page says Not tested, with the reason, for a coding run nobody tested"
+summary: >-
+  AC1, AC2 and AC3 of OMN-28754, each bound to its own cases of one vitest file that fail at the merge base. The change is
+  in the dashboard only: it reads the served quality gate detail and changes no stored data. No second worker has checked
+  the criteria yet.
+is_seam_ticket: false
+interface_change: false
+interfaces_touched: []
+delivers: ["AC1", "AC2", "AC3"]
+requirements:
+  - id: "req-omn28754-not-tested"
+    statement: "A finished coding run whose request named no tests is shown as not tested, and never as passed or failed."
+    acceptance:
+      - id: "AC1"
+        statement: >-
+          AC1: a finished coding run whose served detail is exactly the declared untested reason reads "Not tested", every other run without a verdict still reads "Not recorded", a failed one failed, one that never reached a model "Not graded" -- falsifier: `npx vitest run -t "untested run status"` fails at the merge base
+      - id: "AC2"
+        statement: >-
+          AC2: both result filters, the counts, the week bar with its day summary and the page address know the new word: an untested run is never counted or listed as passed or failed, the counts add up to the total, and an address with the old or the new word opens the right rows -- falsifier: `npx vitest run -t "untested run filters and counts"` fails at the merge base
+      - id: "AC3"
+        statement: >-
+          AC3: the dialog of such a run shows one neutral sentence saying that the request named no tests, with no failure styling and no cause, also when the row carries a structured cause -- falsifier: `npx vitest run -t "untested run dialog"` fails at the merge base
+evidence_requirements: []
+emergency_bypass:
+  enabled: false
+  justification: ""
+  follow_up_ticket_id: ""
+dod_evidence:
+  - id: "dod-omn28754-ac1"
+    description: >-
+      AC1: rendered rows and the status function read Not tested only for a finished coding run with the whole declared reason.
+    source: "manual"
+    binds_ac: ["AC1"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "bash -c 'npm ci --prefer-offline --no-audit --no-fund && npx vitest run src/pages/LocalDashboardPage.omn28754.untested-run.test.tsx -t \"untested run status\"'"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn28754-ac2"
+    description: >-
+      AC2: the Runs and Overview filters, the address, the week bar and its day summary are read over a mixed set of runs.
+    source: "manual"
+    binds_ac: ["AC2"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "bash -c 'npm ci --prefer-offline --no-audit --no-fund && npx vitest run src/pages/LocalDashboardPage.omn28754.untested-run.test.tsx -t \"untested run filters and counts\"'"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn28754-ac3"
+    description: >-
+      AC3: the dialog is opened on rows with and without a structured cause and reads the one sentence, neutral, with no cause.
+    source: "manual"
+    binds_ac: ["AC3"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "bash -c 'npm ci --prefer-offline --no-audit --no-fund && npx vitest run src/pages/LocalDashboardPage.omn28754.untested-run.test.tsx -t \"untested run dialog\"'"
+        cwd: "${OMNI_HOME}/omnidash"
