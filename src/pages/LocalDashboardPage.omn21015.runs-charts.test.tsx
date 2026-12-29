@@ -76,9 +76,9 @@ describe('OMN-21015: the Runs page draws the runs it lists', () => {
   it('R1, R2: one bar per listed run, in the rows\' order, each its run\'s served value', () => {
     open(RUNS);
     expect(rowIds().map((id) => id.slice(0, 8))).toEqual(['cccccccc', 'bbbbbbbb', 'aaaaaaaa']);
-    expect(chart('Duration per run').option.xAxis.data).toEqual(['cccccccc', 'bbbbbbbb', 'aaaaaaaa']);
+    expect(chart('Duration per run').option.xAxis.data).toEqual(['cccccccc…00000003', 'bbbbbbbb…00000002', 'aaaaaaaa…00000001']);
     expect(durations()).toEqual([1200, 4925, 700]);
-    expect(chart('Tokens per run').option.xAxis.data).toEqual(['cccccccc', 'bbbbbbbb', 'aaaaaaaa']);
+    expect(chart('Tokens per run').option.xAxis.data).toEqual(['cccccccc…00000003', 'bbbbbbbb…00000002', 'aaaaaaaa…00000001']);
     expect(tokens()).toEqual([['Tokens in', [90, 262, 250]], ['Tokens out', [400, 7, 13]]]);
   });
 
@@ -142,7 +142,7 @@ describe('OMN-21015: the Runs page draws the runs it lists', () => {
 
   it('R6: a run with no recorded id has a bar and opens nothing', () => {
     open([RUNS[0], decision(null, 40, { execution_ms: 55 })]);
-    expect(chart('Duration per run').option.xAxis.data).toEqual(['Not recorded', 'aaaaaaaa']);
+    expect(chart('Duration per run').option.xAxis.data).toEqual(['Not recorded', 'aaaaaaaa…00000001']);
     chart('Duration per run').onEvents!.click!({ dataIndex: 0 });
     expect(`${window.location.pathname}${window.location.search}`).toBe('/runs');
   });
@@ -156,7 +156,7 @@ describe('OMN-21015: the Runs page draws the runs it lists', () => {
     const after = chart('Duration per run').option.series[0].data;
     expect(after.map((entry: Option) => entry.value)).toEqual([1200, null, 700]);
     expect([after[0].itemStyle.color, after[2].itemStyle.color]).toEqual([before[0].itemStyle.color, before[2].itemStyle.color]);
-    expect(chart('Duration per run').option.xAxis.data).toEqual(['cccccccc', 'bbbbbbbb', 'aaaaaaaa']);
+    expect(chart('Duration per run').option.xAxis.data).toEqual(['cccccccc…00000003', 'bbbbbbbb…00000002', 'aaaaaaaa…00000001']);
     // The table is not filtered by the key: it still lists the failed run.
     expect(rowIds()).toHaveLength(3);
   });

@@ -71,11 +71,11 @@ const CASES: ReadonlyArray<{ name: string; icon: string; label: string; chart: (
       rows={[{ window_kind: 'day', window_start: '2026-11-08', baseline_model: 'm', spend_usd: '0.1' }]} /> },
   { name: 'RunTimingChart', icon: 'chart-bar', label: 'Run timing', rows: [['Queue', '120 ms'], ['Execution', '4.9 s']],
     chart: () => <RunTimingChart timings={[{ key: 'queue', label: 'Queue', value: 120 }, { key: 'exec', label: 'Execution', value: 4925 }]} /> },
-  { name: 'RunDurationChart', icon: 'chart-column', label: 'Duration per run', rows: [['abcdef12', 'passed', '4.9 s']],
+  { name: 'RunDurationChart', icon: 'chart-column', label: 'Duration per run', rows: [['abcdef123456', 'passed', '4.9 s']],
     chart: () => <RunDurationChart runs={[{ id: 'abcdef123456', status: 'passed', model: 'm', duration: 4925, tokensIn: 10, tokensOut: 5, cost: 0.02, score: 0.95 }]} onOpen={none} /> },
-  { name: 'RunTokensChart', icon: 'chart-column', label: 'Tokens per run', rows: [['abcdef12', '10', '5']],
+  { name: 'RunTokensChart', icon: 'chart-column', label: 'Tokens per run', rows: [['abcdef123456', '10', '5']],
     chart: () => <RunTokensChart runs={[{ id: 'abcdef123456', status: 'passed', model: 'm', duration: 4925, tokensIn: 10, tokensOut: 5, cost: 0.02, score: 0.95 }]} onOpen={none} /> },
-  { name: 'RunMetricChart', icon: 'chart-column', label: 'Cost per run', rows: [['abcdef12', '$0.02']],
+  { name: 'RunMetricChart', icon: 'chart-column', label: 'Cost per run', rows: [['abcdef123456', '$0.02']],
     chart: () => <RunMetricChart runs={[{ id: 'abcdef123456', status: 'passed', model: 'm', duration: 4925, tokensIn: 10, tokensOut: 5, cost: 0.02, score: 0.95 }]} onOpen={none} metric="cost" /> },
 ];
 const EXEMPT: Readonly<Record<string, string>> = {

@@ -93,7 +93,7 @@ function cellText(cell: ChartTableCell, column: TableColumn): string {
 const MISSING_TIP = ' "Not measured" means no value was served for that row.';
 const FIELD_TIPS: Readonly<Record<string, string>> = {
   calls: 'How many runs were recorded.',
-  identity: 'The run\'s id, its first 8 characters as the Runs table shows it.',
+  identity: 'The run\'s id, shortened as the Runs table shows it.',
   routing: 'The route the runs were sent along: their cost tier.',
   timing: 'One of this run\'s recorded timings, each as served; they are not added together.',
   'run-outcome': 'Whether the run passed or failed its quality gate.',
