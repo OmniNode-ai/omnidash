@@ -240,11 +240,14 @@ export function TableComponent({ component, snapshots, pageSize, syncUrl, column
     // in its hover how many runs passed the deterministic gate.
     if (component.component_id === 'overview-quality' && slice?.key === 'card') {
       const decisions = snapshots.find(snapshot => snapshot.topic === DELEGATION_DECISIONS_TOPIC);
-      // OMN-24473, OMN-28687: Overview asks the server for this window's runs only, so its read never proves the window
-      // before; the line says what was read, and nothing until the read of the chosen window has answered.
-      const answered = decisions !== undefined && decisions.routeWindow === decisionsRouteWindowFor('overview', activityWindow);
+      // OMN-24473, OMN-28687: a server that applied the window read its runs only, which never proves the window before;
+      // one that ignored it read the newest runs, or every run. The line says what was read, and nothing until the read of
+      // the chosen window has answered.
+      const answered = decisions !== undefined && decisions.askedWindow === decisionsRouteWindowFor('overview', activityWindow);
+      const whole = decisions?.truncated !== true;
+      const applied = decisions?.window !== undefined;
       return <QualityCard row={row} change={answered
-        ? qualityChangeLine(decisions.rows, activityWindow, Date.now(), false, decisions.readBackTo, decisions.truncated !== true) : null} />;
+        ? qualityChangeLine(decisions.rows, activityWindow, Date.now(), whole && !applied && !decisions.failure, decisions.readBackTo, whole && applied) : null} />;
     }
     return component.component_id === 'overview-quality'
       ? <QualityPanel row={row} />

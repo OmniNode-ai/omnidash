@@ -13,6 +13,8 @@
 //   R10 the day the read stopped in, whose earlier hours may be unread, is called "no runs" for a model
 //   R12 the quality card names days or runs that were not read: a cut-off 7-day read called whole, no runs called "newest 0
 //       runs", or the rows of the window chosen before called the days of the one still loading
+//   R13 the page takes the window it asked for as the window it got: onex's local server and this repo's hosted bridge
+//       both ignore `window` and answer with the newest runs of the whole history, so only the answer can say
 //   R11 an old run loaded from the oldest end, rewritten since, hides a gap between the held runs and a newer page
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -26,7 +28,7 @@ const QUALITY = 'onex.snapshot.projection.delegation.quality-gate.v1';
 const NOW = Date.parse('2026-12-28T12:00:00Z');
 const SEVEN = { kind: 'days', days: 7 } as const;
 
-type Page = { rows: unknown[]; next?: string; cut?: boolean; afterMs?: number } | 'fails' | 'never';
+type Page = { rows: unknown[]; next?: string; cut?: boolean; afterMs?: number; ignoresWindow?: boolean } | 'fails' | 'never';
 /** The first decisions page and the page behind each cursor, as the projection API serves them. */
 const harness = vi.hoisted(() => ({ pages: {} as Record<string, unknown>, metering: [] as unknown[], walk: false, windows: [] as unknown[] }));
 
@@ -43,7 +45,9 @@ const readPage = async (topic: string, params?: Readonly<Record<string, string>>
   if (page === undefined || page === 'fails') throw new Error(`Projection ${topic} failed: HTTP 503`);
   if (page === 'never') return new Promise(() => {});
   if (page.afterMs) await new Promise(resolve => { setTimeout(resolve, page.afterMs); });
-  return { ...answer(page.rows, page.next), ...(page.cut ? { truncated: true } : {}) };
+  // The projection API names the window it applied; a server that ignores the parameter says nothing about it.
+  const applied = params?.window !== undefined && page.ignoresWindow !== true ? { window: params.window } : {};
+  return { ...answer(page.rows, page.next), ...(page.cut ? { truncated: true } : {}), ...applied };
 };
 
 vi.mock('@/data-source', () => ({
@@ -232,6 +236,19 @@ describe('OMN-28687: the limit on the drawn pages', () => {
     harness.pages = { first: { rows: todays(3), cut: true } };
     expect(changeLine(await draw('overview', '/overview?window=7d'))).toBe('Not measured: only the newest 3 runs were read');
   });
+  it.each([
+    ['holds only today\'s runs', () => todays(3), 'No earlier data'],
+    ['goes back to the first day of the window before', () => [...todays(3), older('a', '2026-12-18'), older('b', '2026-12-15')], 'Last 7 days: no change vs previous 7 days'],
+  ])('R13: a server that ignores the window and %s has read every run', async (_name, rows, line) => {
+    harness.pages = { first: { rows: rows(), ignoresWindow: true } };
+    const page = await draw('overview', '/overview?window=7d');
+    expect(harness.windows).toContain('7d');
+    expect(changeLine(page)).toBe(line);
+  });
+  it('R13: a server that ignores the window and cuts its answer off has read the newest runs', async () => {
+    harness.pages = { first: { rows: todays(3), cut: true, ignoresWindow: true } };
+    expect(changeLine(await draw('overview', '/overview?window=7d'))).toBe('Not measured: only the newest 3 runs were read');
+  });
   it('R12: with no runs in the window the card shows its rate and no line', async () => {
     harness.pages = { first: { rows: [] } };
     const page = await draw('overview', '/overview?window=7d');
@@ -327,5 +344,20 @@ describe('OMN-28687: Runs after older runs are loaded from the oldest end', () =
       <InsightsSection decisions={rows()} now={NOW} view="analysis" complete={false} olderLoaded readBackTo={readBackTo} />
     </InsightsWindowContext.Provider>);
     expect(screen.getAllByText(NOT_MEASURED_FULL_WINDOW).length).toBeGreaterThan(0);
+  });
+});
+
+describe('OMN-28687: the answer says which window was applied', () => {
+  afterEach(() => { vi.unstubAllGlobals(); });
+  const read = async (body: Record<string, unknown>) => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ rows: [], row_count: 0, ...body }), { status: 200 })));
+    const { HttpSnapshotSource } = await import('@/data-source/http-snapshot-source');
+    return new HttpSnapshotSource({ baseUrl: 'http://projection.test' }).readSnapshot(METERING, { window: '7d' });
+  };
+  it('R13: the HTTP source keeps the window the projection API names, and adds none of its own', async () => {
+    // The API's own words (omnimarket projection_read_page_window.window_body).
+    expect((await read({ window: { requested: '7d', seconds: 604_800, rows_read: 0 } })).window).toBe('7d');
+    expect(await read({})).not.toHaveProperty('window');
+    expect(await read({ window: null })).not.toHaveProperty('window');
   });
 });

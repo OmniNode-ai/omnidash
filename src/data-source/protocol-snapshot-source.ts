@@ -14,6 +14,11 @@ export interface ProjectionSnapshot<T = unknown> {
    * a reader passes it back as `since`.
    */
   nextCursor?: string | null;
+  /**
+   * OMN-28687: the window the exposure says it applied (`7d`): the rows are runs of those days only. Absent when the answer
+   * names none, whatever was asked: onex's local server and the hosted bridge ignore the parameter.
+   */
+  window?: string;
 }
 
 export interface ProtocolSnapshotSource {

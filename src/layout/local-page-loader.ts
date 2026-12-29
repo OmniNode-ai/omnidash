@@ -107,11 +107,10 @@ export interface BoundProjectionSnapshot extends ProjectionSnapshot {
   /** The written time that part starts at, its newest; kept because a run read from the oldest end can be written later. */
   readUpTo?: string | null;
   /**
-   * OMN-28687: the window this decisions read named to the route (`7d`): its rows are runs of those days only. The page can
-   * show another window while the next read is under way, so the window on screen does not say which days were read.
-   * Absent on a read of the newest runs of the whole history.
+   * OMN-28687: the window this decisions read asked for (`7d`). The page can show another window while the next read is
+   * under way, so this says which choice the rows answer. Only `window`, from the answer itself, says it was applied.
    */
-  routeWindow?: string;
+  askedWindow?: string;
 }
 
 /** A read with no answer in this long is a typed timeout (requirements: loading turns into an error after 5 s). */
@@ -581,7 +580,7 @@ export async function loadLocalPageSnapshots(
       ? { window: options.decisionsRouteWindow }
       : params;
     const windowed = (snapshot: BoundProjectionSnapshot): BoundProjectionSnapshot =>
-      (readParams !== undefined && readParams !== params ? { ...snapshot, routeWindow: readParams.window } : snapshot);
+      (readParams !== undefined && readParams !== params ? { ...snapshot, askedWindow: readParams.window } : snapshot);
     const read = windowed(await readTopicResult(topic, readParams, async answered => {
       const late = windowed(answered);
       publish(isPerRunTopic(topic) ? { ...late, runId: params?.correlation_id ?? null } : late);
