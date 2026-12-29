@@ -206,6 +206,47 @@ dod_evidence:
       - check_type: "test_passes"
         check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run src/pages/OMN-27474.model-call-time.test.tsx"
         cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn27474-ac56-free-and-local-zero"
+    description: >-
+      AC56: a run with tokens recorded counts as one measured run with spend $0 and its saving at the baseline price when
+      it is on a free_local route with a stored cost of zero or none, when its model id ends in :free and its stored cost
+      is zero, or when the pricing manifest prices its model at zero and its stored cost is zero -- falsifier: one of
+      these runs counts as unknown spend, a :free run with no stored cost counts as $0, or a failed run with no tokens
+      counts as measured. The tests show a saving above zero, not its amount, and for a model priced at zero only that
+      it does not count as unknown spend; the amount is read by hand on one live run. The first check runs in
+      omnimarket, in the checkout beside omnidash at the newest commit of its default branch; the second runs here and
+      reads the sentence that gives the reason.
+    source: "manual"
+    binds_ac: ["AC56"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "uv run --frozen pytest -q -p no:randomly tests/unit/nodes/node_projection_delegation/test_free_and_local_runs_measured_zero_omn27474.py tests/unit/projection/test_free_runs_three_counts_agree_omn27474.py tests/unit/projection/test_omn25862_one_unpriced_rule.py tests/unit/projection/test_free_and_local_run_savings_recompute_omn27474.py"
+        cwd: "${OMNI_HOME}/omnimarket"
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run src/pages/local/omn27474.tiles.test.tsx"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn27474-ac57-run-ids"
+    description: >-
+      AC57: two runs with different correlation ids show two different ids on the Runs page, in run details and in the
+      JSON export -- falsifier: the Runs page, opened with two runs minted together, shows one id twice in the table, the
+      run details or the export. The read of the store in use is done by hand; no row runs it.
+    source: "manual"
+    binds_ac: ["AC57"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/pages/run-ids.omn27474.test.tsx src/pages/local/omn27474.correlation-ids.test.tsx"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn27474-ac58-decisions-read"
+    description: >-
+      AC58: the decisions read serves the time of the model call, so the dashboard can show it -- falsifier: the read does
+      not list delegation_latency_ms. It runs in omnimarket, in the checkout beside omnidash at the newest commit of its
+      default branch.
+    source: "manual"
+    binds_ac: ["AC58"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "uv run --frozen pytest -q -p no:randomly tests/unit/projection/test_decisions_serve_delegation_latency_omn27474.py"
+        cwd: "${OMNI_HOME}/omnimarket"
   - id: "dod-omn27474-ac5-run-filter"
     description: "AC5: a one-run read forwards correlation_id with the signed-in tenant and returns that run alone."
     source: "manual"
