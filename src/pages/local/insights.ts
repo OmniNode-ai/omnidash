@@ -11,6 +11,7 @@
  */
 
 import { runDurationOf } from '@/contracts/run-duration';
+import { failureCauseKey } from './plain-text';
 
 export type InsightStatus = 'passed' | 'failed' | null;
 
@@ -63,12 +64,12 @@ function utcDay(time: number): string {
   return new Date(time).toISOString().slice(0, 10);
 }
 
-/** The label a failure detail leads with, before its first colon ("MALFORMED: ..." → "MALFORMED"). */
+/** The label a failure detail leads with, before its first colon ("MALFORMED: ..." → "MALFORMED"), by its one key. */
 function causeLabel(detail: unknown): string {
   const served = text(detail);
   if (served === null) return NOT_RECORDED;
   const head = served.split(':')[0]!.trim();
-  return head === '' ? NOT_RECORDED : head;
+  return head === '' ? NOT_RECORDED : failureCauseKey(head);
 }
 
 /**
