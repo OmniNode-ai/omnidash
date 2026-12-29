@@ -15,6 +15,7 @@
 //       runs", or the rows of the window chosen before called the days of the one still loading
 //   R13 the page takes the window it asked for as the window it got: onex's local server and this repo's hosted bridge
 //       both ignore `window` and answer with the newest runs of the whole history, so only the answer can say
+//   R14 a refresh that fails turns the line of the last good rows, still shown, into a cut-off read
 //   R11 an old run loaded from the oldest end, rewritten since, hides a gap between the held runs and a newer page
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -28,7 +29,7 @@ const QUALITY = 'onex.snapshot.projection.delegation.quality-gate.v1';
 const NOW = Date.parse('2026-12-28T12:00:00Z');
 const SEVEN = { kind: 'days', days: 7 } as const;
 
-type Page = { rows: unknown[]; next?: string; cut?: boolean; afterMs?: number; ignoresWindow?: boolean } | 'fails' | 'never';
+type Page = { rows: unknown[]; next?: string; cut?: boolean; afterMs?: number; ignoresWindow?: boolean; names?: string } | 'fails' | 'never';
 /** The first decisions page and the page behind each cursor, as the projection API serves them. */
 const harness = vi.hoisted(() => ({ pages: {} as Record<string, unknown>, metering: [] as unknown[], walk: false, windows: [] as unknown[] }));
 
@@ -46,7 +47,7 @@ const readPage = async (topic: string, params?: Readonly<Record<string, string>>
   if (page === 'never') return new Promise(() => {});
   if (page.afterMs) await new Promise(resolve => { setTimeout(resolve, page.afterMs); });
   // The projection API names the window it applied; a server that ignores the parameter says nothing about it.
-  const applied = params?.window !== undefined && page.ignoresWindow !== true ? { window: params.window } : {};
+  const applied = params?.window !== undefined && page.ignoresWindow !== true ? { window: page.names ?? params.window } : {};
   return { ...answer(page.rows, page.next), ...(page.cut ? { truncated: true } : {}), ...applied };
 };
 
@@ -75,6 +76,7 @@ import { groupDecisions, qualityTrend } from '@/pages/local/decision-analysis';
 import { InsightsSection, InsightsWindowContext } from '@/pages/local/insight-charts';
 import { compareWindow, NOT_MEASURED_FULL_WINDOW, windowCoverage } from '@/pages/local/insight-aggregates';
 import { toInsightRuns } from '@/pages/local/insights';
+import { requestLocalPageRefresh } from '@/services/local-page-refresh';
 import { UsageAnalysis } from '@/pages/local/usage-analysis';
 
 const run = (id: string, written: string | null, created: string | null = written) => ({
@@ -248,6 +250,26 @@ describe('OMN-28687: the limit on the drawn pages', () => {
   it('R13: a server that ignores the window and cuts its answer off has read the newest runs', async () => {
     harness.pages = { first: { rows: todays(3), cut: true, ignoresWindow: true } };
     expect(changeLine(await draw('overview', '/overview?window=7d'))).toBe('Not measured: only the newest 3 runs were read');
+  });
+  it('R13: an answer for another window than the one asked for is not called the asked days', async () => {
+    harness.pages = { first: { rows: todays(3), names: '1d' } };
+    expect(changeLine(await draw('overview', '/overview?window=7d'))).toBe('Not measured: only the newest 3 runs were read');
+  });
+  it.each([[true, 'No earlier data'], [false, 'Not measured: only the last 7 days were read']])(
+    'R14: a refresh that fails keeps the line of the rows still shown (window ignored: %s)', async (ignoresWindow, line) => {
+      harness.pages = { first: { rows: todays(3), ignoresWindow } };
+      const page = await draw('overview', '/overview?window=7d');
+      expect(changeLine(page)).toBe(line);
+      const reads = harness.windows.length;
+      harness.pages = { first: 'fails' };
+      await act(async () => { requestLocalPageRefresh(); });
+      await act(async () => { await vi.advanceTimersByTimeAsync(1_000); });
+      expect(harness.windows.length).toBeGreaterThan(reads);
+      expect(changeLine(page)).toBe(line);
+    });
+  it('R15: a first read that fails has nothing to compare, and claims nothing about earlier runs', async () => {
+    harness.pages = { first: 'fails' };
+    expect(changeLine(await draw('overview', '/overview?window=7d'))).toBeNull();
   });
   it('R12: with no runs in the window the card shows its rate and no line', async () => {
     harness.pages = { first: { rows: [] } };

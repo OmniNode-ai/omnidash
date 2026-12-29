@@ -245,9 +245,9 @@ export function TableComponent({ component, snapshots, pageSize, syncUrl, column
       // the chosen window has answered.
       const answered = decisions !== undefined && decisions.askedWindow === decisionsRouteWindowFor('overview', activityWindow);
       const whole = decisions?.truncated !== true;
-      const applied = decisions?.window !== undefined;
+      const applied = decisions?.window !== undefined && decisions.window === decisions.askedWindow;
       return <QualityCard row={row} change={answered
-        ? qualityChangeLine(decisions.rows, activityWindow, Date.now(), whole && !applied && !decisions.failure, decisions.readBackTo, whole && applied) : null} />;
+        ? qualityChangeLine(decisions.rows, activityWindow, Date.now(), whole && decisions.window === undefined, decisions.readBackTo, whole && applied) : null} />;
     }
     return component.component_id === 'overview-quality'
       ? <QualityPanel row={row} />

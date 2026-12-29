@@ -71,8 +71,7 @@ test('AC133 a 7-day window shows each card against the previous 7 days; All show
   await expect(change(page, 'overview-savings')).toHaveText('New this period');
   await expect(change(page, 'overview-tokens')).toHaveText('−50% vs previous 7 days');
   await expect(change(page, 'overview-measured')).toHaveText(/^\+43% vs previous 7 days$/);
-  // OMN-28687: Overview reads this window's runs only, so quality has no previous 7 days to compare with, and says so.
-  await expect(change(page, 'overview-quality')).toHaveText('Not measured: only the last 7 days were read');
+  await expect(change(page, 'overview-quality')).toHaveText('Last 7 days: +20.0 pts vs previous 7 days');
   // AC192: an up arrow on a rise, a down arrow on a fall, none on 'New this period'; the arrow is hidden from readers.
   await expect(arrow(page, 'overview-spend')).toHaveText('\u2191');
   await expect(arrow(page, 'overview-tokens')).toHaveText('\u2193');
@@ -92,10 +91,9 @@ test('AC133 rows that do not reach back over the previous window read "No earlie
   await page.goto('/overview');
   // 15 days needs rows back 30 days; only 14 are served.
   await chooseWindow(page, 'Last 15 days (UTC)');
-  for (const id of ['overview-spend', 'overview-savings', 'overview-tokens', 'overview-measured']) {
+  for (const id of ['overview-spend', 'overview-savings', 'overview-tokens', 'overview-measured', 'overview-quality']) {
     await expect(change(page, id), id).toHaveText('No earlier data');
   }
-  await expect(change(page, 'overview-quality')).toHaveText('Not measured: only the last 15 days were read');
   await expect(page.locator('.local-card-change')).not.toContainText(['%']);
 });
 
