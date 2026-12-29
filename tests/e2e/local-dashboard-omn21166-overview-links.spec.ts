@@ -38,7 +38,8 @@ const decisions = Array.from({ length: 20 }, (_, index) => {
   const ago = index < 10 ? index % 7 : 7 + (index % 7);
   const at = new Date(Date.parse(`${day(ago)}T12:00:00Z`)).toISOString();
   const passed = index < 10 ? index < 8 : index < 16;
-  return { ...decision, correlation_id: `links-${index}`, created_at: at, written_at: at, quality_gate_passed: passed,
+  // A run marked 'fixture' is hidden as sample data (OMN-27629), so these say real.
+  return { ...decision, data_source: 'real', correlation_id: `links-${index}`, created_at: at, written_at: at, quality_gate_passed: passed,
     model_name: index % 2 === 0 ? 'qwen/qwen3.8-coder-480b-a35b-instruct' : 'model-b', cost_tier_name: index % 3 === 0 ? 'cheap_cloud' : index % 5 === 0 ? null : 'local' };
 });
 const routing = [{ total_delegations: 20,
@@ -70,7 +71,8 @@ test('AC133 a 7-day window shows each card against the previous 7 days; All show
   await expect(change(page, 'overview-savings')).toHaveText('New this period');
   await expect(change(page, 'overview-tokens')).toHaveText('−50% vs previous 7 days');
   await expect(change(page, 'overview-measured')).toHaveText(/^\+43% vs previous 7 days$/);
-  await expect(change(page, 'overview-quality')).toHaveText('Last 7 days: +20.0 pts vs previous 7 days');
+  // OMN-28687: Overview reads this window's runs only, so quality has no previous 7 days to compare with, and says so.
+  await expect(change(page, 'overview-quality')).toHaveText('Not measured: only the last 7 days were read');
   // AC192: an up arrow on a rise, a down arrow on a fall, none on 'New this period'; the arrow is hidden from readers.
   await expect(arrow(page, 'overview-spend')).toHaveText('\u2191');
   await expect(arrow(page, 'overview-tokens')).toHaveText('\u2193');
@@ -90,9 +92,10 @@ test('AC133 rows that do not reach back over the previous window read "No earlie
   await page.goto('/overview');
   // 15 days needs rows back 30 days; only 14 are served.
   await chooseWindow(page, 'Last 15 days (UTC)');
-  for (const id of ['overview-spend', 'overview-savings', 'overview-tokens', 'overview-measured', 'overview-quality']) {
+  for (const id of ['overview-spend', 'overview-savings', 'overview-tokens', 'overview-measured']) {
     await expect(change(page, id), id).toHaveText('No earlier data');
   }
+  await expect(change(page, 'overview-quality')).toHaveText('Not measured: only the last 15 days were read');
   await expect(page.locator('.local-card-change')).not.toContainText(['%']);
 });
 

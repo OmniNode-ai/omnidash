@@ -240,10 +240,11 @@ export function TableComponent({ component, snapshots, pageSize, syncUrl, column
     // in its hover how many runs passed the deterministic gate.
     if (component.component_id === 'overview-quality' && slice?.key === 'card') {
       const decisions = snapshots.find(snapshot => snapshot.topic === DELEGATION_DECISIONS_TOPIC);
-      // OMN-24473: a newest-page read cannot prove the rows reach back over the previous window. Nor can a read that
-      // asked the server for this window only: "not truncated" then means all of these days, not all history (OMN-28687).
-      return <QualityCard row={row} change={qualityChangeLine(decisions?.rows ?? [], activityWindow, Date.now(),
-        !decisions?.failure && decisions?.truncated !== true && decisionsRouteWindowFor('overview', activityWindow) === undefined, decisions?.readBackTo)} />;
+      // OMN-24473, OMN-28687: Overview asks the server for this window's runs only, so its read never proves the window
+      // before; the line says what was read, and nothing until the read of the chosen window has answered.
+      const answered = decisions !== undefined && decisions.routeWindow === decisionsRouteWindowFor('overview', activityWindow);
+      return <QualityCard row={row} change={answered
+        ? qualityChangeLine(decisions.rows, activityWindow, Date.now(), false, decisions.readBackTo, decisions.truncated !== true) : null} />;
     }
     return component.component_id === 'overview-quality'
       ? <QualityPanel row={row} />

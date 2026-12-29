@@ -106,6 +106,12 @@ export interface BoundProjectionSnapshot extends ProjectionSnapshot {
   readBackTo?: string | null;
   /** The written time that part starts at, its newest; kept because a run read from the oldest end can be written later. */
   readUpTo?: string | null;
+  /**
+   * OMN-28687: the window this decisions read named to the route (`7d`): its rows are runs of those days only. The page can
+   * show another window while the next read is under way, so the window on screen does not say which days were read.
+   * Absent on a read of the newest runs of the whole history.
+   */
+  routeWindow?: string;
 }
 
 /** A read with no answer in this long is a typed timeout (requirements: loading turns into an error after 5 s). */
@@ -574,7 +580,10 @@ export async function loadLocalPageSnapshots(
     const readParams = topic === DELEGATION_DECISIONS_TOPIC && params === undefined && options.decisionsRouteWindow !== undefined
       ? { window: options.decisionsRouteWindow }
       : params;
-    const read = await readTopicResult(topic, readParams, async late => {
+    const windowed = (snapshot: BoundProjectionSnapshot): BoundProjectionSnapshot =>
+      (readParams !== undefined && readParams !== params ? { ...snapshot, routeWindow: readParams.window } : snapshot);
+    const read = windowed(await readTopicResult(topic, readParams, async answered => {
+      const late = windowed(answered);
       publish(isPerRunTopic(topic) ? { ...late, runId: params?.correlation_id ?? null } : late);
       // A delayed decisions response may be the first time the newest run is
       // known. Fetch only its per-run reads, with the same caller/current-state guard.
@@ -582,7 +591,7 @@ export async function loadLocalPageSnapshots(
         && !options.runId && options.isCurrent?.() !== false) {
         await readRun(newestRunId(page, [late]));
       }
-    });
+    }));
     const snapshot = params !== undefined ? read
       : topic === DELEGATION_DECISIONS_TOPIC ? await walkDecisions(read)
       : WALKED_COUNT_TOPICS.has(topic) ? await walkCountRows(topic, read)

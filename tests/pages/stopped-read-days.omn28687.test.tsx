@@ -11,6 +11,8 @@
 //   R8  Overview's 7-day read asks the server for 7 days only, and the page takes "not truncated" as the whole history
 //   R9  a page loses the loader's limit on its way to a figure (Overview's quality card, Usage's sparkline and trend)
 //   R10 the day the read stopped in, whose earlier hours may be unread, is called "no runs" for a model
+//   R12 the quality card names days or runs that were not read: a cut-off 7-day read called whole, no runs called "newest 0
+//       runs", or the rows of the window chosen before called the days of the one still loading
 //   R11 an old run loaded from the oldest end, rewritten since, hides a gap between the held runs and a newer page
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -24,7 +26,7 @@ const QUALITY = 'onex.snapshot.projection.delegation.quality-gate.v1';
 const NOW = Date.parse('2026-12-28T12:00:00Z');
 const SEVEN = { kind: 'days', days: 7 } as const;
 
-type Page = { rows: unknown[]; next?: string } | 'fails';
+type Page = { rows: unknown[]; next?: string; cut?: boolean; afterMs?: number } | 'fails' | 'never';
 /** The first decisions page and the page behind each cursor, as the projection API serves them. */
 const harness = vi.hoisted(() => ({ pages: {} as Record<string, unknown>, metering: [] as unknown[], walk: false, windows: [] as unknown[] }));
 
@@ -39,7 +41,9 @@ const readPage = async (topic: string, params?: Readonly<Record<string, string>>
   harness.windows.push(params?.window);
   const page = harness.pages[params?.since ?? 'first'] as Page | undefined;
   if (page === undefined || page === 'fails') throw new Error(`Projection ${topic} failed: HTTP 503`);
-  return answer(page.rows, page.next);
+  if (page === 'never') return new Promise(() => {});
+  if (page.afterMs) await new Promise(resolve => { setTimeout(resolve, page.afterMs); });
+  return { ...answer(page.rows, page.next), ...(page.cut ? { truncated: true } : {}) };
 };
 
 vi.mock('@/data-source', () => ({
@@ -214,9 +218,55 @@ describe('OMN-28687: the limit on the drawn pages', () => {
     harness.pages = { first: { rows: [...todays(3), failed(created)] } };
     const text = (await draw('overview', '/overview?window=7d')).textContent ?? '';
     expect(harness.windows).toContain('7d');
-    expect(text).toContain('Not measured: only the newest 4 runs were read');
+    expect(text).toContain('Not measured: only the last 7 days were read');
     expect(text).not.toMatch(/pts vs previous 7 days|No earlier data/);
   });
+  const changeLine = (page: Element) => page.querySelector('[data-component="overview-quality"] .local-card-change')?.textContent ?? null;
+  it.each([7, 15, 30, 90])('R12: a whole %i-day read says which days were read', async (days) => {
+    harness.pages = { first: { rows: todays(3) } };
+    const page = await draw('overview', `/overview?window=${days}d`);
+    expect(harness.windows).toContain(`${days}d`);
+    expect(changeLine(page)).toBe(`Not measured: only the last ${days} days were read`);
+  });
+  it('R12: a 7-day read that the server cut off says how many runs were read, not 7 days', async () => {
+    harness.pages = { first: { rows: todays(3), cut: true } };
+    expect(changeLine(await draw('overview', '/overview?window=7d'))).toBe('Not measured: only the newest 3 runs were read');
+  });
+  it('R12: with no runs in the window the card shows its rate and no line', async () => {
+    harness.pages = { first: { rows: [] } };
+    const page = await draw('overview', '/overview?window=7d');
+    expect(page.querySelector('[data-component="overview-quality"]')?.textContent).toContain('90.0%');
+    expect(changeLine(page)).toBeNull();
+  });
+  it.each([1_000, 6_000])('R12: a window chosen on the page is named once its runs arrive, after %i ms', async (afterMs) => {
+    harness.pages = { first: { rows: todays(3) } };
+    const page = await draw('overview', '/overview');
+    harness.pages = { first: { rows: todays(3), afterMs } };
+    await act(async () => { fireEvent.click(page.querySelector('.local-window-menu button')!); });
+    await act(async () => { fireEvent.click(screen.getByRole('radio', { name: /Last 7 days/ })); });
+    expect(changeLine(page)).toBeNull();
+    await act(async () => { await vi.advanceTimersByTimeAsync(afterMs + 1_000); });
+    expect(harness.windows).toContain('7d');
+    expect(changeLine(page)).toBe('Not measured: only the last 7 days were read');
+  });
+  it('R12: while the runs of a newly chosen window load, the card shows no line', async () => {
+    harness.pages = { first: { rows: todays(3) } };
+    const page = await draw('overview', '/overview?window=7d');
+    harness.pages = { first: 'never' };
+    await act(async () => { fireEvent.click(page.querySelector('.local-window-menu button')!); });
+    await act(async () => { fireEvent.click(screen.getByRole('radio', { name: /Last 30 days/ })); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(1_000); });
+    expect(harness.windows).toContain('30d');
+    expect(changeLine(page)).toBeNull();
+  });
+  it('R12: a 7-day read that answers after the 5-second limit still says which days were read', async () => {
+    harness.pages = { first: { rows: todays(3), afterMs: 6_000 } };
+    const page = await draw('overview', '/overview?window=7d');
+    expect(changeLine(page)).toBeNull();
+    await act(async () => { await vi.advanceTimersByTimeAsync(7_000); });
+    expect(changeLine(page)).toBe('Not measured: only the last 7 days were read');
+  });
+  // A real 7-day read names no cursor; this one does only so that the loader has a limit to lose on the way to the figure.
   // As in R4, the load is let walk, so the rows hold an old run behind a gap and only the loader's limit tells.
   const gap = () => { harness.walk = true; harness.pages = { first: { rows: todays(3), next: 'c1' }, c1: { rows: [older('ancient', '2026-12-01')], next: 'c2' }, c2: 'fails' }; };
   it('R9: Overview\'s quality card and charts keep the limit', async () => {
