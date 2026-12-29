@@ -533,3 +533,17 @@ dod_evidence:
       - check_type: "test_passes"
         check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/pages/loaded-runs-wording.omn27474.test.tsx src/pages/OMN-27474.hosted.test.tsx src/components/frame/Sidebar.omn27474-hosted.test.tsx tests/pages/hosted-settings.omn27474-r7.test.tsx tests/pages/hosted-steps-usage.omn27474.test.tsx"
         cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn27474-ac59-hosted-pages"
+    description: >-
+      AC59: the hosted Overview, Workflow and Usage pages and the Settings sections Model providers and Pricing and routing,
+      each opened whole, do not say "Local" or "this machine"; the local Overview and Workflow keep their own words, and
+      the local Usage and Pricing and routing say what the hosted ones say -- falsifier: a hosted one says either in its
+      text, a label or a tip, or a local one loses its words. One exception is let through and AC59 as approved does not
+      name it: Model providers lists a provider whose own name is "local". So this row does not show AC59 met there until
+      Lakshman has decided on revision 14.
+    source: "manual"
+    binds_ac: ["AC59"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/pages/hosted-words.omn27474.test.tsx"
+        cwd: "${OMNI_HOME}/omnidash"
