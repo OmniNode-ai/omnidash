@@ -13,7 +13,7 @@ import { useWorkflowHref } from '@/hooks/useWorkflowHref';
 import { failureCauseLabel, failureDetailText, tierLabel } from '@/pages/local/plain-text';
 import { causeLabelOf } from '@/pages/local/run-filter';
 import { neverReachedModel, runPlacedAt, typedFailureCauseOf } from '@/pages/local/insights';
-import { shortId } from '@/components/dashboard/event-dash/primitives';
+import { shortRunId } from '@/components/dashboard/event-dash/primitives';
 import { type LocalPageDocument } from '@/layout/local-page-loader';
 import { localeString as fmtLocaleString } from '@/theme/format';
 import { formatShare } from '@/theme/format';
@@ -285,16 +285,6 @@ export interface RunViewProps {
   decisions: readonly unknown[];
   sessions: readonly unknown[];
   now?: number;
-}
-
-const UUID_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-/**
- * OMN-27474 AC3: a run id shortened for a table. A UUID keeps its first 8 and last 8 characters: the leading characters
- * of a time-ordered UUID are its timestamp, shared by runs minted close together, so the tail is what tells runs apart.
- * Any other id keeps the shared shortening.
- */
-export function shortRunId(id: string): string {
-  return UUID_ID.test(id) ? `${id.slice(0, 8)}…${id.slice(-8)}` : shortId(id);
 }
 
 /**
