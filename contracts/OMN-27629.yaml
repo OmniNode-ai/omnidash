@@ -5,7 +5,8 @@ ticket_id: "OMN-27629"
 title: "The hosted dashboard agrees with the local one"
 summary: >-
   AC14 of OMN-27629 (dashboard parity, omnidash), bound to the vitest files that carry its six falsifiers; every one of
-  them is a new file under tests/ on this branch, so each fails at the merge base and passes at the head. AC1 to AC13 are onex CLI and
+  them was a new file under tests/, so each failed at its merge base and passed at the head. Amendment 13 A3 (the newest real run on
+  Workflow) adds one more such file. AC1 to AC13 are onex CLI and
   TUI criteria proved in omnimarket and are not claimed here.
 is_seam_ticket: false
 interface_change: false
@@ -62,6 +63,14 @@ dod_evidence:
     checks:
       - check_type: "test_passes"
         check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/pages/local/fixture-rows.test.ts tests/pages/LocalDashboardPage.omn27629.fixtures.test.tsx"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn27629-newest-real-run"
+    description: "AC14: Workflow opened without a run opens the newest real run, not a fixture run or an experiment, and Usage analyses the same real runs. The file is new; with the old rule 8 of its 13 tests fail."
+    source: "manual"
+    binds_ac: ["AC14"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/pages/newest-real-run.omn27629.test.tsx"
         cwd: "${OMNI_HOME}/omnidash"
   - id: "dod-omn27629-unknown-spend"
     description: "AC14: A run with unknown spend reads Not measured, never $0.00."

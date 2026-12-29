@@ -1,13 +1,7 @@
+import { isFixtureRow } from '@/contracts/fixture-row';
 import { DELEGATION_DECISIONS_TOPIC, RUN_DECISION_SNAPSHOT, type BoundProjectionSnapshot } from '@/layout/local-page-loader';
 
-/**
- * OMN-27629 item 5: a row whose served data_source names anything but real data is fixture data (FR-2). A row with no
- * data_source, or a blank one, is not called a fixture.
- */
-export function isFixtureRow(row: unknown): boolean {
-  const source = row !== null && typeof row === 'object' ? (row as { data_source?: unknown }).data_source : undefined;
-  return typeof source === 'string' && source !== '' && source !== 'real';
-}
+export { isFixtureRow };
 
 /** OMN-27817: a recorded experiment is a real model call, served apart from real traffic under this source only. */
 export function isExperimentRow(row: unknown): boolean {
