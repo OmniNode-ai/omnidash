@@ -236,6 +236,19 @@ dod_evidence:
       - check_type: "test_passes"
         check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/pages/run-ids.omn27474.test.tsx src/pages/local/omn27474.correlation-ids.test.tsx"
         cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn27474-ac57-chart-run-ids"
+    description: >-
+      AC57, for the run charts of the Runs page: runs minted together read differently in the list Inspect run, under the
+      bars and in the table a chart can be read as, each the same as in the Runs table, on the local and the hosted page --
+      falsifier: one of the three shows one text for two runs, in any of the four run charts. It fails at the merge base.
+      The approved AC57 names the table, the run details and the export; the charts go beyond it and were approved
+      separately on 2026-12-29. Whether the labels overlap is read in a browser, by tests/e2e/run-chart-ids.omn27474.spec.ts; no row runs it.
+    source: "manual"
+    binds_ac: ["AC57"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/pages/chart-run-ids.omn27474.test.tsx"
+        cwd: "${OMNI_HOME}/omnidash"
   - id: "dod-omn27474-ac58-decisions-read"
     description: >-
       AC58: the decisions read serves the time of the model call, so the dashboard can show it -- falsifier: the read does

@@ -60,6 +60,14 @@ export const shortId = (raw: string | number | null | undefined): string => {
   return `${id.slice(0, 8)}…${id.slice(-4)}`;
 };
 
+const UUID_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/**
+ * OMN-27474: a run id shortened for a run table and for the run charts beside it. A UUID keeps its first 8 and last 8
+ * characters: the leading characters of a time-ordered UUID are its timestamp, shared by runs minted close together, so
+ * the tail is what tells runs apart. Any other id keeps the shared shortening above.
+ */
+export const shortRunId = (id: string): string => (UUID_ID.test(id) ? `${id.slice(0, 8)}…${id.slice(-8)}` : shortId(id));
+
 // ── atoms ────────────────────────────────────────────────────────────────────
 
 export type BadgeKind = 'ok' | 'fail' | 'warn' | 'info' | 'muted' | 'accent';

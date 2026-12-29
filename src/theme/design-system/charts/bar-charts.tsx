@@ -2,7 +2,7 @@ import { formatDashboardCount, formatFullCount } from '@/theme/format';
 import { NOT_MEASURED } from '@/theme/format';
 import { formatDashboardUsd } from '@/theme/format';
 import { formatDuration } from '@/theme/format';
-import { shortId } from '@/components/dashboard/event-dash/primitives';
+import { shortRunId } from '@/components/dashboard/event-dash/primitives';
 import { useEffect, useId, useState } from 'react';
 import { ChartEmpty, ChartHeading, ChartTable } from './frame';
 import { SwatchToggles } from './legend';
@@ -80,7 +80,7 @@ function RunInspector({ runs, describe }: { runs: readonly ListedRun[]; describe
       <option value="">Choose a listed run</option>
       {/* The short id the run table shows (the whole id is the option's value and title, and is in the detail once
           chosen), so the list stays as narrow as its control (Lakshman 2026-11-05). */}
-      {runs.filter(item => item.id !== null).map((item, index) => <option key={`${item.id}-${index}`} value={item.id!} title={item.id!}>{shortId(item.id!)} · {item.model}</option>)}
+      {runs.filter(item => item.id !== null).map((item, index) => <option key={`${item.id}-${index}`} value={item.id!} title={item.id!}>{shortRunId(item.id!)} · {item.model}</option>)}
     </select>
     {run && <div className="local-chart-detail" role="status"><span><strong>{run.model}</strong><span className="local-chart-detail-id">{run.id}</span></span>
       <span>{describe ? describe(run) : `${run.status} · ${point(run.duration).served === null ? NOT_MEASURED : formatDuration(point(run.duration).served)}`}</span>
@@ -474,11 +474,14 @@ export interface ListedRun {
   score?: unknown;
 }
 
-const RUN_ID_SHOWN = 8;
-
-/** A run's name under its bar: the start of its id, as its row in the table shows it cut. */
+/** A run's name under its bar and in the chart's table: its short id, as its row in the Runs table shows it (OMN-27474). */
 function runLabel(run: ListedRun): string {
-  return run.id === null ? 'Not recorded' : run.id.slice(0, RUN_ID_SHOWN);
+  return run.id === null ? 'Not recorded' : shortRunId(run.id);
+}
+
+/** The same name as drawn under a bar: on two lines, so it is hardly wider than the first 8 characters alone. */
+function runAxisLabel(name: string): string {
+  return name.replace('…', '…\n');
 }
 
 /** The colour of a run's status, the same the status pill in its row carries. */
@@ -504,13 +507,13 @@ function runChartFrame(runs: readonly ListedRun[], axisLabel: (value: number) =>
   return {
     animationDuration: 250,
     ...(fontFamily ? { textStyle: { fontFamily } } : {}),
-    grid: { left: 64, right: 16, top: 12, bottom: 28 },
+    grid: { left: 64, right: 16, top: 12, bottom: 42 },
     xAxis: {
       type: 'category',
       data: runs.map(runLabel),
       axisLine: { lineStyle: { color: line } },
       axisTick: { show: false },
-      axisLabel: { color: text },
+      axisLabel: { color: text, formatter: runAxisLabel },
     },
     yAxis: {
       type: 'value',
