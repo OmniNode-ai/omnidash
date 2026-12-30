@@ -1,0 +1,57 @@
+# SPDX-FileCopyrightText: 2026 OmniNode.ai Inc.
+# SPDX-License-Identifier: MIT
+schema_version: "1.0.0"
+ticket_id: "OMN-28688"
+title: "The Runs figure on the dashboard says the number of runs that its table lists, also when a run has no readable time"
+summary: >-
+  AC1 to AC3 of OMN-28688, each bound to its own cases of one vitest file. Each check fails at the merge base. The change is
+  in the dashboard only: no stored data and no projection changes.
+is_seam_ticket: false
+interface_change: false
+interfaces_touched: []
+requirements:
+  - id: "req-omn28688-runs-figure"
+    statement: "For All time, the Runs figure and the figures beside it count every run that the Runs table lists; a window of days counts only runs that are on a day."
+    acceptance:
+      - id: "AC1"
+        statement: >-
+          AC1: given 4 runs, one with no readable time, and All time chosen, the Runs figure on the Runs page and the one in the summary charts both say 4, as the table does -- falsifier: npx vitest run tests/pages/local -t runs_figure_equals_table
+      - id: "AC2"
+        statement: >-
+          AC2: with a window of days chosen, a run with no readable time is on no day, so the figures of the window stay as they are without it, and All time counts it again -- falsifier: npx vitest run tests/pages/local -t runs_figure_window
+      - id: "AC3"
+        statement: >-
+          AC3: pass rate, failed runs and median duration for All time are counted over the same runs as the Runs figure -- falsifier: npx vitest run tests/pages/local -t runs_figure_same_runs, where the run with no time is a failed run
+evidence_requirements: []
+emergency_bypass:
+  enabled: false
+  justification: ""
+  follow_up_ticket_id: ""
+dod_evidence:
+  - id: "dod-omn28688-ac1"
+    description: >-
+      AC1: the test draws the Runs figures, the summary charts and the Runs table for 4 runs, one with no time, an unreadable time, an empty time or no time fields, and compares the three numbers. It also opens the whole Runs page.
+    source: "manual"
+    binds_ac: ["AC1"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "bash -c 'npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/pages/local/runs-figure.omn28688.test.tsx -t runs_figure_equals_table'"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn28688-ac2"
+    description: >-
+      AC2: the test compares the figures and the charts by day of Today, 7 days and a custom range with and without the run that has no time, and changes from All time to 7 days and back.
+    source: "manual"
+    binds_ac: ["AC2"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "bash -c 'npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/pages/local/runs-figure.omn28688.test.tsx -t runs_figure_window'"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn28688-ac3"
+    description: >-
+      AC3: the run with no time is a failed run of 9 s; the test reads Failed, Pass rate, the median and p95 duration and the failure causes with it.
+    source: "manual"
+    binds_ac: ["AC3"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "bash -c 'npm ci --prefer-offline --no-audit --no-fund && npx vitest run tests/pages/local/runs-figure.omn28688.test.tsx -t runs_figure_same_runs'"
+        cwd: "${OMNI_HOME}/omnidash"

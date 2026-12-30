@@ -188,7 +188,7 @@ function PassRateTrend({ days }: { days: InsightDay[] }) {
 function ActivityHeatmap({ runs, days, window }: { runs: InsightRun[]; days: readonly string[]; window: ActivityWindow }) {
   const counts = days.map(day => {
     const hours = new Array<number>(24).fill(0);
-    for (const run of runs) if (run.day === day) hours[run.hour] = hours[run.hour]! + 1;
+    for (const run of runs) if (run.day === day && run.hour !== null) hours[run.hour] = hours[run.hour]! + 1;
     return hours;
   });
   const grid = { days: [...days], counts, max: Math.max(0, ...counts.flat()) };
@@ -282,7 +282,8 @@ function ModelScoreboard({ runs }: { runs: InsightRun[] }) {
 }
 
 /** A cause's first or last seen, as UTC minutes ("2026-10-18 08:20 UTC"), with the exact served time kept. */
-function SeenAt({ label, at }: { label: string; at: number }) {
+function SeenAt({ label, at }: { label: string; at: number | null }) {
+  if (at === null) return <>{label} not recorded</>;
   const iso = new Date(at).toISOString();
   return <>{label} <time dateTime={iso} title={iso}>{`${iso.slice(0, 10)} ${iso.slice(11, 16)} UTC`}</time></>;
 }
@@ -478,7 +479,7 @@ function selectedRuns(runs: readonly InsightRun[], now: number, window: Activity
   if (window.kind === 'all') return [...runs];
   if (window.kind === 'days') return windowRuns(runs, now, window.days);
   if (window.start === '' || window.end === '' || window.end < window.start) return [];
-  return runs.filter(run => run.day >= window.start && run.day <= window.end);
+  return runs.filter(run => run.day !== null && run.day >= window.start && run.day <= window.end);
 }
 
 function plottedDays(runs: readonly InsightRun[], now: number, window: ActivityWindow, servedDays: readonly ServedDay[] | null = null): string[] {
@@ -681,8 +682,9 @@ export function MeteringActivityInsights({ rows, now, unavailable, window, displ
 }
 
 function allTimeDays(runs: readonly InsightRun[], now: number): number {
-  if (runs.length === 0) return 7;
-  const oldest = Math.min(...runs.map(run => Date.parse(`${run.day}T00:00:00Z`)));
+  const days = runs.flatMap(run => (run.day === null ? [] : [Date.parse(`${run.day}T00:00:00Z`)]));
+  if (days.length === 0) return 7;
+  const oldest = Math.min(...days);
   const today = Date.parse(`${new Date(now).toISOString().slice(0, 10)}T00:00:00Z`);
   return Math.max(7, Math.round((today - oldest) / 86_400_000) + 1);
 }
@@ -742,15 +744,18 @@ export function InsightsSection({ decisions, now, view = 'all', onInspectFailure
   const rowChartsUncovered = rowsUncovered && servedDays === null;
   const rowFailuresUncovered = rowsUncovered && servedFailures === null;
   const notFullWindow = <EmptyState className="ins-empty">{NOT_MEASURED_FULL_WINDOW}</EmptyState>;
-  const chartRuns = all.filter(run => chartDaysList.includes(run.day));
+  const chartRuns = all.filter(run => run.day !== null && chartDaysList.includes(run.day));
   const chartDays = withServedTotals(seriesForDays(chartRuns, chartDaysList), servedDays);
+  // OMN-28688: with no run on any day there is no day to draw; the figures beside the charts still count the runs.
+  const datedCount = all.filter(run => run.day !== null).length;
+  const noDays = window.kind === 'all' && servedDays === null && datedCount === 0 ? <EmptyState className="ins-empty">No runs with a date</EmptyState> : null;
   // Each row-drawn chart below is gated by the one coverage test above; served totals and categories are drawn whatever the rows reach.
   const taskMix = rowsUncovered ? notFullWindow : <TaskMix runs={runs} />;
-  const passRate = rowChartsUncovered ? notFullWindow : <PassRateTrend days={chartDays} />;
+  const passRate = noDays ?? (rowChartsUncovered ? notFullWindow : <PassRateTrend days={chartDays} />);
   const failures = servedFailures !== null ? <ServedFailureCategories categories={servedFailures} /> : rowFailuresUncovered ? notFullWindow : <FailureCauses runs={runs} onInspectFailure={onInspectFailure} />;
   const duration = rowsUncovered ? notFullWindow : <DurationHistogram runs={runs} />;
   const models = rowsUncovered ? notFullWindow : <ModelScoreboard runs={runs} />;
-  const hours = rowsUncovered ? notFullWindow : <ActivityHeatmap runs={runs} days={chartDaysList} window={window} />;
+  const hours = noDays ?? (rowsUncovered ? notFullWindow : <ActivityHeatmap runs={runs} days={chartDaysList} window={window} />);
   // The exposure returns only its latest rows. A calendar axis is not proof
   // that earlier days contain no runs; disclose the actual received span.
   // OMN-27474 AC52: the span is of the times that place the runs, as the charts beside it draw them.
@@ -758,22 +763,25 @@ export function InsightsSection({ decisions, now, view = 'all', onInspectFailure
   const utcTime = (time: number) => new Date(time).toISOString().slice(0, 19).replace('T', ' ');
   const servedSpan = times.length === 0 ? 'No dated runs served' : `${utcTime(Math.min(...times))}–${utcTime(Math.max(...times))} UTC`;
   const servedCount = decisions.length;
-  const undatedCount = servedCount - all.length;
+  const undatedCount = servedCount - datedCount;
   const customIncomplete = window.kind === 'custom' && (window.start === '' || window.end === '');
   const customReversed = window.kind === 'custom' && window.start !== '' && window.end !== '' && window.end < window.start;
   // OMN-21970 AC3: a complete read is every served run, so the caption no longer calls them the latest ones.
   // OMN-27474 AC53: with runs from the oldest end loaded too, they are the loaded runs, neither the latest nor all.
   const partial = !complete && olderLoaded;
   const readRuns = `${count(servedCount)} ${partial ? 'loaded' : 'served'} runs`;
-  const wholeRead = window.kind === 'all' ? undatedCount === 0 : window.kind === 'custom' && (customIncomplete || customReversed || runs.length === 0);
+  const wholeRead = window.kind === 'all' ? runs.length === servedCount : window.kind === 'custom' && (customIncomplete || customReversed || runs.length === 0);
   const population = `${wholeRead ? `${complete || partial ? '' : 'Latest '}${readRuns}`
     : `${count(runs.length)} of the ${complete || partial ? '' : 'latest '}${readRuns}`} · ${windowCaption(window)}`;
-  const undated = undatedCount > 0 ? ` · ${count(undatedCount)} undated ${undatedCount === 1 ? 'row' : 'rows'} excluded` : '';
+  // OMN-28688: All time counts a run with no readable time, as the Runs table lists it; a window of days leaves it out.
+  const undated = undatedCount > 0 ? ` · ${count(undatedCount)} undated ${undatedCount === 1 ? 'row' : 'rows'} ${window.kind === 'all' ? 'counted, on no day' : 'excluded'}` : '';
   const limitLine = chartLimitLine(undatedCount);
   const earlier = complete ? '' : partial ? ' · Runs not loaded are not included' : ' · Earlier activity is not included';
+  // A panel that draws days only (the Overview's Runs and Tokens per day) has nothing to draw when no run has a day.
+  const shownCount = window.kind === 'all' && (view === 'runs' || view === 'tokens') ? datedCount : runs.length;
   const emptyMessage = customIncomplete ? 'Choose both UTC dates for this range'
     : customReversed ? 'End date must be on or after the start date'
-      : runs.length === 0 ? window.kind === 'custom' ? 'No runs in this date range'
+      : shownCount === 0 ? window.kind === 'custom' ? 'No runs in this date range'
         : window.kind === 'all' ? 'No runs in served data'
           : window.kind === 'days' && window.days === 1 ? 'No runs today' : `No runs in the last ${window.kind === 'days' ? window.days : chartDaysList.length} days`
         : null;
@@ -815,7 +823,7 @@ export function InsightsSection({ decisions, now, view = 'all', onInspectFailure
       {emptyMessage !== null ? <EmptyState className="ins-empty" aria-label="Insights">{emptyMessage}</EmptyState> : (
         <div className="overview-chart-sections">
           {view === 'all' && <RunWindowKpis readBackTo={readBackTo} runs={runs} decisions={decisions} now={now} days={window.kind === 'days' ? window.days : chartDaysList.length} label={windowCaption(window)} comparisonEnabled={window.kind === 'days'} uncovered={rowsUncovered} />}
-          {view !== 'analysis' && <ChartSection concept="activity" title="Activity over time">{rowChartsUncovered ? notFullWindow : <><RunsPerDay days={chartDays} /><TokensPerDay days={chartDays} /></>}</ChartSection>}
+          {view !== 'analysis' && <ChartSection concept="activity" title="Activity over time">{noDays ?? (rowChartsUncovered ? notFullWindow : <><RunsPerDay days={chartDays} /><TokensPerDay days={chartDays} /></>)}</ChartSection>}
           {view === 'summary' && <ChartSection concept="quality-outcomes" title={servedFailures !== null ? 'Failed checks by category' : 'Why runs failed'}>{servedFailures !== null
             ? <ServedFailureCategories categories={servedFailures} limit={3} /> : rowFailuresUncovered ? notFullWindow : <FailureCauses runs={runs} limit={3} />}</ChartSection>}
           {/* Lakshman 2026-11-05 ("run page should be fully organised and logically ... visually attractive"): on Runs the six
