@@ -27,14 +27,14 @@ import { Badge, ConfirmDialog, DashboardTabs, DataTable, Dialog, Dropdown, Empty
 import { Bot, ChartArea, CircleCheck, CircleDollarSign, FileJson, FileSpreadsheet, Gauge, Layers, ListChecks, Server, Timer, TriangleAlert } from '@/theme/design-system/icons';
 import { isExperimentRow, isFixtureRow } from '@/pages/local/fixture-rows';
 import { failureCauseLabel, failureDetailText, requestedModelText, taskLabel, tierLabel } from '@/pages/local/plain-text';
-import { causeLabelOf, useRunFilter, type RunFilter } from '@/pages/local/run-filter';
+import { causeLabelOf, RESULT_LABELS, useRunFilter, type RunFilter } from '@/pages/local/run-filter';
 import { Meter } from '@/theme/design-system/charts';
 import { ConceptIcon, FieldIcon } from '@/components/dashboard/FieldIcon';
 import { fieldTone, isUnavailableField } from '@/components/dashboard/field-identity';
 import { useModelColor, useModelIdentityStyle } from '@/components/dashboard/model-tiers';
 import { fixed as fmtFixed, localeDate as fmtLocaleDate } from '@/theme/format';
 import { runPlacedAt, runPlacedStamp } from '@/pages/local/insights';
-import { CellTime, COST_NOT_MEASURED, CopyButton, CostCell, FIRST_RUN_COMMAND, Readable, type Row, RunRef, type RunViewProps, age, asRecords, byRunTime, causeOf, causeTextOf, costOf, displayCauseOf, duration, failureDetailOf, indexBy, isMissing, measuredText, modelOrUnknown, newestFirst, recorded, recordedTokens, runModelledCell, statusOf, tierOf, tokensTitle, utcDay } from '@/pages/local/page-shared';
+import { CellTime, COST_NOT_MEASURED, CopyButton, CostCell, FIRST_RUN_COMMAND, Readable, type Row, RunRef, type RunViewProps, age, asRecords, byRunTime, causeOf, causeTextOf, costOf, displayCauseOf, duration, failureDetailOf, indexBy, isMissing, measuredText, modelOrUnknown, newestFirst, recorded, recordedTokens, runModelledCell, statusOf, tierOf, tokensTitle, UNTESTED_SENTENCE, utcDay } from '@/pages/local/page-shared';
 import { OutcomePill } from '@/pages/local/page-workflow';
 import { RunChartsSlot, RunRoutingSlot } from '@/pages/local/page-headline';
 
@@ -103,9 +103,6 @@ export function NewestRunLine({ decisions, now = Date.now() }: { decisions: read
     </p>
   );
 }
-
-/** The Overview's result buttons, one label for each value the filter takes. */
-const RESULT_LABELS: Readonly<Record<RunFilter['result'], string>> = { all: 'All', passed: 'Passed', failed: 'Failed', 'Not tested': 'Not tested' };
 
 /** A bounded preview; full records, filters and charts belong on Runs. */
 export function OverviewRunPreview({ decisions, sessions, now = Date.now() }: RunViewProps) {
@@ -925,7 +922,6 @@ export function runModelColumnWidth(runs: readonly Row[]): number {
   const fit = Math.ceil(longest * MODEL_CHAR_PX) + MODEL_CELL_PADDING_PX;
   return Math.min(RUN_COLUMN_WIDTHS.model!, Math.max(MODEL_COLUMN_MIN_PX, fit));
 }
-const UNTESTED_SENTENCE = 'The code came back, but the request named no tests, so nobody checked it.';
 /** The dialog's first fact, a failed run's cause, which goes with its status at the dialog's head. */
 const RUN_OUTCOME_FACT = 'outcome-cause';
 /** OMN-27474 AC54: the run's model call time. It has no column of its own, so it is a fact of the dialog only. */

@@ -6,14 +6,13 @@ title: "The runs page says Not tested, with the reason, for a coding run nobody 
 summary: >-
   AC1, AC2 and AC3 of OMN-28754, each bound to its own cases of one vitest file that fail at the merge base. The change is
   in the dashboard only: it reads the served quality gate detail and changes no stored data. A second reader, who wrote none
-  of the change, accepted AC1, AC2 and AC3. AC4 was read on a lab host with a real untested run, in a test namespace, on
-  page source that has not changed since. A later reader refused AC4 because its browser test failed under load on a
-  connection reset of its own; the test now retries that fetch and also fails on a fault of the page during its first
+  of the change, accepted AC1, AC2 and AC3. AC4 was read on a lab host with a real untested run, in a test namespace. The page
+  source has since changed by merges of dev and by a move of two constants into the neighbouring files. A later reader
+  refused AC4 because its browser test failed under load on a connection reset of its own; the test now retries that fetch and also fails on a fault of the page during its first
   visit. Another reader, who wrote none of the change, then accepted AC4.
 is_seam_ticket: false
 interface_change: false
 interfaces_touched: []
-delivers: ["AC4"]
 context:
   ac_binding_provenance:
     dod-omn28754-ac1:

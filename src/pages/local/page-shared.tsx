@@ -96,6 +96,7 @@ type RunStatus = 'passed' | 'failed' | 'Not tested' | 'Not graded' | 'Not record
  */
 export const NO_NAMED_TESTS_UNTESTED_REASON = 'UNTESTED: passes_existing_tests: the request named no tests, so the code '
   + 'answer was decided by its contract checks alone and was not run; name tests to have it graded on them';
+export const UNTESTED_SENTENCE = 'The code came back, but the request named no tests, so nobody checked it.';
 
 /**
  * A served boolean, read as Postgres sends it (true/false) or as the local SQLite store does (1/0), which has no

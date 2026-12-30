@@ -13,6 +13,9 @@ export interface RunFilter {
   cause: string | null;
 }
 
+/** The Overview's result buttons, one label for each value the filter takes. */
+export const RESULT_LABELS: Readonly<Record<RunFilter['result'], string>> = { all: 'All', passed: 'Passed', failed: 'Failed', 'Not tested': 'Not tested' };
+
 interface RunFilterState {
   filter: RunFilter;
   setFilter: (next: Partial<RunFilter>) => void;
