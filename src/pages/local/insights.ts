@@ -11,6 +11,7 @@
  */
 
 import { runDurationOf } from '@/contracts/run-duration';
+import { failureCauseKey } from './plain-text';
 
 export type InsightStatus = 'passed' | 'failed' | null;
 
@@ -63,12 +64,12 @@ function utcDay(time: number): string {
   return new Date(time).toISOString().slice(0, 10);
 }
 
-/** The label a failure detail leads with, before its first colon ("MALFORMED: ..." → "MALFORMED"). */
+/** The label a failure detail leads with, before its first colon ("MALFORMED: ..." → "MALFORMED"), by its one key. */
 function causeLabel(detail: unknown): string {
   const served = text(detail);
   if (served === null) return NOT_RECORDED;
   const head = served.split(':')[0]!.trim();
-  return head === '' ? NOT_RECORDED : head;
+  return head === '' ? NOT_RECORDED : failureCauseKey(head);
 }
 
 /**
@@ -78,7 +79,8 @@ function causeLabel(detail: unknown): string {
  * terminal_failure_cause until omnimarket adds it (OMN-19919 AC4); until then every run falls back to the label.
  */
 export function failureCauseOf(row: Readonly<Record<string, unknown>>): string {
-  return typedFailureCauseOf(row) ?? causeLabel(row.quality_gate_detail);
+  const typed = typedFailureCauseOf(row);
+  return typed === null ? causeLabel(row.quality_gate_detail) : failureCauseKey(typed);
 }
 
 /**

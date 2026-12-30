@@ -1,0 +1,49 @@
+{
+  "refresh_note": "A saved copy of the enum values at each named commit. To refresh, copy every member of each enum from its path and set its commit.",
+  "sources": [
+    {
+      "repo": "omnimarket",
+      "path": "src/omnimarket/enums/enum_delegation_failure_class.py",
+      "enum": "EnumDelegationFailureClass",
+      "commit": "a04222d9a5a90297acd21c83b5cf9f8ec5741c30",
+      "members": [
+        "model_unavailable",
+        "rate_limited",
+        "timeout",
+        "invalid_json",
+        "quality_gate_failed",
+        "rubric_failed",
+        "context_too_large",
+        "pricing_unknown",
+        "provider_auth_failed",
+        "provider_credential_missing",
+        "model_attribution_mismatch",
+        "runtime_restart_during_delegation",
+        "provider_model_not_found",
+        "provider_billing",
+        "provider_account_refused",
+        "credentials_exhausted",
+        "unexpected_tool_format",
+        "unknown"
+      ]
+    },
+    {
+      "repo": "omnibase_core",
+      "path": "src/omnibase_core/enums/enum_delegation_terminal_failure_cause.py",
+      "enum": "EnumDelegationTerminalFailureCause",
+      "commit": "2e2508025bfdfb97445e2689c10ad881b35c5a12",
+      "members": [
+        "provider_quota_exhausted",
+        "auth_failed",
+        "provider_error",
+        "quality_gate_refused",
+        "timeout",
+        "no_terminal",
+        "runtime_shutdown",
+        "refused_before_dispatch",
+        "returned_to_caller",
+        "settings_store_unavailable"
+      ]
+    }
+  ]
+}

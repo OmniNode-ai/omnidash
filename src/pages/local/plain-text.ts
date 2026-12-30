@@ -9,13 +9,23 @@ import { isUnavailableField } from '@/components/dashboard/field-identity';
 /** The one plain waiting line for a figure whose source is not served yet. */
 export const NOT_AVAILABLE_YET = 'Not measured';
 
-// EnumDelegationTerminalFailureCause names what decided a run. These are
-// presentation labels only: the original enum still owns filtering and URLs.
+// EnumDelegationTerminalFailureCause names what decided a run, EnumDelegationFailureClass why a provider call failed
+// (OMN-28740: a cloud run carries the second in its detail). These are presentation labels only: the original enums still
+// own filtering and URLs. failure-codes.recorded.json holds a copy of both lists; a code there without words fails a test.
 const FAILURE_CAUSE_LABELS: Readonly<Record<string, string>> = {
   provider_quota_exhausted: 'Provider quota exhausted', auth_failed: 'Authentication failed',
   provider_error: 'Provider error', quality_gate_refused: 'Quality gate refused', timeout: 'Timed out',
   no_terminal: 'Run completion not recorded', runtime_shutdown: 'Runtime stopped',
   refused_before_dispatch: 'Refused before dispatch', returned_to_caller: 'Returned to caller',
+  settings_store_unavailable: 'Settings store did not answer',
+  provider_billing: 'No credit or billing problem at the provider', provider_model_not_found: 'Model not offered by the provider',
+  provider_auth_failed: 'Key rejected by the provider', provider_account_refused: 'Account refused by the provider',
+  provider_credential_missing: 'Provider key missing', credentials_exhausted: 'No stored key worked',
+  rate_limited: 'Rate limited by the provider', model_unavailable: 'Model not available',
+  model_attribution_mismatch: 'Endpoint serves a different model', context_too_large: 'Prompt too long for the model',
+  invalid_json: 'Answer was not valid JSON', unexpected_tool_format: 'Unexpected tool call from the model',
+  quality_gate_failed: 'Quality gate failed', rubric_failed: 'Rubric check failed', pricing_unknown: 'Model price unknown',
+  runtime_restart_during_delegation: 'Runtime restarted during the run', unknown: 'Unknown failure',
 };
 
 const LEGACY_FAILURE_LABELS: Readonly<Record<string, string>> = {
@@ -23,20 +33,64 @@ const LEGACY_FAILURE_LABELS: Readonly<Record<string, string>> = {
   TASK_MISMATCH: 'Task mismatch', SCHEMA_VIOLATION: 'Schema violation',
 };
 
+const REASON_UNAVAILABLE = 'Failure reason unavailable';
+const DETAILS_UNAVAILABLE = 'Failure details unavailable';
+
+// OMN-28740: how the cloud writes a provider's refusal: PROVIDER_BILLING (HTTP 429 for model 'gpt-6.2-sol'), sometimes with
+// a sentence after it (omnimarket's describe_provider_refusal). The page writes its own line from the class, status and model.
+const REFUSAL = /^([A-Z][A-Z0-9_]*) \((?:HTTP (\d{3})|provider error|no status)\b/;
+const REFUSED_MODEL = /^ for model (['"])(.*?)\1\)/;
+/** The form of a model name; a long run of hex characters alone is an id or a key, never a model. */
+const MODEL_NAME = /^(?![0-9a-fA-F]{32,}$)[A-Za-z0-9][\w.:/@+-]{0,99}$/;
+/** A topic, a table or field name, or a typed code. */
+const INTERNAL_NAME = /\b[A-Z]{2,}(?:_[A-Z0-9]+)*:|^[A-Z][A-Z0-9_]*$|[a-z0-9-]+(?:\.[a-z0-9-]+)*\.v\d+|\b[a-z]+(?:_[a-z0-9]+)+\b|\b[A-Z]{2,}(?:_[A-Z0-9]+)+\b/;
+/** The shapes of a provider key, with those of omnimarket's key_shapes.py for the model providers. */
+const KEY_TEXT = new RegExp([
+  /\b(?:sk|pk|rk|gsk|xai|pplx|csk|ghp|gho|cred)[-_][\w-]{6,}/, /\bsk-[\w-]{3,}/, /\bAIza[\w-]{10,}/, /\bAQ\.[\w-]{10,}/,
+  /\bfw_[A-Za-z0-9]{12,}/, /\bhf_[A-Za-z0-9]{16,}/, /\br8_[A-Za-z0-9]{20,}/, /\bnvapi-[\w-]{16,}/, /\bub_live_[\w-]{8,}/, /\bA[KS]IA[A-Z0-9]{12,}/,
+  // A key that the provider masked: a known prefix, then stars or dots.
+  /\b(?:sk-|fw_|hf_|AQ\.|AIza|nvapi-|ub_live_)[\w-]*(?:\*|\.{2}|…)/,
+  // 32 or more hex characters (Z.AI's key starts with 32). Exactly 40 is a commit id and stays readable.
+  /\b(?![0-9a-fA-F]{40}\b)[0-9a-fA-F]{32,}\b/,
+  // A long run of small letters, capitals and digits.
+  /\b(?=[A-Za-z]*\d)(?=[A-Z0-9]*[a-z])(?=[a-z0-9]*[A-Z])[A-Za-z0-9]{24,}\b/,
+].map(shape => shape.source).join('|'));
+
+/**
+ * OMN-28740: the one key of a failure cause, for the filter, the Overview list and the links. A refusal is its class alone,
+ * so the same reason with another model or status is one cause; a class of either enum is that enum's value, whichever way
+ * it is written. Text that holds a key is never a cause. Anything else is its own key, as served.
+ */
+export function failureCauseKey(served: string): string {
+  const cause = served.trim();
+  const code = REFUSAL.exec(cause)?.[1] ?? cause;
+  if (code === 'KEY_REJECTED') return 'provider_auth_failed';
+  if (code === code.toUpperCase() && Object.hasOwn(FAILURE_CAUSE_LABELS, code.toLowerCase())) return code.toLowerCase();
+  return KEY_TEXT.test(code) ? REASON_UNAVAILABLE : code;
+}
+
 export function failureCauseLabel(cause: unknown): string {
   if (cause === null || cause === undefined) return 'Not recorded';
-  if (typeof cause !== 'string') return 'Failure reason unavailable';
-  const code = cause.trim();
+  if (typeof cause !== 'string') return REASON_UNAVAILABLE;
+  const code = failureCauseKey(cause);
   if (code === '' || code === 'Not recorded') return 'Not recorded';
   if (code === 'none') return 'None';
   if (Object.hasOwn(FAILURE_CAUSE_LABELS, code)) return FAILURE_CAUSE_LABELS[code];
-  return Object.hasOwn(LEGACY_FAILURE_LABELS, code) ? LEGACY_FAILURE_LABELS[code] : 'Failure reason unavailable';
+  return Object.hasOwn(LEGACY_FAILURE_LABELS, code) ? LEGACY_FAILURE_LABELS[code] : REASON_UNAVAILABLE;
 }
 
 /** Keep readable detail; an opaque internal diagnostic remains explicitly unavailable. */
 export function failureDetailText(detail: string): string {
-  const exactCode = detail.trim();
-  if (Object.hasOwn(FAILURE_CAUSE_LABELS, exactCode)) return FAILURE_CAUSE_LABELS[exactCode];
+  const served = detail.trim();
+  const refusal = REFUSAL.exec(served);
+  const code = failureCauseKey(served);
+  if (Object.hasOwn(FAILURE_CAUSE_LABELS, code)) {
+    const model = refusal ? REFUSED_MODEL.exec(served.slice(refusal[0].length))?.[2] : undefined;
+    const named = model !== undefined && MODEL_NAME.test(model) && !INTERNAL_NAME.test(model) && !KEY_TEXT.test(model);
+    const facts = [named && `model ${model}`, refusal?.[2] && `HTTP ${refusal[2]}`].filter(Boolean).join(', ');
+    return facts ? `${FAILURE_CAUSE_LABELS[code]} (${facts})` : FAILURE_CAUSE_LABELS[code];
+  }
+  if (refusal || KEY_TEXT.test(served)) return DETAILS_UNAVAILABLE;
   const codes = Object.keys(FAILURE_CAUSE_LABELS).filter(code => code.includes('_'));
   const text = detail
     .replace(new RegExp(`\\b(?:${codes.join('|')})\\b`, 'g'), code => FAILURE_CAUSE_LABELS[code])
@@ -44,9 +98,8 @@ export function failureDetailText(detail: string): string {
       (_, separator: string, code: string) => `${separator}${LEGACY_FAILURE_LABELS[code]}: `)
     .replace(/(^|;\s*)(?:[A-Z][A-Z0-9_]*|[a-z]+(?:_[a-z0-9]+)+):\s*/g, '$1')
     .replace(/\bcode_generation\b/g, 'code generation');
-  if (!/[\p{L}\p{N}]/u.test(text)) return 'Failure details unavailable';
-  return /\b[A-Z]{2,}(?:_[A-Z0-9]+)*:|^[A-Z][A-Z0-9_]*$|[a-z0-9-]+(?:\.[a-z0-9-]+)*\.v\d+|\b[a-z]+(?:_[a-z0-9]+)+\b|\b[A-Z]{2,}(?:_[A-Z0-9]+)+\b/.test(text)
-    ? 'Failure details unavailable' : text;
+  if (!/[\p{L}\p{N}]/u.test(text)) return DETAILS_UNAVAILABLE;
+  return INTERNAL_NAME.test(text) ? DETAILS_UNAVAILABLE : text;
 }
 
 /** "Not available yet: <what>" when what is missing can be named in plain words; the bare line when it cannot. */
