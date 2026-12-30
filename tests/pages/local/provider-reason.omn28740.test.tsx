@@ -82,7 +82,7 @@ describe('provider_reason_model_not_found (AC2)', () => {
     expect(words()).not.toMatch(/PROVIDER_MODEL_NOT_FOUND|unavailable/);
   });
 
-  it.each(['openai/gpt-6.2-sol', 'example-vendor/model-a:free', 'us.anthropic.claude-sonnet-5-20260929-v1:0'])('F3: names %s whole', name => {
+  it.each(['openai/gpt-6.2-sol', 'example-vendor/model-a:free', 'eu.example-vendor.model-b-5-20260929-v1:0'])('F3: names %s whole', name => {
     showRuns([failed('run-x', `PROVIDER_MODEL_NOT_FOUND (HTTP 404 for model '${name}'): Name another one.`)]);
     expect(cell()).toHaveTextContent(NOT_OFFERED);
     expect(cell().title).toBe(`${NOT_OFFERED} (model ${name}, HTTP 404)`);
