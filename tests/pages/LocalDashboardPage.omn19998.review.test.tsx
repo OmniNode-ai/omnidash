@@ -4,6 +4,7 @@
 //   R1  after one failed poll the held snapshot carries failure and lastGoodAt, and decisionsWalkFor dropped previous
 //   R2  that drop made the Runs page fall from the runs it holds to the newest 500 runs until Refresh
 //   R3  a timer tick superseded an in-flight read, so a read slower than the tick was never shown
+//   R4  a timer tick started a second load over a Refresh that had not answered yet
 // OMN-19998: no load walks the history any more, so the rows the page holds are the ones a Load more press read; R2 and R3
 // hold the press's rows through a failed poll and through a press slower than the tick.
 import { act, fireEvent, render, screen } from '@testing-library/react';
@@ -19,7 +20,11 @@ const harness = vi.hoisted(() => ({
   runs: 0,
   /** Milliseconds each since-page read takes to answer (a slow walk); 0 answers at once. */
   pageDelayMs: 0,
+  /** Milliseconds each newest-page read takes to answer; 0 answers at once. */
+  newestDelayMs: 0,
   failNewest: false,
+  /** Exposure catalogue requests: every load of the page starts with one. */
+  censusReads: 0,
 }));
 
 // OMN-26056: this test is written for the former 30 s refresh and unwindowed decisions read, so it pins them; the shipped
@@ -66,6 +71,7 @@ vi.mock('@/data-source', () => {
         const all = rows(harness.runs);
         const since = params?.since;
         if (since === undefined) {
+          if (harness.newestDelayMs > 0) await new Promise<void>(resolve => setTimeout(resolve, harness.newestDelayMs));
           if (harness.failNewest) return snapshot([], { failure: { kind: 'error', message: 'newest read failed' } });
           const newest = [...all].reverse().slice(0, 500);
           return snapshot(newest, harness.runs > 500 ? { truncated: true, nextCursor: '0' } : {});
@@ -86,12 +92,14 @@ vi.mock('@/data-source/projection-tenant', async (importOriginal) => ({
   resolveConfiguredTenant: () => 'tenant-a',
 }));
 vi.mock('@/data-source/exposure-census', () => ({
-  fetchExposureCensus: async () => ({
-    rows: [...harness.reachable].map((topic) => ({ topic, reachability: 'reachable' })),
-  }),
+  fetchExposureCensus: async () => {
+    harness.censusReads += 1;
+    return { rows: [...harness.reachable].map((topic) => ({ topic, reachability: 'reachable' })) };
+  },
 }));
 
 import { LocalDashboardPage } from '@/pages/LocalDashboardPage';
+import { requestLocalPageRefresh } from '@/services/local-page-refresh';
 
 async function settle() {
   await act(async () => { await vi.advanceTimersByTimeAsync(0); });
@@ -109,7 +117,9 @@ describe('OMN-24473: a timer poll keeps the Runs page history', () => {
     harness.reachable = new Set([DECISIONS]);
     harness.runs = 0;
     harness.pageDelayMs = 0;
+    harness.newestDelayMs = 0;
     harness.failNewest = false;
+    harness.censusReads = 0;
   });
   afterEach(() => { vi.useRealTimers(); });
 
@@ -165,5 +175,23 @@ describe('OMN-24473: a timer poll keeps the Runs page history', () => {
     expect(decisionsCalls().filter(call => call.params?.since === undefined)).toHaveLength(2);
     await act(async () => { await vi.advanceTimersByTimeAsync(15_000); });
     expect(screen.getByText(PRESSED_TEXT)).toBeInTheDocument();
+  });
+
+  // R4: a tick that lands while the viewer's Refresh is still reading starts no load over it. The read takes 4 s,
+  // inside the loader's 5 s deadline, and is pressed 2 s before the 30 s tick. The loader shares an identical read in
+  // flight, so the second load is counted by its catalogue request, not by a second decisions request.
+  it('R4: a timer tick during an unanswered Refresh starts no second load, and the next tick loads again', async () => {
+    harness.runs = 10;
+    render(<LocalDashboardPage pageName="runs" />);
+    await settle();
+    await act(async () => { await vi.advanceTimersByTimeAsync(28_000); });
+    harness.newestDelayMs = 4_000;
+    await act(async () => { requestLocalPageRefresh(); await vi.advanceTimersByTimeAsync(0); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(3_000); });
+    // The mount and the Refresh; the tick at 30 s started nothing.
+    expect(harness.censusReads).toBe(2);
+    harness.newestDelayMs = 0;
+    await act(async () => { await vi.advanceTimersByTimeAsync(29_000); });
+    expect(harness.censusReads).toBe(3);
   });
 });
