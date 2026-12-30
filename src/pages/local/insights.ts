@@ -17,15 +17,15 @@ export type InsightStatus = 'passed' | 'failed' | null;
 
 export interface InsightRun {
   /** When the run was last written, the order the rows are served in (when it was created, if that cannot be read): how
-   * recent it is, never the day it counts on. */
+   * recent it is, never the day it counts on. NaN when neither can be read (OMN-28688). */
   at: number;
   /** True when the run has no readable written time, so `at` is its created time and says nothing about how far back a
    * read, served newest written first, went (OMN-27474 AC51). */
   writtenUnknown?: true;
-  /** UTC calendar day it counts on, YYYY-MM-DD (runPlacedAt). */
-  day: string;
-  /** UTC hour of the same time, 0 to 23. */
-  hour: number;
+  /** UTC calendar day it counts on, YYYY-MM-DD (runPlacedAt); null for a run with no readable time, which is on no day. */
+  day: string | null;
+  /** UTC hour of the same time, 0 to 23; null with the day. */
+  hour: number | null;
   status: InsightStatus;
   cause: string | null;
   durationMs: number | null;
@@ -136,21 +136,24 @@ export function runPlacedAt(row: Readonly<Record<string, unknown>>): number {
   return readTime(runPlacedStamp(row));
 }
 
-/** Served rows → runs. A row with no readable time cannot be placed in a window or on a day, so it is left out. */
+/**
+ * Served rows → runs, one for each row the Runs table lists. OMN-28688: a row with no readable time is a run on no day
+ * (day null): figures for All time count it, and a window, a chart by day or a trend, which ask for a day, never do.
+ */
 export function toInsightRuns(rows: readonly unknown[]): InsightRun[] {
   const runs: InsightRun[] = [];
   for (const raw of rows) {
-    if (raw === null || typeof raw !== 'object') continue;
+    if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) continue;
     const row = raw as Record<string, unknown>;
     const placed = runPlacedAt(row);
-    if (!Number.isFinite(placed)) continue;
+    const dated = Number.isFinite(placed);
     const written = readTime(row.written_at);
     const status = runVerdict(row);
     runs.push({
       at: Number.isFinite(written) ? written : placed,
       ...(Number.isFinite(written) ? {} : { writtenUnknown: true as const }),
-      day: utcDay(placed),
-      hour: new Date(placed).getUTCHours(),
+      day: dated ? utcDay(placed) : null,
+      hour: dated ? new Date(placed).getUTCHours() : null,
       status,
       cause: status === 'failed' ? failureCauseOf(row) : null,
       // OMN-24615 AC8: the run's served duration (execution_ms), never the model call time.
@@ -174,7 +177,7 @@ export function windowDays(now: number, days: number): string[] {
 
 export function windowRuns(runs: readonly InsightRun[], now: number, days: number): InsightRun[] {
   const included = new Set(windowDays(now, days));
-  return runs.filter(run => included.has(run.day));
+  return runs.filter(run => run.day !== null && included.has(run.day));
 }
 
 export interface InsightSummary {
@@ -250,7 +253,7 @@ export function hourGrid(runs: readonly InsightRun[], now: number, days: number)
   const gridDays = windowDays(now, days);
   const counts = gridDays.map(day => {
     const hours = new Array<number>(24).fill(0);
-    for (const run of runs) if (run.day === day) hours[run.hour] = hours[run.hour]! + 1;
+    for (const run of runs) if (run.day === day && run.hour !== null) hours[run.hour] = hours[run.hour]! + 1;
     return hours;
   });
   return { days: gridDays, counts, max: Math.max(0, ...counts.flat()) };
@@ -294,9 +297,10 @@ export function countBy(runs: readonly InsightRun[], field: 'task' | 'tier' | 'm
 export interface InsightCause {
   cause: string;
   count: number;
-  /** The earliest and latest run time of this cause in the set, in epoch milliseconds (OV-7, OMN-19919 AC7). */
-  firstSeen: number;
-  lastSeen: number;
+  /** The earliest and latest run time of this cause in the set, in epoch milliseconds (OV-7, OMN-19919 AC7); null when
+   * no run of it has a readable time. */
+  firstSeen: number | null;
+  lastSeen: number | null;
 }
 
 /** Failed runs per cause, most first, each with when it was first and last seen. */
@@ -305,13 +309,13 @@ export function causes(runs: readonly InsightRun[]): InsightCause[] {
   for (const run of runs) {
     if (run.status !== 'failed') continue;
     const cause = run.cause ?? NOT_RECORDED;
-    const group = groups.get(cause);
-    if (group === undefined) groups.set(cause, { cause, count: 1, firstSeen: run.at, lastSeen: run.at });
-    else {
-      group.count += 1;
-      group.firstSeen = Math.min(group.firstSeen, run.at);
-      group.lastSeen = Math.max(group.lastSeen, run.at);
+    const group = groups.get(cause) ?? { cause, count: 0, firstSeen: null, lastSeen: null };
+    group.count += 1;
+    if (Number.isFinite(run.at)) {
+      group.firstSeen = Math.min(group.firstSeen ?? run.at, run.at);
+      group.lastSeen = Math.max(group.lastSeen ?? run.at, run.at);
     }
+    groups.set(cause, group);
   }
   return [...groups.values()].sort((a, b) => b.count - a.count || a.cause.localeCompare(b.cause));
 }
@@ -396,6 +400,7 @@ export function meteringFilledDays(meteringRows: readonly unknown[], decisions: 
   if (byDay.size === 0) return null;
   const verdicts = new Map<string, { passed: number; failed: number }>();
   for (const run of toInsightRuns(decisions)) {
+    if (run.day === null) continue;
     const counts = verdicts.get(run.day) ?? { passed: 0, failed: 0 };
     if (run.status === 'passed') counts.passed += 1;
     else if (run.status === 'failed') counts.failed += 1;
