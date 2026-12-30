@@ -27,9 +27,11 @@ dod_evidence:
   - id: "dod-omn28734-ac8"
     description: >-
       AC8: the test serves the production build at the hosted address, holds the app's script back, and reads the page colour of every frame; the same file reads the cookie on the dev, staging, production and local addresses.
+      GITHUB_EVENT_PATH is unset because Playwright otherwise fetches the pull request's base with --depth=1 into the clone
+      it runs in, and the gate's next step then finds no merge base and stops without a message.
     source: "manual"
     binds_ac: ["AC8"]
     checks:
       - check_type: "test_passes"
-        check_value: "bash -c 'npm ci --prefer-offline --no-audit --no-fund && npx playwright test tests/e2e/theme-first-paint.omn28734.spec.ts --project=chromium --workers=1 --max-failures=1'"
+        check_value: "bash -c 'unset GITHUB_EVENT_PATH; npm ci --prefer-offline --no-audit --no-fund && npx playwright test tests/e2e/theme-first-paint.omn28734.spec.ts --project=chromium --workers=1 --max-failures=1'"
         cwd: "${OMNI_HOME}/omnidash"

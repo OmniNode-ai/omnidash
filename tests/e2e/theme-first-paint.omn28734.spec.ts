@@ -13,6 +13,7 @@
 //   T6  the cookie is written on production, on staging or on a local dashboard;
 //   T7  the cookie holds anything but one of the two words, or is not sent to the sibling address, or goes over http;
 //   T8  a tab left open on the old theme writes the old theme back over a newer choice.
+//   T9  the browser throws on the write of the cookie, as in a sandboxed frame, and the dashboard stays blank.
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -121,6 +122,27 @@ test('T5 T8 the switch changes the page, the cookie and the next load, and an ol
   await expect(old).toHaveURL(`${DEV}/runs`);
   expect((await shared(context)).map(cookie => cookie.value)).toEqual(['dark']);
   expect(await framesOf(old, `${DEV}/runs`), 'its next load shows the newer choice').toEqual([DARK]);
+});
+
+test('T9 a browser that throws on the write of the cookie still draws the page, and the switch still changes it', async ({ page, context }) => {
+  await serve(context, DEV);
+  await context.addInitScript(() => {
+    Object.assign(window, { cookieWrites: 0 });
+    Object.defineProperty(Document.prototype, 'cookie', {
+      configurable: true,
+      get: () => '',
+      set: () => {
+        (window as unknown as { cookieWrites: number }).cookieWrites += 1;
+        throw new DOMException('refused', 'SecurityError');
+      },
+    });
+  });
+  expect(await framesOf(page, `${DEV}/overview`)).toEqual([LIGHT]);
+  await page.getByRole('button', { name: 'Toggle theme' }).click();
+  await expect(page.locator('body')).toHaveCSS('background-color', DARK);
+  expect(await page.evaluate(() => (window as unknown as { cookieWrites: number }).cookieWrites), 'the write was tried and refused').toBeGreaterThan(1);
+  expect(await shared(context)).toEqual([]);
+  expect(await framesOf(page, `${DEV}/overview`), 'its next load shows the choice').toEqual([DARK]);
 });
 
 for (const origin of ['https://dash.omninode.ai', 'https://staging.dash.omninode.ai', 'http://localhost:5199']) {

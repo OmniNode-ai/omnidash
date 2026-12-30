@@ -10,5 +10,7 @@ const YEAR_SECONDS = 365 * 24 * 60 * 60;
 export function shareTheme(theme: string, host: string = window.location.hostname): void {
   if (environmentLabel(host) !== 'DEV' || (theme !== 'light' && theme !== 'dark')) return;
   const parent = host.split('.').slice(-2).join('.');
-  document.cookie = `${COOKIE}=${theme}; Domain=${parent}; Path=/; Max-Age=${YEAR_SECONDS}; Secure; SameSite=Lax`;
+  try {
+    document.cookie = `${COOKIE}=${theme}; Domain=${parent}; Path=/; Max-Age=${YEAR_SECONDS}; Secure; SameSite=Lax`;
+  } catch { /* A browser that refuses the write, as in a sandboxed frame, still draws the page in this theme. */ }
 }
