@@ -27,14 +27,14 @@ import { Badge, ConfirmDialog, DashboardTabs, DataTable, Dialog, Dropdown, Empty
 import { Bot, ChartArea, CircleCheck, CircleDollarSign, FileJson, FileSpreadsheet, Gauge, Layers, ListChecks, Server, Timer, TriangleAlert } from '@/theme/design-system/icons';
 import { isExperimentRow, isFixtureRow } from '@/pages/local/fixture-rows';
 import { failureCauseLabel, failureDetailText, requestedModelText, taskLabel, tierLabel } from '@/pages/local/plain-text';
-import { causeLabelOf, useRunFilter } from '@/pages/local/run-filter';
+import { causeLabelOf, RESULT_LABELS, useRunFilter, type RunFilter } from '@/pages/local/run-filter';
 import { Meter } from '@/theme/design-system/charts';
 import { ConceptIcon, FieldIcon } from '@/components/dashboard/FieldIcon';
 import { fieldTone, isUnavailableField } from '@/components/dashboard/field-identity';
 import { useModelColor, useModelIdentityStyle } from '@/components/dashboard/model-tiers';
 import { fixed as fmtFixed, localeDate as fmtLocaleDate } from '@/theme/format';
 import { runPlacedAt, runPlacedStamp } from '@/pages/local/insights';
-import { CellTime, COST_NOT_MEASURED, CopyButton, CostCell, FIRST_RUN_COMMAND, Readable, type Row, RunRef, type RunViewProps, age, asRecords, byRunTime, causeOf, causeTextOf, costOf, displayCauseOf, duration, failureDetailOf, indexBy, isMissing, measuredText, modelOrUnknown, newestFirst, recorded, recordedTokens, runModelledCell, statusOf, tierOf, tokensTitle, utcDay } from '@/pages/local/page-shared';
+import { CellTime, COST_NOT_MEASURED, CopyButton, CostCell, FIRST_RUN_COMMAND, Readable, type Row, RunRef, type RunViewProps, age, asRecords, byRunTime, causeOf, causeTextOf, costOf, displayCauseOf, duration, failureDetailOf, indexBy, isMissing, measuredText, modelOrUnknown, newestFirst, recorded, recordedTokens, runModelledCell, statusOf, tierOf, tokensTitle, UNTESTED_SENTENCE, utcDay } from '@/pages/local/page-shared';
 import { OutcomePill } from '@/pages/local/page-workflow';
 import { RunChartsSlot, RunRoutingSlot } from '@/pages/local/page-headline';
 
@@ -135,7 +135,7 @@ export function RecentRunsTable({ decisions, sessions, now = Date.now(), showCha
   // OMN-21166 (approved mockup): the latest runs filter by served verdict and, from the trends, by failure cause.
   const { filter, setFilter } = useRunFilter();
   const all = newestFirst(decisions);
-  const count = (result: 'all' | 'passed' | 'failed') => all.filter(run => result === 'all' || statusOf(run) === result).length;
+  const count = (result: RunFilter['result']) => all.filter(run => result === 'all' || statusOf(run) === result).length;
   const matching = all.filter(run => (filter.result === 'all' || statusOf(run) === filter.result)
     && (filter.cause === null || (statusOf(run) === 'failed' && causeLabelOf(run) === filter.cause)));
   const recent = matching.slice(0, 10);
@@ -148,10 +148,11 @@ export function RecentRunsTable({ decisions, sessions, now = Date.now(), showCha
     <>
       <div className="local-dashboard-filters local-run-filter">
         <div role="group" aria-label="Filter runs by result" className="local-run-filter-results">
-          {(['all', 'passed', 'failed'] as const).map(result => (
+          {/* OMN-28754: the untested button shows once a run is untested, or while it is the chosen one. */}
+          {(['all', 'passed', 'failed', 'Not tested'] as const).filter(result => result !== 'Not tested' || filter.result === result || count(result) > 0).map(result => (
             <button key={result} type="button" data-result={result} aria-pressed={filter.result === result}
               onClick={() => setFilter({ result, cause: result === 'failed' ? filter.cause : null })}>
-              {result === 'all' ? 'All' : result === 'passed' ? 'Passed' : 'Failed'} <span>{formatDashboardCount(count(result))}</span>
+              {RESULT_LABELS[result]} <span>{formatDashboardCount(count(result))}</span>
             </button>
           ))}
         </div>
@@ -373,7 +374,8 @@ export function RunsTable({ decisions, sessions, now = Date.now(), pageSize = 25
   const week = weekDays.map(weekDay => {
     const dayRuns = runs.filter(run => utcDay(runPlacedAt(run)) === weekDay);
     return { day: weekDay, runs: dayRuns.length, passed: dayRuns.filter(run => statusOf(run) === 'passed').length,
-      failed: dayRuns.filter(run => statusOf(run) === 'failed').length, unrecorded: dayRuns.filter(run => statusOf(run) === 'Not recorded' || statusOf(run) === 'Not graded').length };
+      failed: dayRuns.filter(run => statusOf(run) === 'failed').length,
+      untested: dayRuns.filter(run => statusOf(run) === 'Not tested').length, unrecorded: dayRuns.filter(run => statusOf(run) === 'Not recorded' || statusOf(run) === 'Not graded').length };
   });
   const today = utcDay(now);
   const needle = query.trim().toLocaleLowerCase();
@@ -490,12 +492,12 @@ export function RunsTable({ decisions, sessions, now = Date.now(), pageSize = 25
     <figure className="local-chart local-runs-week" aria-label="This week">
         <h3 className="local-dashboard-caption local-section-heading">This week</h3>
       <div className="local-runs-week-days" role="group" aria-label="This week">
-        <p role={day ? 'status' : undefined}>{day ? selectedDay ? `${formatDashboardCount(selectedDay.runs)} runs · ${formatDashboardCount(selectedDay.passed)} passed · ${formatDashboardCount(selectedDay.failed)} failed${selectedDay.unrecorded ? ` · ${formatDashboardCount(selectedDay.unrecorded)} not graded or not recorded` : ''} for ${day}` : `No runs for ${day}`
+        <p role={day ? 'status' : undefined}>{day ? selectedDay ? `${formatDashboardCount(selectedDay.runs)} runs · ${formatDashboardCount(selectedDay.passed)} passed · ${formatDashboardCount(selectedDay.failed)} failed${selectedDay.untested ? ` · ${formatDashboardCount(selectedDay.untested)} not tested` : ''}${selectedDay.unrecorded ? ` · ${formatDashboardCount(selectedDay.unrecorded)} not graded or not recorded` : ''} for ${day}` : `No runs for ${day}`
           : `${formatDashboardCount(week.reduce((sum, item) => sum + item.runs, 0))} ${!truncated ? 'runs served this week' : olderLoaded ? 'loaded runs' : 'runs in the latest returned rows'} · by created day (UTC)`}</p>
         {week.map(item => <div key={item.day} role="group" data-selected={day === item.day ? 'true' : undefined}
-          aria-label={`${weekLabel(item.day)} · ${formatDashboardCount(item.runs)} runs · ${formatDashboardCount(item.passed)} passed · ${formatDashboardCount(item.failed)} failed${item.unrecorded ? ` · ${formatDashboardCount(item.unrecorded)} not graded or not recorded` : ''}`}>
-          <span>{weekLabel(item.day)}</span><span className="local-runs-week-bar" aria-hidden="true"><i data-outcome="passed" style={{ flex: item.passed }} /><i data-outcome="failed" style={{ flex: item.failed }} /><i data-outcome="unknown" style={{ flex: item.unrecorded }} /></span>
-          {item.runs === 0 ? <strong>No runs</strong> : <strong>{formatDashboardCount(item.runs)}</strong>}<small>{item.passed} passed · {item.failed} failed</small>
+          aria-label={`${weekLabel(item.day)} · ${formatDashboardCount(item.runs)} runs · ${formatDashboardCount(item.passed)} passed · ${formatDashboardCount(item.failed)} failed${item.untested ? ` · ${formatDashboardCount(item.untested)} not tested` : ''}${item.unrecorded ? ` · ${formatDashboardCount(item.unrecorded)} not graded or not recorded` : ''}`}>
+          <span>{weekLabel(item.day)}</span><span className="local-runs-week-bar" aria-hidden="true"><i data-outcome="passed" style={{ flex: item.passed }} /><i data-outcome="failed" style={{ flex: item.failed }} /><i data-outcome="unknown" data-status="untested" style={{ flex: item.untested }} /><i data-outcome="unknown" style={{ flex: item.unrecorded }} /></span>
+          {item.runs === 0 ? <strong>No runs</strong> : <strong>{formatDashboardCount(item.runs)}</strong>}<small>{item.passed} passed · {item.failed} failed{item.untested ? ` · ${item.untested} not tested` : ''}</small>
         </div>)}
       </div>
     </figure>
@@ -525,6 +527,7 @@ export function RunsTable({ decisions, sessions, now = Date.now(), pageSize = 25
           options={[{ value: 'all', label: 'All statuses' },
             { value: 'passed', label: 'passed', tone: 'var(--ds-field-pass)' },
             { value: 'failed', label: 'failed', tone: 'var(--ds-field-fail)' },
+            { value: 'Not tested', label: 'Not tested', tone: 'var(--ds-ink-3)' },
             { value: 'Not recorded', label: 'Not recorded', tone: 'var(--ds-ink-3)' }]} />
         </div>
         <div className="local-filter-field">
@@ -719,7 +722,8 @@ export function RunsTable({ decisions, sessions, now = Date.now(), pageSize = 25
               {runFactsOf(shownNow).flatMap(concept => {
                 const run = selectedRun;
                 switch (concept) {
-                  case RUN_OUTCOME_FACT: return [<Fact key="Cause" term={<><ConceptIcon concept="failures" size={13} />Cause</>} data-field-tone="failures"><span className="local-runs-cause" data-failure-cause={causeOf(run)} title={causeTextOf(run)}>{causeTextOf(run)}</span></Fact>];
+                  // OMN-28754: an untested run has no cause; its card says why in one neutral sentence.
+                  case RUN_OUTCOME_FACT: return statusOf(run) === 'Not tested' ? [<Fact key="Tests" term="Tests">{UNTESTED_SENTENCE}</Fact>] : [<Fact key="Cause" term={<><ConceptIcon concept="failures" size={13} />Cause</>} data-field-tone="failures"><span className="local-runs-cause" data-failure-cause={causeOf(run)} title={causeTextOf(run)}>{causeTextOf(run)}</span></Fact>];
                   case 'model': return [<Fact key="Model" term={<><ConceptIcon concept="model" size={13} />Model</>} data-field-tone="model">{modelOrUnknown(run.model_name)}</Fact>];
                   case 'tokens': return [
                     <Fact key="Tokens in" term={<><ConceptIcon concept="tokens-in" size={13} />Tokens in</>} data-field-tone="tokens-in" data-field-unavailable={isMissing(run.tokens_input)} valueTitle={tokensTitle(run.tokens_input, 'in')}>{recordedTokens(run.tokens_input)}</Fact>,
