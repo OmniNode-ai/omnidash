@@ -354,6 +354,17 @@ jobs:
       - name: Install Chromium for Playwright
         run: npx playwright install --with-deps chromium
 
+      # OMN-28734: nothing else in this workflow opens the built page, so a change that brings the dark flash back, or
+      # writes the theme cookie on another address, would merge green.
+      - name: Run the OMN-28734 first-paint theme tests
+        env:
+          CI: true
+        run: |
+          set -euo pipefail
+          PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH="$(node -e "console.log(require('playwright').chromium.executablePath())")"
+          export PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
+          npx playwright test tests/e2e/theme-first-paint.omn28734.spec.ts --project=chromium --workers=1 --retries=0
+
       - name: Run the OMN-24282 Activity breakdown label tests
         env:
           CI: true

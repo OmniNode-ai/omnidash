@@ -9,12 +9,14 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="shortcut icon" href="/favicon.ico" />
     <title>OmniDash</title>
-    <!-- Synchronous theme bootstrap: sets data-theme before React hydrates
-         so the user doesn't see a light-mode flash before ThemeProvider's
-         effect runs. Default is 'dark', matching ThemeProvider's default. -->
+    <!-- The saved theme, applied before the first paint, so no page shows the other theme while the app loads. Light is
+         the default, as in src/providers/Providers.tsx; the key is ThemeProvider's. A browser that refuses storage gets
+         the default. -->
     <script>
       (function () {
-        document.documentElement.setAttribute('data-theme', 'dark');
+        try {
+          if (localStorage.getItem('omnidash.theme.v1') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+        } catch (refused) { /* light */ }
       })();
     </script>
   </head>
