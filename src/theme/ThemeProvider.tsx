@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from 'react';
+import { shareTheme } from './shared-theme';
 
 type ThemeName = string;
 
@@ -51,6 +52,9 @@ export function ThemeProvider({ children, defaultTheme = 'dark', persistPreferen
     body.className = body.className.replace(/\btheme-\S+/g, '').trim();
     body.classList.add(`theme-${theme}`);
   }, [theme]);
+
+  // On load too, not only on a switch, so a choice made before the cookie existed is shared.
+  useEffect(() => { if (persistPreference) shareTheme(theme); }, [theme, persistPreference]);
 
   const availableThemes = [...BUILTIN_THEMES, ...customThemes];
 
