@@ -10,6 +10,7 @@ summary: >-
 is_seam_ticket: false
 interface_change: false
 interfaces_touched: []
+delivers: ["AC1", "AC2", "AC3", "AC4", "AC5"]
 requirements:
   - id: "req-omn28740-provider-reason"
     statement: "A run that the provider refused shows the provider's reason in plain words, and runs with the same reason are one cause."

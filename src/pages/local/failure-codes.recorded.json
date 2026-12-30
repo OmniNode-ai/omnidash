@@ -1,5 +1,5 @@
 {
-  "refreshed_by": "scripts/refresh-failure-codes.ts",
+  "refresh_note": "A saved copy of the enum values at each named commit. To refresh, copy every member of each enum from its path and set its commit.",
   "sources": [
     {
       "repo": "omnimarket",

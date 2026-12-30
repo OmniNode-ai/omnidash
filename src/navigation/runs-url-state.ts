@@ -25,7 +25,7 @@ export function readRunsSearch(search: string): RunsViewState {
   const rawPage = params.get('page') ?? '1';
   const page = /^[1-9]\d*$/.test(rawPage) ? Number(rawPage) : 1;
   return {
-    status: ['all', 'passed', 'failed', 'Not recorded'].includes(status) ? status : 'all',
+    status: ['all', 'passed', 'failed', 'Not tested', 'Not recorded'].includes(status) ? status : 'all',
     // OMN-28740: a link saved with a refusal's long text opens the list of its class.
     cause: failureCauseKey(params.get('cause') ?? '') || 'all',
     model: params.get('model') || 'all',
