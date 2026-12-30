@@ -10,11 +10,19 @@ import { test, expect, type Page } from 'playwright/test';
 const DECISIONS = 'onex.snapshot.projection.delegation.decisions.v1';
 const RUN = '9525f2a2-8cbc-475d-8ce6-13eccea52e49';
 
-// Measured on a loaded lab host, 32 cores, renderer CPU throttled 6x, 2026-12-30.
-// List answered: slowest 7.6 s after the page was opened (fresh dev server). About twice that.
+// All times measured on a lab host, 32 cores, load average 12 to 22, 15 fresh dev servers without and 15 with the
+// renderer CPU throttled 6x beside four busy processes, 2026-12-30.
+// The dev server compiles each module at its first visit, so the test opens the page once before it times anything.
+// First part drawn on that first visit: slowest 4.4 s, throttled 9.5 s. About six times that.
+const PAGE_READY_MS = 60_000;
+// List answered, counted from opening the page a second time: asked for after 2.3 s at the slowest, throttled.
+// About six times that.
 const LIST_SERVED_MS = 15_000;
-// Row drawn after the answer: slowest 2.3 s. Three times that.
+// Row drawn after the list was asked for: slowest 2.3 s, throttled. Three times that.
 const ROW_DRAWN_MS = 7_000;
+// Preparation and the two waits above, and 20 s for the dialog and its assertions.
+const TEST_MS = PAGE_READY_MS + LIST_SERVED_MS + ROW_DRAWN_MS + 20_000;
+const RUNS_PAGE = '/runs?records=experiments';
 
 const SERVED_ROW = {
   id: 'db720b98-7539-47fc-be1b-477961b1dc84',
@@ -67,16 +75,42 @@ async function serveRun(page: Page) {
   });
 }
 
+/**
+ * Opens the page once so that the dev server has compiled it. The group of the Runs view is drawn by the page's own
+ * lazily loaded module, with or without an answer of the list, so nothing about the list is judged here.
+ */
+async function preparePage(page: Page) {
+  const started = Date.now();
+  try {
+    await page.goto(RUNS_PAGE, { waitUntil: 'commit', timeout: PAGE_READY_MS });
+    await page
+      .getByRole('group', { name: 'Runs view' })
+      .waitFor({ timeout: Math.max(1, PAGE_READY_MS - (Date.now() - started)) });
+  } catch (cause) {
+    throw new Error(
+      `The page's development server did not get ready within ${PAGE_READY_MS} ms: ${(cause as Error).message}`,
+    );
+  }
+  // Leaving the page drops its open requests, so no answer to this visit can satisfy a wait below.
+  await page.goto('about:blank');
+}
+
 test('untested_run_served_row reads Not tested and opens with its sentence', async ({ page }) => {
+  test.setTimeout(TEST_MS);
   await serveRun(page);
+  await preparePage(page);
+  const isList = (url: string) => new URL(url).pathname.endsWith(`/projection/${DECISIONS}`);
+  let listAsked = false;
+  page.on('request', (request) => {
+    listAsked ||= isList(request.url());
+  });
   const listServed = page
-    .waitForResponse((res) => new URL(res.url()).pathname.endsWith(`/projection/${DECISIONS}`), {
-      timeout: LIST_SERVED_MS,
-    })
+    .waitForResponse((res) => isList(res.url()), { timeout: LIST_SERVED_MS })
     .catch((cause: Error) => {
-      throw new Error(`No answer of the served list of runs within ${LIST_SERVED_MS} ms: ${cause.message}`);
+      const what = listAsked ? 'No answer of the served list of runs' : 'The page never asked for the list of runs';
+      throw new Error(`${what} within ${LIST_SERVED_MS} ms: ${cause.message}`);
     });
-  await page.goto('/runs?records=experiments');
+  await page.goto(RUNS_PAGE);
   await listServed;
 
   const row = page.locator('tbody tr', { hasText: RUN.slice(0, 8) });
@@ -89,4 +123,7 @@ test('untested_run_served_row reads Not tested and opens with its sentence', asy
   await expect(dialog).toContainText('Not tested');
   await expect(dialog).toContainText('The code came back, but the request named no tests, so nobody checked it.');
   await expect(dialog).not.toContainText('Cause');
+  // Every assertion has been made. The page may still be asking for one of its own paths (seen: its settings read),
+  // and a fetch of the route above that the closing test cuts off would fail a test that passed.
+  await page.unrouteAll({ behavior: 'ignoreErrors' });
 });

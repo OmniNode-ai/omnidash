@@ -6,8 +6,9 @@ title: "The runs page says Not tested, with the reason, for a coding run nobody 
 summary: >-
   AC1, AC2 and AC3 of OMN-28754, each bound to its own cases of one vitest file that fail at the merge base. The change is
   in the dashboard only: it reads the served quality gate detail and changes no stored data. A second reader, who wrote none
-  of the change, accepted AC1, AC2 and AC3. AC4 was read on a lab host with a real untested run, in a test namespace, and a
-  second reader, who wrote none of the change, accepted AC4.
+  of the change, accepted AC1, AC2 and AC3. AC4 was read on a lab host with a real untested run, in a test namespace. The
+  browser test of AC4 has changed since a second reader accepted it, so that acceptance record is taken out and no second
+  worker has checked AC4 at this head.
 is_seam_ticket: false
 interface_change: false
 interfaces_touched: []
@@ -32,12 +33,6 @@ context:
         proposed_by: "author-of-the-change"
         accepted_by: "independent-reader-31b4572b-7781-4558-a932-3d95406d3f80"
         accepted_at: "2026-12-29T22:48:36Z"
-    dod-omn28754-ac4:
-      - label: "AC4"
-        criterion_hash: "dee5910fc028d099b1e27cfb4caba8c6d031300955ae1d86c7ef650b0c7d7db8"
-        proposed_by: "author-of-the-change"
-        accepted_by: "independent-reader-e793c4c3-b9cf-4b27-9a28-90614cc70596"
-        accepted_at: "2026-12-30T05:01:57Z"
 requirements:
   - id: "req-omn28754-not-tested"
     statement: "A finished coding run whose request named no tests is shown as not tested, and never as passed or failed."
@@ -91,9 +86,10 @@ dod_evidence:
     description: >-
       AC4: on 2026-12-30 the page was run on a lab host against the served list and run 9525f2a2-8cbc-475d-8ce6-13eccea52e49,
       a real coding run with no named tests, read Not tested and opened with its sentence; with the feed at its merge base it
-      read Not recorded. The browser test replays the row served for that run. It waits for the served list by its own
-      response, within a measured bound, and the test runner fetches the page's own files so that a change of a host
-      network interface cannot drop one of them.
+      read Not recorded. The browser test replays the row served for that run. It first opens the page once, under a
+      limit and a message of its own, so that the fresh development server has compiled it before the page is timed. It
+      then waits for the served list by its own response, within a measured bound, and the test runner fetches the page's
+      own files so that a change of a host network interface cannot drop one of them.
     source: "manual"
     binds_ac: ["AC4"]
     execution_scope: "hosted_and_local"
