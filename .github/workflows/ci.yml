@@ -380,6 +380,17 @@ jobs:
           fi
           npx playwright test tests/e2e/activity-breakdown-window-label.omn24282.spec.ts --project=chromium --workers=1 --retries=0
 
+      # OMN-28701: the standing alarm for the Run column of the Runs table. Only a browser knows how wide a text is drawn,
+      # so no vitest catches an id or another cell that is cut.
+      - name: Run the OMN-28701 Run column width tests
+        env:
+          CI: true
+        run: |
+          set -euo pipefail
+          PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH="$(node -e "console.log(require('playwright').chromium.executablePath())")"
+          export PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
+          npx playwright test tests/e2e/run-column-width.omn28701.spec.ts --project=chromium --workers=1 --retries=0
+
       - name: Upload Playwright report
         if: failure()
         uses: actions/upload-artifact@v4
