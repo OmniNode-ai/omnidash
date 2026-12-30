@@ -3,6 +3,7 @@ import { ProjectionReadRefusedError } from '../data-source/http-snapshot-source'
 import type { ModelComponentContract } from '../shared/types/generated/onex-models';
 import { COMPONENT_WIDGET_KINDS } from '@shared/types/component-manifest';
 import { isTenantNotConfiguredError } from '../data-source/projection-tenant';
+import { isFixtureRow } from '../contracts/fixture-row';
 import { withDecisionsWindow } from '../contracts/local-read-budget';
 import {
   LOCAL_READ_TIMEOUT_MS_DEFAULT,
@@ -647,8 +648,9 @@ function failedSnapshot(topic: string, failure: ProjectionReadFailure): BoundPro
 }
 
 /**
- * WF-3: the correlation id of the newest run, by the declared ordering authority of the decisions binding that sits
- * beside the run-trace binding. Null when that read failed, served no run, or its newest run records no id.
+ * WF-3: the correlation id of the newest real run, by the declared ordering authority of the decisions binding that
+ * sits beside the run-trace binding. Null when that read failed, served no real run, or its newest one records no id.
+ * OMN-27629 A3: a fixture or experiment row is passed over, because the page hides it.
  */
 export function newestRunId(page: LocalPageDocument, snapshots: readonly BoundProjectionSnapshot[]): string | null {
   const binding = page.components
@@ -661,7 +663,7 @@ export function newestRunId(page: LocalPageDocument, snapshots: readonly BoundPr
   let newest: Record<string, unknown> | null = null;
   let newestAt = Number.NEGATIVE_INFINITY;
   for (const row of snapshot.rows) {
-    if (!isRecord(row)) continue;
+    if (!isRecord(row) || isFixtureRow(row)) continue;
     const value = row[binding.ordering_authority_field];
     const parsed = typeof value === 'string' ? Date.parse(value) : Number.NaN;
     const at = Number.isFinite(parsed) ? parsed : Number.NEGATIVE_INFINITY;
