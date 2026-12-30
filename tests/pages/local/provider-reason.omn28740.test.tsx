@@ -21,12 +21,12 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { Router } from 'wouter';
 import { memoryLocation } from 'wouter/memory-location';
-import { RunsTable } from '../LocalDashboardPage';
-import { InsightsSection } from './insight-charts';
-import { failureCauseLabel, failureDetailText } from './plain-text';
-import { causeHref, causeLabelOf } from './run-filter';
-import lists from './failure-codes.recorded.json';
-import { chooseDropdown, dropdownOptions, dropdownText } from '../../../tests/test-utils/dropdown';
+import { RunsTable } from '../../../src/pages/LocalDashboardPage';
+import { InsightsSection } from '../../../src/pages/local/insight-charts';
+import { failureCauseLabel, failureDetailText } from '../../../src/pages/local/plain-text';
+import { causeHref, causeLabelOf } from '../../../src/pages/local/run-filter';
+import lists from '../../../src/pages/local/failure-codes.recorded.json';
+import { chooseDropdown, dropdownOptions, dropdownText } from '../../test-utils/dropdown';
 
 const NOW = Date.parse('2026-12-29T12:00:00Z');
 const UNAVAILABLE = 'Failure reason unavailable';
@@ -34,8 +34,9 @@ const BILLING = 'No credit or billing problem at the provider';
 const NOT_OFFERED = 'Model not offered by the provider';
 
 // Recorded on dev.dash on 2026-12-29: runs 7c631056-6e82-46ca-9629-e4697f0ce061 and e24d16b6.
+// The model name of the second one is replaced: this repository keeps no provider's model ids in new tests.
 const RECORDED_BILLING = "PROVIDER_BILLING (HTTP 429 for model 'gpt-6.2-sol')";
-const RECORDED_NOT_FOUND = "PROVIDER_MODEL_NOT_FOUND (HTTP 404 for model 'gemini-2.5-flash')";
+const RECORDED_NOT_FOUND = "PROVIDER_MODEL_NOT_FOUND (HTTP 404 for model 'example-flash-2.5')";
 
 let minute = 0;
 function failed(id: string, detail: string | null, cause: string | null = null): Record<string, unknown> {
@@ -77,11 +78,11 @@ describe('provider_reason_model_not_found (AC2)', () => {
   it('F1: the recorded text of run e24d16b6 says the model is not offered, and names it', () => {
     showRuns([failed('e24d16b6', RECORDED_NOT_FOUND)]);
     expect(cell()).toHaveTextContent(NOT_OFFERED);
-    expect(cell().title).toBe(`${NOT_OFFERED} (model gemini-2.5-flash, HTTP 404)`);
+    expect(cell().title).toBe(`${NOT_OFFERED} (model example-flash-2.5, HTTP 404)`);
     expect(words()).not.toMatch(/PROVIDER_MODEL_NOT_FOUND|unavailable/);
   });
 
-  it.each(['openai/gpt-6.2-sol', 'deepseek/deepseek-r1:free', 'us.anthropic.claude-sonnet-5-20260929-v1:0'])('F3: names %s whole', name => {
+  it.each(['openai/gpt-6.2-sol', 'example-vendor/model-a:free', 'us.anthropic.claude-sonnet-5-20260929-v1:0'])('F3: names %s whole', name => {
     showRuns([failed('run-x', `PROVIDER_MODEL_NOT_FOUND (HTTP 404 for model '${name}'): Name another one.`)]);
     expect(cell()).toHaveTextContent(NOT_OFFERED);
     expect(cell().title).toBe(`${NOT_OFFERED} (model ${name}, HTTP 404)`);
@@ -185,7 +186,7 @@ describe('provider_reason_unknown_stays_hidden (AC4)', () => {
   });
 
   it.each([
-    ['a model name', 'The model Qwen3-235B-A22B-Instruct-2507-FP8-Throughput gave no answer'],
+    ['a model name', 'The model Example3-235B-A22B-Instruct-2507-FP8-Throughput gave no answer'],
     ['a run id', 'Run 7c631056-6e82-46ca-9629-e4697f0ce061 was cut off'],
     ['a commit id', 'The build 5ed14b91939878c65f1493b30ff26b0208feaec2 gave no answer'],
   ])('F11: %s in a sentence stays readable (control)', (_, sentence) => {
@@ -208,7 +209,7 @@ describe('provider_reason_filter_groups (AC5)', () => {
     failed('bill-2', "PROVIDER_BILLING (HTTP 402 for model 'openai/gpt-6.2-sol'): Add credits."),
     failed('bill-3', 'PROVIDER_BILLING (provider error)'),
     failed('model-1', RECORDED_NOT_FOUND),
-    failed('model-2', "PROVIDER_MODEL_NOT_FOUND (HTTP 404 for model 'deepseek/deepseek-r1:free')"),
+    failed('model-2', "PROVIDER_MODEL_NOT_FOUND (HTTP 404 for model 'example-vendor/model-a:free')"),
     failed('key-1', "KEY_REJECTED (HTTP 401 for model 'gpt-6.2-sol')"),
     failed('key-2', 'PROVIDER_AUTH_FAILED (HTTP 403)'),
     failed('time-1', 'TIMEOUT (provider error)'),
@@ -251,7 +252,7 @@ describe('provider_reason_filter_groups (AC5)', () => {
 
   it.each([
     ['the whole text', RECORDED_NOT_FOUND],
-    ['the text cut at the colon of the model name', "PROVIDER_MODEL_NOT_FOUND (HTTP 404 for model 'deepseek/deepseek-r1"],
+    ['the text cut at the colon of the model name', "PROVIDER_MODEL_NOT_FOUND (HTTP 404 for model 'example-vendor/model-a"],
   ])('F10: an old link with %s opens the same list', (_, cause) => {
     const { hook, searchHook } = memoryLocation({ path: `/runs?${new URLSearchParams({ status: 'failed', cause })}` });
     render(<Router hook={hook} searchHook={searchHook}><RunsTable now={NOW} decisions={ROWS} sessions={[]} syncUrl /></Router>);
