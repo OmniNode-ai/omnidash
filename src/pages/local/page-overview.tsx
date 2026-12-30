@@ -95,7 +95,8 @@ export function OverviewStatusStrip({ env, decisions, routing, now, window = 'al
     : window.startsWith('day:') ? [window.slice(4), window.slice(4)] : (window.slice(6).split('..') as [string, string]);
   // OMN-26665 AC5: the same coverage test as the Insights figures (insight-aggregates), all time covered only when complete.
   const covered = complete || (from !== '' && rowsReachBefore(oldestRunDay(runs, readBackTo), from));
-  const inWindow = covered ? runs.filter(run => run.day >= from && run.day <= to) : [];
+  // OMN-28688: all time is every run, so the median is over the runs that the count beside it counts.
+  const inWindow = !covered ? [] : window === 'all' ? runs : runs.filter(run => run.day !== null && run.day >= from && run.day <= to);
   // OMN-27474 AC1: the Runs table and its export list these very rows, so when the read covers the window the count
   // is theirs; where the metering summary counts differently the strip says so rather than leaving the gap silent.
   // AC48: all time counts every row, as the table lists them; a run with no readable time is only on no day.
