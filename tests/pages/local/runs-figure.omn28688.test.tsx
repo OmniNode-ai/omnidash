@@ -72,7 +72,7 @@ describe('OMN-28688 AC1 runs_figure_equals_table: for All time both Runs figures
     ['N1: no created and no written time', noTime(null)],
     ['N2: times that cannot be read', noTime('not a time')],
     ['N2: empty times', noTime('')],
-    ['N2: no time fields at all', (({ created_at: _created, written_at: _written, ...rest }) => rest)(noTime() as Run)],
+    ['N2: no time fields at all', Object.fromEntries(Object.entries(noTime()).filter(([field]) => field !== 'created_at' && field !== 'written_at'))],
   ])('%s', (_name, undated) => {
     const rows = [...DATED, undated];
     render(<><RunsKpis rows={rows} now={NOW} complete />{chart(rows, ALL)}<RunsTable decisions={rows} sessions={[]} now={NOW} /></>);
