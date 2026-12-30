@@ -31,5 +31,5 @@ dod_evidence:
     binds_ac: ["AC8"]
     checks:
       - check_type: "test_passes"
-        check_value: "bash -c 'npm ci --prefer-offline --no-audit --no-fund && npx playwright test tests/e2e/theme-first-paint.omn28734.spec.ts --project=chromium --workers=1'"
+        check_value: "bash -c 'npm ci --prefer-offline --no-audit --no-fund && npx playwright test tests/e2e/theme-first-paint.omn28734.spec.ts --project=chromium --workers=1 --max-failures=1'"
         cwd: "${OMNI_HOME}/omnidash"
