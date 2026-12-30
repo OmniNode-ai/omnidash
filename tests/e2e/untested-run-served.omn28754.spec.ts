@@ -10,6 +10,12 @@ import { test, expect, type Page } from 'playwright/test';
 const DECISIONS = 'onex.snapshot.projection.delegation.decisions.v1';
 const RUN = '9525f2a2-8cbc-475d-8ce6-13eccea52e49';
 
+// Measured on a loaded lab host, 32 cores, renderer CPU throttled 6x, 2026-12-30.
+// List answered: slowest 7.6 s after the page was opened (fresh dev server). About twice that.
+const LIST_SERVED_MS = 15_000;
+// Row drawn after the answer: slowest 2.3 s. Three times that.
+const ROW_DRAWN_MS = 7_000;
+
 const SERVED_ROW = {
   id: 'db720b98-7539-47fc-be1b-477961b1dc84',
   correlation_id: RUN,
@@ -36,6 +42,14 @@ async function serveRun(page: Page) {
       JSON.stringify({ mode: 'live', baseUrl: window.location.origin }),
     );
   });
+  // The page's own files are fetched by the test runner, not by the browser's network stack: a network interface
+  // that changes on the host makes the browser drop a module request (net::ERR_NETWORK_CHANGED), seen in 1 of 48
+  // measured runs, and the page then never asks for the list. Registered first, so the two answers below win.
+  const ownOrigin = new URL(test.info().project.use.baseURL!).origin;
+  await page.route(
+    (url) => url.origin === ownOrigin,
+    async (route) => route.fulfill({ response: await route.fetch() }),
+  );
   await page.route('**/projections', async (route) => {
     await route.fulfill({
       status: 200,
@@ -55,9 +69,18 @@ async function serveRun(page: Page) {
 
 test('untested_run_served_row reads Not tested and opens with its sentence', async ({ page }) => {
   await serveRun(page);
+  const listServed = page
+    .waitForResponse((res) => new URL(res.url()).pathname.endsWith(`/projection/${DECISIONS}`), {
+      timeout: LIST_SERVED_MS,
+    })
+    .catch((cause: Error) => {
+      throw new Error(`No answer of the served list of runs within ${LIST_SERVED_MS} ms: ${cause.message}`);
+    });
   await page.goto('/runs?records=experiments');
+  await listServed;
 
   const row = page.locator('tbody tr', { hasText: RUN.slice(0, 8) });
+  await expect(row, 'the served run is drawn as a row').toHaveCount(1, { timeout: ROW_DRAWN_MS });
   // The status column alone: other cells of the trimmed row read "Not recorded" for their own fields.
   await expect(row.locator('td').nth(3)).toHaveText('Not tested');
 

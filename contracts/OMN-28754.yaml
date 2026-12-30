@@ -85,7 +85,9 @@ dod_evidence:
     description: >-
       AC4: on 2026-12-30 the page was run on a lab host against the served list and run 9525f2a2-8cbc-475d-8ce6-13eccea52e49,
       a real coding run with no named tests, read Not tested and opened with its sentence; with the feed at its merge base it
-      read Not recorded. The browser test replays the row served for that run.
+      read Not recorded. The browser test replays the row served for that run. It waits for the served list by its own
+      response, within a measured bound, and the test runner fetches the page's own files so that a change of a host
+      network interface cannot drop one of them.
     source: "manual"
     binds_ac: ["AC4"]
     execution_scope: "hosted_and_local"
