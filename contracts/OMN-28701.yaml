@@ -1,0 +1,55 @@
+# SPDX-FileCopyrightText: 2026 OmniNode.ai Inc.
+# SPDX-License-Identifier: MIT
+schema_version: "1.0.0"
+ticket_id: "OMN-28701"
+title: "The Run column on the dashboard Runs page shows the whole short run id at 1280 to 1500 px"
+summary: >-
+  AC1 and AC2 of OMN-28701, each bound to its cases in one browser test that measures the table as Chrome draws it, on the
+  local and the hosted Runs page, with short model names, long ones and one with a long part. Both checks fail at the merge base.
+is_seam_ticket: false
+interface_change: false
+interfaces_touched: []
+requirements:
+  - id: "req-omn28701-whole-id"
+    statement: "Every run id in the Run column is drawn whole."
+    acceptance:
+      - id: "AC1"
+        statement: >-
+          AC1: in windows of 1280, 1440, 1500 and 1920 px, every id in the Run column shows all 17 characters -- falsifier: `npx playwright test run-column-width`, a browser test that measures the drawn text, finds an id wider than its room at one of these widths; it fails on 5e683a64
+  - id: "req-omn28701-other-columns"
+    statement: "The wider Run column cuts no other default column and adds no sideways scrolling."
+    acceptance:
+      - id: "AC2"
+        statement: >-
+          AC2: the wider Run column cuts no other default column and adds no sideways scrolling that is not there today, at the same four widths -- falsifier: `npx playwright test run-column-width` finds a cell text that is cut, or a table wider than its panel, where 5e683a64 has none
+evidence_requirements: []
+emergency_bypass:
+  enabled: false
+  justification: ""
+  follow_up_ticket_id: ""
+dod_evidence:
+  - id: "dod-omn28701-ac1"
+    description: >-
+      AC1: with 25 runs at the four widths, with the default columns and with all run fields, each id is 17 characters long
+      and no wider than its room, and two runs minted together are drawn as two different texts.
+    source: "manual"
+    binds_ac: ["AC1"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx playwright test tests/e2e/run-column-width.omn28701.spec.ts -g AC1 --project=chromium --workers=1 --retries=0 --max-failures=1"
+        cwd: "${OMNI_HOME}/omnidash"
+  - id: "dod-omn28701-ac2"
+    description: >-
+      AC2: at the four widths no text or tag of a default column goes past its cell, with long values in each column, among
+      them a model name with a part, and a task type of one word, that do not fit their cells on one line. Those two break
+      inside the word; a word or part of up to 13 characters is never split, also in the name of a model that a run asked
+      for and was not answered by. The table does not scroll sideways at 1440, 1500 and 1920 px, and at 1280 px, where it
+      never fitted, no further than it did: 153 px, and 33 px on the hosted page, which has no Duration. The Model column
+      keeps its width where the columns fit. The merge base fails it at 1280 px, where the ids and "Not measured" in Cost
+      go past their cells.
+    source: "manual"
+    binds_ac: ["AC2"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "npm ci --prefer-offline --no-audit --no-fund && npx playwright test tests/e2e/run-column-width.omn28701.spec.ts -g AC2 --project=chromium --workers=1 --retries=0 --max-failures=1"
+        cwd: "${OMNI_HOME}/omnidash"

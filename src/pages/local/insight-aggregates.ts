@@ -90,7 +90,7 @@ export function compareWindow(rows: readonly unknown[], now: number, days: numbe
   const previousDays = Array.from({ length: days }, (_, i) => dayBefore(currentDays[0]!, days - i));
   const current = summary(windowRuns(runs, now, days));
   const previousSet = new Set(previousDays);
-  const previousRuns = runs.filter(run => previousSet.has(run.day));
+  const previousRuns = runs.filter(run => run.day !== null && previousSet.has(run.day));
   const oldest = oldestWrite(runs, readBackTo);
   const previousComplete = Number.isFinite(oldest) && oldest <= Date.parse(`${previousDays[0]}T00:00:00Z`);
   const previous = summary(previousRuns);
@@ -314,7 +314,7 @@ export function aggregateUsageRows(
 ): UsageAggregates {
   const window = new Set(windowDays(now, days));
   const usage = records(usageRows).filter(row => typeof row.usage_day === 'string' && window.has(row.usage_day));
-  const decisionRuns = toInsightRuns(decisionRows).filter(run => window.has(run.day));
+  const decisionRuns = toInsightRuns(decisionRows).filter(run => run.day !== null && window.has(run.day));
   const groups = new Map<string, Row[]>();
   for (const row of usage) {
     const name = typeof row.model_id === 'string' && row.model_id !== '' ? row.model_id : 'Unknown model';

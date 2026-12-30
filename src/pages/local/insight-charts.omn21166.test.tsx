@@ -75,10 +75,10 @@ describe('OMN-21166: Overview insight charts', () => {
     expect(screen.getByTestId('insights-total')).toHaveTextContent('All served dates');
     expect(within(screen.getByRole('group', { name: 'Runs per day' })).getByRole('button', { name: /^Sep 1:/ })).toBeInTheDocument();
   });
-  it('C14: keeps undated rows in the served denominator and names their exclusion', () => {
+  it('C14: counts undated rows for All time, as the Runs table lists them, and names them (OMN-28688)', () => {
     render(<InsightsWindowContext.Provider value="all"><InsightsSection decisions={[row('2026-10-18T08:00:00Z'), row('not-a-time')]} now={NOW} /></InsightsWindowContext.Provider>);
-    expect(screen.getByTestId('insights-total')).toHaveTextContent('1 of the latest 2 served runs');
-    expect(screen.getByTestId('insights-total')).toHaveTextContent('1 undated row excluded');
+    expect(screen.getByTestId('insights-total')).toHaveTextContent('Latest 2 served runs');
+    expect(screen.getByTestId('insights-total')).toHaveTextContent('1 undated row counted, on no day');
   });
   it('C15: a partial token day labels each measured subtotal and its missing-run count', () => {
     render(<InsightsSection decisions={[row('2026-10-18T08:00:00Z'), row('2026-10-18T08:01:00Z', { tokens_input: null, tokens_output: 5 })]} now={NOW} />);

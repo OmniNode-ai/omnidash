@@ -1,0 +1,37 @@
+# SPDX-FileCopyrightText: 2026 OmniNode.ai Inc.
+# SPDX-License-Identifier: MIT
+schema_version: "1.0.0"
+ticket_id: "OMN-28734"
+title: "The dashboard opens in the chosen theme from the first paint, light unless dark was chosen"
+summary: >-
+  The dashboard's half of OMN-28734: AC8, and the half of AC2 that is this site's. index.html applies the saved theme
+  before the first paint and falls back to light, and the hosted dev dashboard also leaves the theme in one cookie that
+  holds only the word light or dark, for the account pages under the same menu. No data and no projection changes. AC1,
+  AC3, AC4, AC5 and AC6 belong to the account pages and are not claimed here.
+is_seam_ticket: false
+interface_change: false
+interfaces_touched: []
+requirements:
+  - id: "req-omn28734-first-paint"
+    statement: "No page of the dashboard shows the other theme before the chosen one, and light is the default."
+    acceptance:
+      - id: "AC8"
+        statement: >-
+          AC8: with no choice, with light chosen, with an unknown saved value or with storage refused, no frame is dark; with dark chosen, no frame is light -- falsifier: npx playwright test tests/e2e/theme-first-paint.omn28734.spec.ts -g AC8
+evidence_requirements: []
+emergency_bypass:
+  enabled: false
+  justification: ""
+  follow_up_ticket_id: ""
+dod_evidence:
+  - id: "dod-omn28734-ac8"
+    description: >-
+      AC8: the test serves the production build at the hosted address, holds the app's script back, and reads the page colour of every frame; the same file reads the cookie on the dev, staging, production and local addresses.
+      GITHUB_EVENT_PATH is unset because Playwright otherwise fetches the pull request's base with --depth=1 into the clone
+      it runs in, and the gate's next step then finds no merge base and stops without a message.
+    source: "manual"
+    binds_ac: ["AC8"]
+    checks:
+      - check_type: "test_passes"
+        check_value: "bash -c 'unset GITHUB_EVENT_PATH; npm ci --prefer-offline --no-audit --no-fund && npx playwright test tests/e2e/theme-first-paint.omn28734.spec.ts --project=chromium --workers=1 --max-failures=1'"
+        cwd: "${OMNI_HOME}/omnidash"

@@ -658,7 +658,7 @@ html body .local-dashboard-page--runs .local-runs-wrap :is(td:first-child, td.lo
 html body .local-dashboard-page .local-runs-wrap td[data-num] { white-space: nowrap; }
 /* A not-measured saving reads "Not measured" on one line, muted; its reason is the cell's tooltip (Lakshman 2026-11-07). */
 html body .local-dashboard-page .local-runs-wrap td[data-num][data-unmeasured] { color: var(--ds-ink-3); }
-html body .local-dashboard-page .local-runs-wrap .local-run-model { overflow-wrap: normal; word-break: normal; text-align: left; }
+html body .local-dashboard-page .local-runs-wrap .local-run-model { overflow-wrap: anywhere; word-break: normal; text-align: left; }
 /* All fields: the pinned Run column keeps room for its short id, and a failed run's cause stays under its status. */
 .local-dashboard-page--runs [data-component="recent-runs"] .local-runs-wrap:is(.local-runs-wrap--all, .local-runs-wrap--routing) :is(thead th, tbody td):first-child { min-width: 136px; }
 .local-dashboard-page--runs [data-component="recent-runs"] .local-runs-wrap:is(.local-runs-wrap--all, .local-runs-wrap--routing) .local-run-status-cell .local-runs-cause { display: block; }
@@ -706,6 +706,9 @@ html body .local-dashboard-page--runs [data-component="recent-runs"] .local-runs
    table component; the narrow layout's width: auto overrides it, where an inline width would have won. */
 html body .local-dashboard-page--runs [data-component="recent-runs"] .local-runs-wrap table:not(#ds-important) { table-layout: fixed; min-width: 100%; width: var(--runs-table-width, 100%); }
 html body .local-dashboard-page--runs [data-component="recent-runs"] .local-runs-wrap :is(th, td) { white-space: normal; overflow-wrap: normal; word-break: normal; }
+/* OMN-28701 (Lakshman 2026-12-29): a part of a model name, or a task type of one word, breaks inside the word where it does
+   not fit its cell. It ran into the next column. A name still wraps at its joins first. */
+html body .local-dashboard-page--runs [data-component="recent-runs"] .local-runs-wrap td:is([data-label="Model"], [data-label="Task type"]) { overflow-wrap: anywhere; }
 html body .local-dashboard-page--runs [data-component="recent-runs"] .local-runs-wrap :is(td[data-num], td:first-child, td.local-dashboard-cell-time) { white-space: nowrap; }
 html body .local-dashboard-page--runs [data-component="recent-runs"] .local-runs-wrap :is(thead th, tbody td):first-child { position: sticky; left: 0; z-index: 1; background: var(--ds-surface); box-shadow: 1px 0 0 var(--ds-line); }
 html body .local-dashboard-page--runs [data-component="recent-runs"] .local-runs-wrap thead th:first-child { z-index: 2; }
