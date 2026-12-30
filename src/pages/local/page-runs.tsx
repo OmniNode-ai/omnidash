@@ -19,6 +19,7 @@ import { workflowHref } from '@/navigation/workflow-url-state';
 import { useWorkflowHref } from '@/hooks/useWorkflowHref';
 import { RunDurationChart, RunMetricChart, RunTokensChart, type ListedRun } from '@/theme/design-system/charts';
 import { PassRateMeter } from '@/pages/local/shares';
+import { modelWidthInPanel } from '@/pages/local/run-model-width';
 import { breakableName } from '@/theme/design-system/charts';
 import { PassRateSparkline, TaskIcon } from '@/pages/local/insight-charts';
 import { RoutingAnalysis } from '@/pages/local/usage-analysis';
@@ -392,7 +393,8 @@ export function RunsTable({ decisions, sessions, now = Date.now(), pageSize = 25
   const pages = Math.max(1, Math.ceil(shown.length / pageSize));
   const current = Math.min(pageIndex, pages - 1);
   const page = shown.slice(current * pageSize, (current + 1) * pageSize);
-  const modelWidth = runModelColumnWidth(page);
+  const besideModel = RUN_DEFAULT_COLUMNS.filter(concept => concept !== 'model' && !dropped.has(concept as CloudColumn));
+  const modelWidth = modelWidthInPanel(runModelColumnWidth(page), panelWidth, besideModel.reduce((sum, concept) => sum + RUN_COLUMN_WIDTHS[concept]!, 0));
   const fixedWidth = (concept: string) => (concept === 'model' ? modelWidth : RUN_COLUMN_WIDTHS[concept]!);
   // The operator, 2026-11-10 ("in column why gap - make it dynamic"): stretching every column by one factor grew Model
   // most (160 px drew 269 px at 1920), and giving the last column all the room left put a hole after Duration
@@ -661,7 +663,7 @@ export function RunsTable({ decisions, sessions, now = Date.now(), pageSize = 25
                   {/* A run's model sets that filter, as the selects above do. Item 3: a run answered by another model than it
                       asked for names the requested one before it. */}
                   <td data-label="Model" className="local-dashboard-cell-token">
-                    {requested !== null && requested !== answered && <span className="local-run-requested" title={`Requested ${requested}, answered by ${answered}`}>{requested} →</span>}
+                    {requested !== null && requested !== answered && <span className="local-run-requested" title={`Requested ${requested}, answered by ${answered}`}>{breakableName(requested)} →</span>}
                     <button type="button" className="local-cell-filter local-run-model" aria-label={`Show only runs of model ${answered}`} onClick={() => updateView({ model: answered, page: 1 })}>
                       {breakableName(answered)}
                     </button>
@@ -884,12 +886,15 @@ function tierModelCost(model: Row): string {
  * unbreakable word or figure, measured in Chrome, so text wraps inside its column and nothing spills. The table is laid
  * out fixed at the sum of the columns shown, and fills its panel when that is wider.
  */
-// Duration 120 (its sort header measured 120px with the button's padding, 2026-11-05), taken from the model's 260.
+// Duration 114 (2026-11-05: 120, as its sort header was measured with the button's padding; the sort arrow now stands in that padding).
 // Jonah 2026-11-06 ("column wrapping when there is plenty of room between the other columns (model → tokens for example)"):
 // the model column is at most 200px; a longer model name wraps at its joins (Lakshman 2026-11-08).
+// OMN-28701 (Lakshman 2026-12-29): Run 160, so the 17 characters of a short run id fit (133px and the cell's 24px padding);
+// Time, Task type and Status give up what they had over their longest text. Cost 96: "Not measured" went 6px past its cell.
+// Saving 136, from Duration's 6px: an amount with its "estimated" tag hung over the table's edge, and the table scrolled.
 const RUN_COLUMN_WIDTHS: Readonly<Record<string, number>> = {
-  identity: 120, age: 120, 'run-outcome': 96, model: 200, backend: 200, 'routing-model': 180, completion: 150,
-  escalated: 136, host: 190, tokens: 110, cost: 90, savings: 130, baseline: 170, basis: 100, duration: 120, task: 150,
+  identity: 160, age: 116, 'run-outcome': 92, model: 200, backend: 200, 'routing-model': 180, completion: 150,
+  escalated: 136, host: 190, tokens: 110, cost: 96, savings: 136, baseline: 170, basis: 100, duration: 114, task: 143,
   'tokens-completion': 210, tier: 136, score: 150,
 };
 /**
